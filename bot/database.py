@@ -22,6 +22,8 @@ class GuildSettings(Base):
     log_channel_id = Column(BigInteger, nullable=True)
     welcome_channel_id = Column(BigInteger, nullable=True)
     welcome_message = Column(Text, nullable=True)
+    welcome_image_url = Column(String, nullable=True)
+    welcome_thumbnail_url = Column(String, nullable=True)
     welcome_enabled = Column(Boolean, default=False)
     auto_role_id = Column(BigInteger, nullable=True)
     anti_spam_enabled = Column(Boolean, default=False)

@@ -10,6 +10,7 @@ import uvicorn
 import sys
 from pathlib import Path
 import logging
+import httpx
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -55,6 +56,47 @@ def require_auth(session_token: str = Cookie(None)):
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
     return user
+
+
+async def fetch_guild_channels(guild_id: str):
+    """Fetch text channels for a guild using Bot Token."""
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/channels"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                channels = response.json()
+                # Filter for text channels (type 0) and news channels (type 5)
+                return [c for c in channels if c["type"] in (0, 5)]
+        except Exception as e:
+            logger.error(f"Failed to fetch channels: {e}")
+            
+    return []
+
+
+async def fetch_bot_guilds():
+    """Fetch all guilds the bot is currently in."""
+    url = "https://discord.com/api/v10/users/@me/guilds"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                guilds = response.json()
+                return {int(g["id"]) for g in guilds}
+        except Exception as e:
+            logger.error(f"Failed to fetch bot guilds: {e}")
+            
+    return set()
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -131,9 +173,9 @@ async def logout():
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, session_token: str = Cookie(None)):
     """Dashboard page - shows user's servers."""
-    user = require_auth(session_token)
-    
     try:
+        user = require_auth(session_token)
+    
         # Get user's guilds
         guilds = await oauth.get_user_guilds(user["access_token"])
         
@@ -144,8 +186,8 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
             if (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
         ]
         
-        # Get IDs of guilds the bot is already in
-        known_guilds = db.get_known_guild_ids()
+        # Get IDs of guilds the bot is actually in (from Discord API)
+        known_guilds = await fetch_bot_guilds()
         
         return templates.TemplateResponse(
             "dashboard.html",
@@ -158,6 +200,10 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
             }
         )
         
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
+        raise e
     except Exception as e:
         logger.error(f"Dashboard error: {e}")
         raise HTTPException(status_code=500, detail="Failed to load dashboard")
@@ -170,9 +216,9 @@ async def server_settings(
     session_token: str = Cookie(None)
 ):
     """Server settings page."""
-    user = require_auth(session_token)
-    
     try:
+        user = require_auth(session_token)
+        
         # Get user's guilds to verify access
         guilds = await oauth.get_user_guilds(user["access_token"])
         
@@ -192,6 +238,9 @@ async def server_settings(
         settings = db.get_guild_settings(guild_id)
         command_settings = db.get_all_command_settings(guild_id)
         
+        # Fetch channels
+        channels = await fetch_guild_channels(guild_id)
+        
         return templates.TemplateResponse(
             "server.html",
             {
@@ -200,11 +249,14 @@ async def server_settings(
                 "guild": guild,
                 "settings": settings,
                 "command_settings": command_settings,
+                "channels": channels,
                 "config": Config
             }
         )
         
-    except HTTPException:
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
         raise
     except Exception as e:
         logger.error(f"Server settings error: {e}")
@@ -216,7 +268,10 @@ async def update_server_settings(
     guild_id: int,
     session_token: str = Cookie(None),
     welcome_enabled: bool = Form(False),
+    welcome_channel_id: int = Form(None),
     welcome_message: str = Form(None),
+    welcome_image_url: str = Form(None),
+    welcome_thumbnail_url: str = Form(None),
     anti_spam_enabled: bool = Form(False),
     anti_link_enabled: bool = Form(False)
 ):
@@ -240,7 +295,10 @@ async def update_server_settings(
         db.update_guild_settings(
             guild_id=guild_id,
             welcome_enabled=welcome_enabled,
+            welcome_channel_id=welcome_channel_id,
             welcome_message=welcome_message if welcome_message else None,
+            welcome_image_url=welcome_image_url if welcome_image_url else None,
+            welcome_thumbnail_url=welcome_thumbnail_url if welcome_thumbnail_url else None,
             anti_spam_enabled=anti_spam_enabled,
             anti_link_enabled=anti_link_enabled
         )
@@ -274,6 +332,7 @@ async def toggle_command(
         if not guild:
             raise HTTPException(status_code=403, detail="Access denied")
         
+        # Check permissions
         has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
         
         if not has_admin:

@@ -90,6 +90,8 @@ class DiscordOAuth:
                 headers=headers
             )
             
+            if response.status_code == 401:
+                raise HTTPException(status_code=401, detail="Unauthorized")
             if response.status_code != 200:
                 raise HTTPException(status_code=400, detail="Failed to get guilds")
             

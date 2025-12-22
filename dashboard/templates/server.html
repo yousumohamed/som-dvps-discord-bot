@@ -51,43 +51,70 @@
                 </label>
             </div>
 
+            <!-- Welcome Image URL -->
+            <div>
+                <label class="block text-lg font-medium text-gray-800 mb-2">
+                    Welcome Image URL (Optional)
+                </label>
+                <input
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                    id="welcome_image_url" name="welcome_image_url" type="url"
+                    value="{{ settings.welcome_image_url or '' }}" placeholder="https://example.com/welcome.png">
+                <p class="text-gray-500 text-sm mt-1 mb-4">Provide a direct link to an image to include in the welcome
+                    embed.</p>
+            </div>
+
+            <!-- Welcome Thumbnail URL -->
+            <div>
+                <label class="block text-lg font-medium text-gray-800 mb-2">
+                    Welcome Thumbnail URL (Optional)
+                </label>
+                <input
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                    id="welcome_thumbnail_url" name="welcome_thumbnail_url" type="url"
+                    value="{{ settings.welcome_thumbnail_url or '' }}" placeholder="https://example.com/logo.png">
+                <p class="text-gray-500 text-sm mt-1 mb-4">Leave empty to use user's avatar.</p>
+            </div>
+
             <!-- Welcome Message -->
             <div>
                 <label class="block text-lg font-medium text-gray-800 mb-2">
                     Custom Welcome Message
                 </label>
                 <p class="text-gray-600 text-sm mb-3">
-                    Use <code class="bg-gray-100 px-2 py-1 rounded">{user}</code> for user mention and
-                    <code class="bg-gray-100 px-2 py-1 rounded">{server}</code> for server name
+                    Use <code class="bg-gray-100 px-2 py-1 rounded">{user}</code> for user mention,
+                    <code class="bg-gray-100 px-2 py-1 rounded">{server}</code> for server name, and
+                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;#CHANNEL_ID&gt;</code> to mention a channel.
                 </p>
                 <textarea name="welcome_message" rows="4"
                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
                     placeholder="Welcome {user} to {server}! We're glad to have you here.">{{ settings.welcome_message or '' }}</textarea>
             </div>
 
-            <!-- Channel Info -->
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div class="flex items-start space-x-3">
-                    <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
-                    <div>
-                        <h4 class="font-bold text-blue-900 mb-1">Configure Welcome Channel</h4>
-                        <p class="text-blue-800 text-sm">
-                            Use the <code class="bg-blue-100 px-2 py-1 rounded">/setwelcomechannel</code> command
-                            in Discord to set the channel for welcome messages.
-                        </p>
-                        {% if settings.welcome_channel_id %}
-                        <p class="text-blue-800 text-sm mt-2">
-                            <i class="fas fa-check-circle mr-1"></i>
-                            Welcome channel is configured (ID: {{ settings.welcome_channel_id }})
-                        </p>
-                        {% else %}
-                        <p class="text-orange-600 text-sm mt-2">
-                            <i class="fas fa-exclamation-triangle mr-1"></i>
-                            Welcome channel not set
-                        </p>
-                        {% endif %}
+            <!-- Configure Welcome Channel -->
+            <div class="mb-4">
+                <label class="block text-lg font-medium text-gray-800 mb-2" for="welcome_channel_id">
+                    Welcome Channel
+                </label>
+                <div class="relative">
+                    <select
+                        class="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                        id="welcome_channel_id" name="welcome_channel_id">
+                        <option value="">Select a channel...</option>
+                        {% for channel in channels %}
+                        <option value="{{ channel.id }}" {% if settings.welcome_channel_id==channel.id|int %}selected{%
+                            endif %}>
+                            #{{ channel.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                        </svg>
                     </div>
                 </div>
+                <p class="text-gray-500 text-sm mt-1">Select the channel where welcome messages will be sent.</p>
             </div>
         </div>
     </div>

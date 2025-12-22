@@ -86,7 +86,9 @@ def create_moderation_log_embed(
 
 def create_welcome_embed(
     member: discord.Member,
-    custom_message: str = None
+    custom_message: str = None,
+    image_url: str = None,
+    thumbnail_url: str = None
 ) -> discord.Embed:
     """
     Create a welcome embed for new members.
@@ -94,6 +96,7 @@ def create_welcome_embed(
     Args:
         member: The member who joined
         custom_message: Custom welcome message
+        image_url: Custom image URL
     
     Returns:
         discord.Embed: Welcome embed
@@ -116,8 +119,13 @@ def create_welcome_embed(
         inline=True
     )
     
-    if member.avatar:
+    if thumbnail_url:
+        embed.set_thumbnail(url=thumbnail_url)
+    elif member.avatar:
         embed.set_thumbnail(url=member.avatar.url)
+
+    if image_url:
+        embed.set_image(url=image_url)
     
     embed.set_footer(text=f"ID: {member.id}")
     

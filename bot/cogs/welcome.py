@@ -47,7 +47,12 @@ class Welcome(commands.Cog):
         
         try:
             # Create welcome embed
-            embed = create_welcome_embed(member, settings.welcome_message)
+            embed = create_welcome_embed(
+                member,
+                settings.welcome_message,
+                image_url=settings.welcome_image_url,
+                thumbnail_url=settings.welcome_thumbnail_url
+            )
             
             # Send welcome message
             await welcome_channel.send(embed=embed)

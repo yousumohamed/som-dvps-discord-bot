@@ -307,8 +307,10 @@ async def update_server_settings(
         
         return RedirectResponse(f"/server/{guild_id}", status_code=303)
         
-    except HTTPException:
-        raise
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout", status_code=303)
+        raise e
     except Exception as e:
         logger.error(f"Update settings error: {e}")
         raise HTTPException(status_code=500, detail="Failed to update settings")
@@ -344,6 +346,13 @@ async def toggle_command(
         logger.info(f"Command {command_name} toggled to {enabled} in guild {guild_id}")
         
         return {"success": True}
+
+    except HTTPException as e:
+        if e.status_code == 401:
+            # For AJAX requests, we might return 401, but redirect is safer for user flow
+            # Or return JSON indicating needed login
+            raise e 
+        raise e
         
     except Exception as e:
         logger.error(f"Toggle command error: {e}")

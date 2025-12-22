@@ -1,0 +1,317 @@
+"""
+Main dashboard application using FastAPI.
+"""
+
+from fastapi import FastAPI, Request, HTTPException, Form, Cookie
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+import uvicorn
+import sys
+from pathlib import Path
+import logging
+
+# Add parent directory to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from bot.config import Config
+from bot.database import db
+from dashboard.auth import oauth
+
+# Configure logging
+logging.basicConfig(
+    level=getattr(logging, Config.LOG_LEVEL),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Create FastAPI app
+app = FastAPI(title="Discord Bot Dashboard", version="1.0.0")
+
+# Setup templates
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+# Setup static files
+static_path = Path(__file__).parent / "static"
+static_path.mkdir(exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
+
+
+def get_current_user(session_token: str = Cookie(None)):
+    """Get current user from session token."""
+    if not session_token:
+        return None
+    
+    try:
+        user_data = oauth.verify_session_token(session_token)
+        return user_data
+    except:
+        return None
+
+
+def require_auth(session_token: str = Cookie(None)):
+    """Require authentication."""
+    user = get_current_user(session_token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request, session_token: str = Cookie(None)):
+    """Home page."""
+    user = get_current_user(session_token)
+    
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
+@app.get("/login")
+async def login():
+    """Redirect to Discord OAuth."""
+    return RedirectResponse(oauth.get_oauth_url())
+
+
+@app.get("/callback")
+async def callback(code: str = None):
+    """OAuth callback."""
+    if not code:
+        return RedirectResponse("/")
+    
+    try:
+        # Exchange code for token
+        token_data = await oauth.exchange_code(code)
+        access_token = token_data["access_token"]
+        
+        # Get user info
+        user_info = await oauth.get_user_info(access_token)
+        
+        # Store access token in user data
+        user_data = {
+            "id": user_info["id"],
+            "username": user_info["username"],
+            "discriminator": user_info.get("discriminator", "0"),
+            "avatar": user_info.get("avatar"),
+            "access_token": access_token
+        }
+        
+        # Create session token
+        session_token = oauth.create_session_token(user_data)
+        
+        # Redirect to dashboard
+        response = RedirectResponse("/dashboard")
+        response.set_cookie(
+            key="session_token",
+            value=session_token,
+            httponly=True,
+            max_age=86400  # 24 hours
+        )
+        
+        return response
+        
+    except Exception as e:
+        logger.error(f"OAuth callback error: {e}")
+        return RedirectResponse("/")
+
+
+@app.get("/logout")
+async def logout():
+    """Logout user."""
+    response = RedirectResponse("/")
+    response.delete_cookie("session_token")
+    return response
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(request: Request, session_token: str = Cookie(None)):
+    """Dashboard page - shows user's servers."""
+    user = require_auth(session_token)
+    
+    try:
+        # Get user's guilds
+        guilds = await oauth.get_user_guilds(user["access_token"])
+        
+        # Filter guilds where user has admin permissions
+        # Permission value 0x8 = Administrator
+        admin_guilds = [
+            guild for guild in guilds
+            if (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+        ]
+        
+        # Get IDs of guilds the bot is already in
+        known_guilds = db.get_known_guild_ids()
+        
+        return templates.TemplateResponse(
+            "dashboard.html",
+            {
+                "request": request,
+                "user": user,
+                "guilds": admin_guilds,
+                "known_guilds": known_guilds,
+                "config": Config
+            }
+        )
+        
+    except Exception as e:
+        logger.error(f"Dashboard error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load dashboard")
+
+
+@app.get("/server/{guild_id}", response_class=HTMLResponse)
+async def server_settings(
+    request: Request,
+    guild_id: int,
+    session_token: str = Cookie(None)
+):
+    """Server settings page."""
+    user = require_auth(session_token)
+    
+    try:
+        # Get user's guilds to verify access
+        guilds = await oauth.get_user_guilds(user["access_token"])
+        
+        # Check if user has access to this guild
+        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+        
+        if not guild:
+            raise HTTPException(status_code=403, detail="Access denied")
+        
+        # Check if user has admin permissions
+        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+        
+        if not has_admin:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
+        # Get guild settings from database
+        settings = db.get_guild_settings(guild_id)
+        command_settings = db.get_all_command_settings(guild_id)
+        
+        return templates.TemplateResponse(
+            "server.html",
+            {
+                "request": request,
+                "user": user,
+                "guild": guild,
+                "settings": settings,
+                "command_settings": command_settings,
+                "config": Config
+            }
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Server settings error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load server settings")
+
+
+@app.post("/server/{guild_id}/update")
+async def update_server_settings(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    welcome_enabled: bool = Form(False),
+    welcome_message: str = Form(None),
+    anti_spam_enabled: bool = Form(False),
+    anti_link_enabled: bool = Form(False)
+):
+    """Update server settings."""
+    user = require_auth(session_token)
+    
+    try:
+        # Verify user has access
+        guilds = await oauth.get_user_guilds(user["access_token"])
+        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+        
+        if not guild:
+            raise HTTPException(status_code=403, detail="Access denied")
+        
+        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+        
+        if not has_admin:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
+        # Update settings
+        db.update_guild_settings(
+            guild_id=guild_id,
+            welcome_enabled=welcome_enabled,
+            welcome_message=welcome_message if welcome_message else None,
+            anti_spam_enabled=anti_spam_enabled,
+            anti_link_enabled=anti_link_enabled
+        )
+        
+        logger.info(f"Settings updated for guild {guild_id} by user {user['id']}")
+        
+        return RedirectResponse(f"/server/{guild_id}", status_code=303)
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Update settings error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update settings")
+
+
+@app.post("/server/{guild_id}/toggle-command")
+async def toggle_command(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    command_name: str = Form(...),
+    enabled: bool = Form(...)
+):
+    """Toggle a command."""
+    user = require_auth(session_token)
+    
+    try:
+        # Verify user has access
+        guilds = await oauth.get_user_guilds(user["access_token"])
+        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+        
+        if not guild:
+            raise HTTPException(status_code=403, detail="Access denied")
+        
+        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+        
+        if not has_admin:
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
+        # Update setting
+        db.set_command_enabled(guild_id, command_name, enabled)
+        
+        logger.info(f"Command {command_name} toggled to {enabled} in guild {guild_id}")
+        
+        return {"success": True}
+        
+    except Exception as e:
+        logger.error(f"Toggle command error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to toggle command")
+
+
+def main():
+    """Run the dashboard."""
+    logger.info("Starting dashboard...")
+    
+    # Create database tables
+    db.create_tables()
+    
+    # Run server
+    # Print helpful access URL for Windows users
+    print("\n" + "="*50)
+    print("Dashboard is running! Access it at:")
+    print("http://localhost:8000")
+    print("="*50 + "\n")
+    
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=8000,
+        log_level=Config.LOG_LEVEL.lower()
+    )
+
+
+if __name__ == "__main__":
+    main()

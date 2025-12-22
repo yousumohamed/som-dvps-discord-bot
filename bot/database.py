@@ -1,0 +1,241 @@
+"""
+Database models and setup for the Discord bot.
+Uses SQLAlchemy for ORM with support for both SQLite and PostgreSQL.
+"""
+
+from datetime import datetime
+from sqlalchemy import create_engine, Column, BigInteger, String, Boolean, DateTime, Text, Integer
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from bot.config import Config
+
+# Create base class for models
+Base = declarative_base()
+
+
+class GuildSettings(Base):
+    """Server-specific settings."""
+    __tablename__ = "guild_settings"
+    
+    guild_id = Column(BigInteger, primary_key=True)
+    prefix = Column(String(10), default=Config.BOT_PREFIX)
+    log_channel_id = Column(BigInteger, nullable=True)
+    welcome_channel_id = Column(BigInteger, nullable=True)
+    welcome_message = Column(Text, nullable=True)
+    welcome_enabled = Column(Boolean, default=False)
+    auto_role_id = Column(BigInteger, nullable=True)
+    anti_spam_enabled = Column(Boolean, default=False)
+    anti_link_enabled = Column(Boolean, default=False)
+    embed_color = Column(String(10), default=hex(Config.EMBED_COLOR))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class Warning(Base):
+    """User warnings."""
+    __tablename__ = "warnings"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    user_id = Column(BigInteger, nullable=False)
+    moderator_id = Column(BigInteger, nullable=False)
+    reason = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class ModerationLog(Base):
+    """Moderation action logs."""
+    __tablename__ = "moderation_logs"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    user_id = Column(BigInteger, nullable=False)
+    moderator_id = Column(BigInteger, nullable=False)
+    action_type = Column(String(50), nullable=False)  # ban, kick, mute, warn, etc.
+    reason = Column(Text, nullable=True)
+    duration = Column(String(50), nullable=True)  # For mutes
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CommandSettings(Base):
+    """Per-server command enable/disable settings."""
+    __tablename__ = "command_settings"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    command_name = Column(String(100), nullable=False)
+    enabled = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Database:
+    """Database manager class."""
+    
+    def __init__(self, database_url: str = None):
+        """Initialize database connection."""
+        self.database_url = database_url or Config.DATABASE_URL
+        
+        # Create engine
+        if self.database_url.startswith("sqlite"):
+            self.engine = create_engine(
+                self.database_url,
+                connect_args={"check_same_thread": False}
+            )
+        else:
+            self.engine = create_engine(self.database_url)
+        
+        # Create session factory
+        self.SessionLocal = sessionmaker(
+            autocommit=False,
+            autoflush=False,
+            bind=self.engine
+        )
+    
+    def create_tables(self):
+        """Create all database tables."""
+        Base.metadata.create_all(bind=self.engine)
+    
+    def get_session(self):
+        """Get a new database session."""
+        return self.SessionLocal()
+    
+    def get_guild_settings(self, guild_id: int):
+        """Get or create guild settings."""
+        session = self.get_session()
+        try:
+            settings = session.query(GuildSettings).filter_by(guild_id=guild_id).first()
+            if not settings:
+                settings = GuildSettings(guild_id=guild_id)
+                session.add(settings)
+                session.commit()
+                session.refresh(settings)
+            return settings
+        finally:
+            session.close()
+    
+    def update_guild_settings(self, guild_id: int, **kwargs):
+        """Update guild settings."""
+        session = self.get_session()
+        try:
+            settings = session.query(GuildSettings).filter_by(guild_id=guild_id).first()
+            if not settings:
+                settings = GuildSettings(guild_id=guild_id)
+                session.add(settings)
+            
+            for key, value in kwargs.items():
+                if hasattr(settings, key):
+                    setattr(settings, key, value)
+            
+            settings.updated_at = datetime.utcnow()
+            session.commit()
+            session.refresh(settings)
+            return settings
+        finally:
+            session.close()
+    
+    def add_warning(self, guild_id: int, user_id: int, moderator_id: int, reason: str):
+        """Add a warning to a user."""
+        session = self.get_session()
+        try:
+            warning = Warning(
+                guild_id=guild_id,
+                user_id=user_id,
+                moderator_id=moderator_id,
+                reason=reason
+            )
+            session.add(warning)
+            session.commit()
+            return warning
+        finally:
+            session.close()
+    
+    def get_warnings(self, guild_id: int, user_id: int):
+        """Get all warnings for a user in a guild."""
+        session = self.get_session()
+        try:
+            warnings = session.query(Warning).filter_by(
+                guild_id=guild_id,
+                user_id=user_id
+            ).order_by(Warning.created_at.desc()).all()
+            return warnings
+        finally:
+            session.close()
+    
+    def log_moderation_action(self, guild_id: int, user_id: int, moderator_id: int,
+                             action_type: str, reason: str = None, duration: str = None):
+        """Log a moderation action."""
+        session = self.get_session()
+        try:
+            log = ModerationLog(
+                guild_id=guild_id,
+                user_id=user_id,
+                moderator_id=moderator_id,
+                action_type=action_type,
+                reason=reason,
+                duration=duration
+            )
+            session.add(log)
+            session.commit()
+            return log
+        finally:
+            session.close()
+    
+    def get_known_guild_ids(self):
+        """Get list of IDs for all guilds the bot is in (has settings for)."""
+        session = self.get_session()
+        try:
+            results = session.query(GuildSettings.guild_id).all()
+            return {r[0] for r in results}
+        finally:
+            session.close()
+
+    def get_all_command_settings(self, guild_id: int):
+        """Get all command settings for a guild."""
+        session = self.get_session()
+        try:
+            settings = session.query(CommandSettings).filter_by(guild_id=guild_id).all()
+            return {s.command_name: s.enabled for s in settings}
+        finally:
+            session.close()
+
+    def is_command_enabled(self, guild_id: int, command_name: str):
+        """Check if a command is enabled for a guild."""
+        session = self.get_session()
+        try:
+            setting = session.query(CommandSettings).filter_by(
+                guild_id=guild_id,
+                command_name=command_name
+            ).first()
+            
+            # If no setting exists, command is enabled by default
+            return setting.enabled if setting else True
+        finally:
+            session.close()
+    
+    def set_command_enabled(self, guild_id: int, command_name: str, enabled: bool):
+        """Enable or disable a command for a guild."""
+        session = self.get_session()
+        try:
+            setting = session.query(CommandSettings).filter_by(
+                guild_id=guild_id,
+                command_name=command_name
+            ).first()
+            
+            if not setting:
+                setting = CommandSettings(
+                    guild_id=guild_id,
+                    command_name=command_name,
+                    enabled=enabled
+                )
+                session.add(setting)
+            else:
+                setting.enabled = enabled
+            
+            session.commit()
+            return setting
+        finally:
+            session.close()
+
+
+# Create global database instance
+db = Database()

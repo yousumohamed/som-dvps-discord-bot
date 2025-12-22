@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Select Server{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold text-white mb-2">
+        <i class="fas fa-th-large mr-3"></i>Your Servers
+    </h1>
+    <p class="text-white opacity-90">Select a server to manage</p>
+</div>
+
+{% if guilds %}
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for guild in guilds %}
+    {% set is_in_server = guild.id | int in known_guilds %}
+    {% set link = "/server/" ~ guild.id if is_in_server else "https://discord.com/api/oauth2/authorize?client_id=" ~
+    config.DISCORD_CLIENT_ID ~ "&permissions=8&scope=bot%20applications.commands&guild_id=" ~ guild.id %}
+    {% set target = "" if is_in_server else "_blank" %}
+
+    <a href="{{ link }}" target="{{ target }}"
+        class="card p-6 hover:shadow-2xl transition-shadow transform hover:scale-105 transition-transform group">
+        <div class="flex items-center space-x-4 mb-4">
+            {% if guild.icon %}
+            <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png" alt="{{ guild.name }}"
+                class="w-16 h-16 rounded-full">
+            {% else %}
+            <div
+                class="w-16 h-16 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-2xl">
+                {{ guild.name[0].upper() }}
+            </div>
+            {% endif %}
+
+            <div class="flex-1">
+                <h3 class="text-xl font-bold text-gray-800">{{ guild.name }}</h3>
+                {% if guild.owner %}
+                <span class="inline-block bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mt-1">
+                    <i class="fas fa-crown mr-1"></i>Owner
+                </span>
+                {% else %}
+                <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mt-1">
+                    <i class="fas fa-shield-alt mr-1"></i>Admin
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div
+            class="flex items-center justify-between text-sm transition-colors {% if is_in_server %}text-gray-600 group-hover:text-purple-600{% else %}text-green-600 font-bold{% endif %}">
+            <span>
+                {% if is_in_server %}
+                <i class="fas fa-cog mr-2"></i>Manage Settings
+                {% else %}
+                <i class="fas fa-plus mr-2"></i>Invite Bot
+                {% endif %}
+            </span>
+            <i class="fas fa-arrow-right"></i>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-12 text-center">
+    <div class="text-6xl text-gray-400 mb-4">
+        <i class="fas fa-server"></i>
+    </div>
+    <h2 class="text-2xl font-bold text-gray-800 mb-3">No Servers Found</h2>
+    <p class="text-gray-600 mb-6">
+        You don't have administrator permissions in any servers with this bot,
+        or the bot hasn't been added to your servers yet.
+    </p>
+    <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=1099511627782&scope=bot%20applications.commands"
+        target="_blank" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+        <i class="fas fa-plus mr-2"></i>Invite Bot to Server
+    </a>
+</div>
+{% endif %}
+
+<!-- Quick Stats -->
+<div class="card p-8 mt-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+        <i class="fas fa-chart-line mr-3"></i>Quick Stats
+    </h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+        <div class="text-center">
+            <div class="text-4xl font-bold text-purple-600 mb-2">{{ guilds|length }}</div>
+            <div class="text-gray-600">Managed Servers</div>
+        </div>
+
+        <div class="text-center">
+            <div class="text-4xl font-bold text-purple-600 mb-2">
+                {{ guilds|selectattr('owner')|list|length }}
+            </div>
+            <div class="text-gray-600">Owned Servers</div>
+        </div>
+
+        <div class="text-center">
+            <div class="text-4xl font-bold text-purple-600 mb-2">
+                {{ (guilds|length) - (guilds|selectattr('owner')|list|length) }}
+            </div>
+            <div class="text-gray-600">Admin Servers</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

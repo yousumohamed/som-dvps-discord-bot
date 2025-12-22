@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Discord Bot Dashboard{% endblock %}
+
+{% block content %}
+<div class="text-center mb-12">
+    <h1 class="text-5xl font-bold text-white mb-4">
+        <i class="fas fa-robot mr-4"></i>Discord Moderation Bot
+    </h1>
+    <p class="text-xl text-white opacity-90">
+        Professional moderation with a powerful web dashboard
+    </p>
+</div>
+
+<div class="grid md:grid-cols-3 gap-8 mb-12">
+    <!-- Feature 1 -->
+    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
+        <div class="text-5xl text-purple-600 mb-4">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3">Advanced Moderation</h3>
+        <p class="text-gray-600">
+            Comprehensive moderation tools including ban, kick, mute, warn, and more.
+            Keep your server safe and organized.
+        </p>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
+        <div class="text-5xl text-purple-600 mb-4">
+            <i class="fas fa-hand-sparkles"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3">Welcome System</h3>
+        <p class="text-gray-600">
+            Customizable welcome messages with rich embeds. Auto-assign roles to new members
+            and make them feel at home.
+        </p>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
+        <div class="text-5xl text-purple-600 mb-4">
+            <i class="fas fa-cog"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-3">Web Dashboard</h3>
+        <p class="text-gray-600">
+            Manage your server settings from anywhere with our intuitive web dashboard.
+            No commands needed!
+        </p>
+    </div>
+</div>
+
+<!-- Features List -->
+<div class="card p-8 mb-12">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">
+        <i class="fas fa-star mr-3"></i>Features
+    </h2>
+
+    <div class="grid md:grid-cols-2 gap-6">
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">Slash Commands</h4>
+                <p class="text-gray-600">Modern Discord slash commands for easy use</p>
+            </div>
+        </div>
+
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">Moderation Logs</h4>
+                <p class="text-gray-600">Comprehensive logging of all moderation actions</p>
+            </div>
+        </div>
+
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">Anti-Spam & Anti-Link</h4>
+                <p class="text-gray-600">Automatic protection against spam and unwanted links</p>
+            </div>
+        </div>
+
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">Warning System</h4>
+                <p class="text-gray-600">Track user warnings and moderation history</p>
+            </div>
+        </div>
+
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">Channel Management</h4>
+                <p class="text-gray-600">Lock and unlock channels with ease</p>
+            </div>
+        </div>
+
+        <div class="flex items-start space-x-3">
+            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
+            <div>
+                <h4 class="font-bold text-gray-800">24/7 Uptime</h4>
+                <p class="text-gray-600">Designed for always-on hosting</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA -->
+{% if not user %}
+<div class="card p-12 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">Ready to get started?</h2>
+    <p class="text-gray-600 mb-6">Login with Discord to manage your servers</p>
+    <a href="/login" class="btn-primary text-white px-8 py-3 rounded-lg font-medium inline-block text-lg">
+        <i class="fab fa-discord mr-2"></i>Login with Discord
+    </a>
+</div>
+{% else %}
+<div class="card p-12 text-center">
+    <h2 class="text-3xl font-bold text-gray-800 mb-4">Welcome back, {{ user.username }}!</h2>
+    <p class="text-gray-600 mb-6">Manage your servers from the dashboard</p>
+    <a href="/dashboard" class="btn-primary text-white px-8 py-3 rounded-lg font-medium inline-block text-lg">
+        <i class="fas fa-th-large mr-2"></i>Go to Dashboard
+    </a>
+</div>
+{% endif %}
+{% endblock %}

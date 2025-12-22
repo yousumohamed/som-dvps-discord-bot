@@ -1,65 +1,64 @@
 import asyncio
 import logging
 import uvicorn
+import os
+import sys
+
+# Add current directory to path
+sys.path.insert(0, os.getcwd())
+
 from bot.main import ModBot
 from dashboard.main import app
 from bot.config import Config
-import os
-import sys
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("runner")
 
-async def run_dashboard():
-    """Run the dashboard server."""
-    # Railway provides PORT environment variable
-    port = int(os.getenv("PORT", 8000))
-    logger.info(f"Starting dashboard on port {port}")
-    config = uvicorn.Config(app, host="0.0.0.0", port=port, log_level="info")
-    server = uvicorn.Server(config)
-    await server.serve()
-
-async def main():
-    """Run both bot and dashboard."""
-    # Ensure database tables are created
-    from bot.database import db
-    try:
-        db.create_tables()
-        logger.info("Database tables created.")
-    except Exception as e:
-        logger.error(f"Database error: {e}")
-
-    # Start dashboard in background
-    dashboard_task = asyncio.create_task(run_dashboard())
+class BotWithDashboard(ModBot):
+    """Custom Bot class that runs the web dashboard alongside the bot."""
     
-    # Start bot
-    bot = ModBot()
-    try:
-        async with bot:
-            if not Config.DISCORD_TOKEN:
-                 logger.error("DISCORD_TOKEN is missing!")
-                 return
-            await bot.start(Config.DISCORD_TOKEN)
-    except Exception as e:
-        logger.error(f"Bot execution error: {e}")
-    finally:
-        # Cancel dashboard if bot stops
-        dashboard_task.cancel()
+    async def setup_hook(self):
+        # Call the original setup_hook to load cogs/DB
+        await super().setup_hook()
+        
+        # Start the dashboard as a background task
+        # We use asyncio.create_task to run it concurrently
+        self.dashboard_task = self.loop.create_task(self.start_dashboard())
+        logger.info("Dashboard task created")
+
+    async def start_dashboard(self):
+        """Run the Uvicorn server."""
         try:
-            await dashboard_task
-        except asyncio.CancelledError:
-            pass
+            port = int(os.getenv("PORT", 8000))
+            logger.info(f"Starting dashboard on port {port}")
+            
+            # Configure Uvicorn
+            config = uvicorn.Config(
+                app, 
+                host="0.0.0.0", 
+                port=port, 
+                log_level="info",
+                loop="asyncio"
+            )
+            server = uvicorn.Server(config)
+            
+            # Run server
+            await server.serve()
+        except Exception as e:
+            logger.error(f"Dashboard failed to start: {e}")
 
 if __name__ == "__main__":
     try:
-        # Check requirements
         if not Config.DISCORD_TOKEN:
-            logger.error("CRITICAL: DISCORD_TOKEN is not set. Please set it in Railway variables.")
+            logger.error("CRITICAL: DISCORD_TOKEN is not set.")
             sys.exit(1)
             
-        asyncio.run(main())
+        logger.info("Starting Bot + Dashboard...")
+        bot = BotWithDashboard()
+        bot.run(Config.DISCORD_TOKEN)
+        
     except KeyboardInterrupt:
-        logger.info("Stopping...")
+        pass
     except Exception as e:
-        logger.error(f"Fatal startup error: {e}")
+        logger.error(f"Fatal error: {e}")

@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Create volume for database
-VOLUME ["/app/data"]
+# VOLUME ["/app/data"]
 
 # Expose dashboard port
 EXPOSE 8000
@@ -20,4 +20,4 @@ EXPOSE 8000
 ENV PYTHONUNBUFFERED=1
 
 # Default command (can be overridden in docker-compose)
-CMD ["python", "bot/main.py"]
+CMD ["python", "run.py"]

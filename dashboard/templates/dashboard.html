@@ -116,7 +116,8 @@
                         </div>
                         {% endif %}
 
-                        {% if guild.id in bot_guilds %}
+
+                        {% if guild.id|int in bot_guilds %}
                         <span
                             class="px-3 py-1 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full text-xs font-bold border border-green-500/20">
                             <i class="fas fa-check-circle mr-1"></i>Active
@@ -138,7 +139,7 @@
                         {% endif %}
                     </p>
 
-                    {% if guild.id in bot_guilds %}
+                    {% if guild.id|int in bot_guilds %}
                     <a href="/server/{{ guild.id }}"
                         class="btn-primary w-full py-2.5 rounded-lg font-bold text-sm text-center block shadow transition-transform hover:-translate-y-0.5">
                         <i class="fas fa-cog mr-2"></i>Manage Settings

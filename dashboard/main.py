@@ -217,7 +217,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
         ]
         
         # Get IDs of guilds the bot is actually in (from Discord API)
-        known_guilds = await fetch_bot_guilds()
+        bot_guilds = await fetch_bot_guilds()
         
         return templates.TemplateResponse(
             "dashboard.html",
@@ -225,7 +225,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
                 "request": request,
                 "user": user,
                 "guilds": admin_guilds,
-                "known_guilds": known_guilds,
+                "bot_guilds": bot_guilds,
                 "config": Config
             }
         )

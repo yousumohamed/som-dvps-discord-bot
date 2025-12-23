@@ -109,10 +109,21 @@
                         <i class="fab fa-github text-lg"></i>
                     </a>
 
-                    <!-- Login Button -->
+
+                    <!-- Login/Dashboard Toggle -->
+                    {% if user %}
+                    <a href="/dashboard"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
+                        <i class="fas fa-th-large mr-2"></i>Dashboard
+                    </a>
+                    <a href="/logout" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                    {% else %}
                     <a href="/login" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
                         Login
                     </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

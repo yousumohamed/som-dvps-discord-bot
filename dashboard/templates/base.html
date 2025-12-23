@@ -1,112 +1,147 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Discord Bot Dashboard{% endblock %}</title>
-    
+    <title>{% block title %}Som DVPS - Discord Bot Dashboard{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="/static/app_icon.jpeg">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#1f1f1f',
+                        'yellow-btn': '#fef08a',
+                        'red-icon': '#fca5a5'
+                    }
+                }
+            }
+        }
+    </script>
+
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Custom CSS -->
     <style>
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
-        
-        .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 1rem;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-        
+
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            transition: transform 0.2s, box-shadow 0.2s;
+            background: #fef08a;
+            color: #1f1f1f;
+            transition: all 0.3s ease;
         }
-        
+
         .btn-primary:hover {
+            background: #fde047;
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 10px 20px rgba(254, 240, 138, 0.3);
         }
-        
-        .nav-link {
-            transition: all 0.3s;
-        }
-        
-        .nav-link:hover {
-            transform: translateX(5px);
+
+        .card {
+            transition: all 0.3s ease;
         }
     </style>
-    
+
     {% block extra_head %}{% endblock %}
 </head>
-<body>
-    <!-- Navigation -->
-    <nav class="bg-white shadow-lg">
+
+<body
+    class="dark:bg-dark bg-gray-50 dark:text-white text-black min-h-screen flex flex-col transition-colors duration-300">
+    <!-- Header -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="/" class="flex items-center">
-                        <i class="fas fa-robot text-3xl text-purple-600 mr-3"></i>
-                        <span class="text-xl font-bold text-gray-800">ModBot Dashboard</span>
-                    </a>
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="/static/app_icon.jpeg" alt="Som DVPS" class="w-8 h-8 rounded-lg">
+                    <span class="text-xl font-bold text-black dark:text-white">Som DVPS</span>
                 </div>
-                
                 <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+
                     {% if user %}
-                        <a href="/dashboard" class="text-gray-700 hover:text-purple-600 px-3 py-2 rounded-md text-sm font-medium">
-                            <i class="fas fa-th-large mr-2"></i>Dashboard
-                        </a>
-                        <div class="flex items-center space-x-3">
-                            {% if user.avatar %}
-                                <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png" 
-                                     alt="Avatar" 
-                                     class="w-8 h-8 rounded-full">
-                            {% else %}
-                                <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold">
-                                    {{ user.username[0].upper() }}
-                                </div>
-                            {% endif %}
-                            <span class="text-gray-700 font-medium">{{ user.username }}</span>
-                            <a href="/logout" class="text-red-600 hover:text-red-700 px-3 py-2 rounded-md text-sm font-medium">
-                                <i class="fas fa-sign-out-alt"></i> Logout
-                            </a>
-                        </div>
+                    <a href="/dashboard"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
+                        <i class="fas fa-th-large mr-2"></i>Dashboard
+                    </a>
+                    <a href="/"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/logout"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
                     {% else %}
-                        <a href="/login" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">
-                            <i class="fab fa-discord mr-2"></i>Login with Discord
-                        </a>
+                    <a href="/login" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                        Login
+                    </a>
                     {% endif %}
                 </div>
             </div>
         </div>
-    </nav>
-    
+    </header>
+
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow">
         {% block content %}{% endblock %}
     </main>
-    
-    <!-- Footer -->
-    <footer class="bg-white mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div class="text-center text-gray-600">
-                <p>&copy; 2024 Discord Moderation Bot. All rights reserved.</p>
-                <p class="mt-2">
-                    <a href="#" class="text-purple-600 hover:text-purple-700 mx-2">Documentation</a>
-                    <a href="#" class="text-purple-600 hover:text-purple-700 mx-2">Support</a>
-                    <a href="#" class="text-purple-600 hover:text-purple-700 mx-2">Privacy Policy</a>
-                </p>
+
+    <!-- Slim Footer -->
+    <footer class="bg-gray-100 dark:bg-[#181818] border-t border-gray-200 dark:border-white/5 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <!-- Copyright -->
+            <div class="text-sm text-gray-500 dark:text-[#888888] font-medium">
+                Copyright &copy; 2025 Som DVPS
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
+                <a href="#" class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-discord text-lg"></i>
+                </a>
+                <a href="#" class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fas fa-dove text-lg"></i>
+                </a>
+                <a href="https://github.com" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-github text-lg"></i>
+                </a>
             </div>
         </div>
     </footer>
-    
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', currentTheme === 'dark');
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                html.classList.toggle('dark');
+                const theme = html.classList.contains('dark') ? 'dark' : 'light';
+                localStorage.setItem('theme', theme);
+            });
+        }
+    </script>
+
     {% block extra_scripts %}{% endblock %}
 </body>
+
 </html>

@@ -50,8 +50,7 @@ class Welcome(commands.Cog):
             embed = create_welcome_embed(
                 member,
                 settings.welcome_message,
-                image_url=settings.welcome_image_url,
-                thumbnail_url=settings.welcome_thumbnail_url
+                image_url=settings.welcome_image_url
             )
             
             # Send welcome message

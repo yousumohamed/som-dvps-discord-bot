@@ -87,8 +87,7 @@ def create_moderation_log_embed(
 def create_welcome_embed(
     member: discord.Member,
     custom_message: str = None,
-    image_url: str = None,
-    thumbnail_url: str = None
+    image_url: str = None
 ) -> discord.Embed:
     """
     Create a welcome embed for new members.
@@ -96,11 +95,10 @@ def create_welcome_embed(
     Args:
         member: The member who joined
         custom_message: Custom welcome message (supports {user}, {server}, {mention}, <#channel_id>, <:emoji:id>)
-        image_url: Custom image URL for large banner
-        thumbnail_url: Custom thumbnail URL (defaults to user avatar)
+        image_url: Custom image URL for large banner at the bottom of embed
     
     Returns:
-        discord.Embed: Welcome embed
+        discord.Embed: Welcome embed with user's avatar as thumbnail
     """
     # Process custom message with placeholders
     if custom_message:
@@ -132,11 +130,15 @@ def create_welcome_embed(
         inline=True
     )
     
-    if thumbnail_url:
-        embed.set_thumbnail(url=thumbnail_url)
-    elif member.avatar:
+    
+    # Always use member's avatar for thumbnail (top-right of embed)
+    if member.avatar:
         embed.set_thumbnail(url=member.avatar.url)
+    else:
+        # Fallback to default Discord avatar if user has no custom avatar
+        embed.set_thumbnail(url=member.display_avatar.url)
 
+    # Use custom image for the large banner (bottom of embed)
     if image_url:
         embed.set_image(url=image_url)
     

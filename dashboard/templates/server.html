@@ -60,20 +60,10 @@
                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
                     id="welcome_image_url" name="welcome_image_url" type="url"
                     value="{{ settings.welcome_image_url or '' }}" placeholder="https://example.com/welcome.png">
-                <p class="text-gray-500 text-sm mt-1 mb-4">Provide a direct link to an image to include in the welcome
-                    embed.</p>
-            </div>
-
-            <!-- Welcome Thumbnail URL -->
-            <div>
-                <label class="block text-lg font-medium text-gray-800 mb-2">
-                    Welcome Thumbnail URL (Optional)
-                </label>
-                <input
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                    id="welcome_thumbnail_url" name="welcome_thumbnail_url" type="url"
-                    value="{{ settings.welcome_thumbnail_url or '' }}" placeholder="https://example.com/logo.png">
-                <p class="text-gray-500 text-sm mt-1 mb-4">Leave empty to use user's avatar.</p>
+                <p class="text-gray-500 text-sm mt-1 mb-4">
+                    Large banner image at the bottom of the embed. The user's profile picture will automatically appear
+                    as the thumbnail (top-right).
+                </p>
             </div>
 
             <!-- Welcome Message -->

@@ -246,6 +246,19 @@ async def docs_moderation(request: Request):
     )
 
 
+@app.get("/docs/welcome", response_class=HTMLResponse)
+async def docs_welcome(request: Request):
+    """Documentation - Welcome Messages page."""
+    return templates.TemplateResponse(
+        "docs_welcome.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "welcome"
+        }
+    )
+
+
 @app.get("/docs", response_class=HTMLResponse)
 async def docs_redirect():
     """Redirect /docs to /docs/introduction."""

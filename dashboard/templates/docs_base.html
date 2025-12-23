@@ -17,8 +17,7 @@
                         dark: '#1f1f1f',
                         'dark-lighter': '#2a2a2a',
                         'yellow-btn': '#fef08a',
-                        'red-icon': '#fca5a5',
-                        'green-accent': '#10b981'
+                        'red-icon': '#fca5a5'
                     }
                 }
             }
@@ -36,6 +35,21 @@
         .sidebar-link.active {
             background: rgba(254, 240, 138, 0.1);
             border-left: 3px solid #fef08a;
+            color: #fef08a;
+        }
+
+        /* Custom scrollbar for sidebars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.5);
+            border-radius: 3px;
         }
     </style>
     {% block extra_head %}{% endblock %}
@@ -47,34 +61,27 @@
         class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10">
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
+                <!-- Clickable Logo -->
+                <a href="/" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
                     <img src="/static/app_icon.jpeg" alt="Som DVPS" class="w-8 h-8 rounded-lg">
-                    <span class="text-xl font-bold">Som DVPS</span>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">/ Docs</span>
-                </div>
-
-                <!-- Search Bar -->
-                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
-                    <div class="relative w-full">
-                        <input type="text" placeholder="Search..."
-                            class="w-full px-4 py-1.5 rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 border-transparent focus:outline-none focus:ring-2 focus:ring-yellow-btn">
-                        <kbd
-                            class="absolute right-3 top-1.5 px-1.5 py-0.5 text-xs text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-gray-600 rounded">CTRL
-                            K</kbd>
+                    <div class="flex flex-col md:flex-row md:items-center">
+                        <span class="text-xl font-bold">Som DVPS</span>
+                        <span class="hidden md:inline text-sm text-gray-500 dark:text-gray-400 md:ml-2">/ Docs</span>
                     </div>
-                </div>
+                </a>
 
                 <div class="flex items-center space-x-4">
-                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">
+                    <button id="theme-toggle"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400">
                         <i class="fas fa-moon dark:hidden"></i>
                         <i class="fas fa-sun hidden dark:block"></i>
                     </button>
                     <a href="https://github.com/Som-Dvps" target="_blank"
-                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400">
                         <i class="fab fa-github text-lg"></i>
                     </a>
                     <a href="/dashboard"
-                        class="btn-primary px-4 py-2 rounded-lg font-semibold text-sm bg-yellow-btn text-dark hover:bg-yellow-300">
+                        class="btn-primary px-4 py-2 rounded-lg font-semibold text-sm bg-yellow-btn text-black hover:bg-yellow-300 transition-colors">
                         Dashboard
                     </a>
                 </div>
@@ -92,12 +99,12 @@
                     <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Getting Started</h3>
                     <div class="space-y-1">
                         <a href="/docs/introduction"
-                            class="sidebar-link {% if active_page == 'introduction' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'introduction' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-book mr-3"></i>Introduction
+                            class="sidebar-link {% if active_page == 'introduction' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'introduction' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-book mr-3 w-4 text-center"></i>Introduction
                         </a>
                         <a href="/docs/setup"
-                            class="sidebar-link {% if active_page == 'setup' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'setup' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-cog mr-3"></i>Setup
+                            class="sidebar-link {% if active_page == 'setup' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'setup' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-cog mr-3 w-4 text-center"></i>Setup
                         </a>
                     </div>
                 </div>
@@ -107,24 +114,25 @@
                     <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Core Features</h3>
                     <div class="space-y-1">
                         <a href="/docs/moderation"
-                            class="sidebar-link {% if active_page == 'moderation' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'moderation' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-shield-alt mr-3"></i>Moderation
+                            class="sidebar-link {% if active_page == 'moderation' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'moderation' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-shield-alt mr-3 w-4 text-center"></i>Moderation
                         </a>
+                        <!-- NO ICON FOR WELCOME MESSAGES AS REQUESTED -->
                         <a href="/docs/welcome"
-                            class="sidebar-link {% if active_page == 'welcome' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'welcome' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-hand-wave mr-3"></i>Welcome Messages
+                            class="sidebar-link {% if active_page == 'welcome' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'welcome' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <span class="ml-7">Welcome Messages</span>
                         </a>
                         <a href="/docs/giveaways"
-                            class="sidebar-link {% if active_page == 'giveaways' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'giveaways' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-gift mr-3"></i>Giveaways
+                            class="sidebar-link {% if active_page == 'giveaways' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'giveaways' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-gift mr-3 w-4 text-center"></i>Giveaways
                         </a>
                         <a href="/docs/roles"
-                            class="sidebar-link {% if active_page == 'roles' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'roles' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-users-cog mr-3"></i>Reaction Roles
+                            class="sidebar-link {% if active_page == 'roles' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'roles' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-users-cog mr-3 w-4 text-center"></i>Reaction Roles
                         </a>
                         <a href="/docs/webhooks"
-                            class="sidebar-link {% if active_page == 'webhooks' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'webhooks' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
-                            <i class="fas fa-link mr-3"></i>Webhooks
+                            class="sidebar-link {% if active_page == 'webhooks' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'webhooks' %}font-medium{% else %}text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-link mr-3 w-4 text-center"></i>Webhooks
                         </a>
                     </div>
                 </div>
@@ -134,12 +142,12 @@
                     <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Resources</h3>
                     <div class="space-y-1">
                         <a href="https://discord.gg/ryApNA5WDj" target="_blank"
-                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm hover:bg-gray-100 dark:hover:bg-white/5">
-                            <i class="fab fa-discord mr-3"></i>Discord Server
+                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">
+                            <i class="fab fa-discord mr-3 w-4 text-center"></i>Discord Server
                         </a>
                         <a href="https://github.com/Som-Dvps" target="_blank"
-                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm hover:bg-gray-100 dark:hover:bg-white/5">
-                            <i class="fab fa-github mr-3"></i>GitHub
+                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">
+                            <i class="fab fa-github mr-3 w-4 text-center"></i>GitHub
                         </a>
                     </div>
                 </div>
@@ -147,7 +155,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 px-6 py-8 lg:px-12 max-w-4xl">
+        <main class="flex-1 px-6 py-8 lg:px-12 max-w-4xl min-h-[calc(100vh-4rem)]">
             {% block content %}{% endblock %}
         </main>
 
@@ -168,11 +176,11 @@
                     <h3 class="text-sm font-bold uppercase text-gray-500 dark:text-gray-400 mb-4">Community</h3>
                     <div class="space-y-3">
                         <a href="https://discord.gg/ryApNA5WDj" target="_blank"
-                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-green-accent">
+                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-yellow-btn transition-colors">
                             <i class="fab fa-discord mr-2"></i>Join our Discord
                         </a>
                         <a href="https://github.com/Som-Dvps" target="_blank"
-                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-green-accent">
+                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-yellow-btn transition-colors">
                             <i class="fab fa-github mr-2"></i>GitHub Repository
                         </a>
                     </div>
@@ -196,14 +204,6 @@
                 localStorage.setItem('theme', theme);
             });
         }
-
-        // Search shortcut
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.key === 'k') {
-                e.preventDefault();
-                document.querySelector('input[type="text"]').focus();
-            }
-        });
     </script>
 </body>
 

@@ -1,128 +1,316 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="en">
 
-{% block title %}Home - Discord Bot Dashboard{% endblock %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Som DVPS - Discord Bot Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="/static/app_icon.jpeg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#1f1f1f',
+                        'yellow-btn': '#fef08a',
+                        'red-icon': '#fca5a5'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
 
-{% block content %}
-<div class="text-center mb-12">
-    <h1 class="text-5xl font-bold text-white mb-4">
-        <i class="fas fa-robot mr-4"></i>Discord Moderation Bot
-    </h1>
-    <p class="text-xl text-white opacity-90">
-        Professional moderation with a powerful web dashboard
-    </p>
-</div>
+        /* Light Mode Gradient (Default) */
+        .hero-gradient {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+        }
 
-<div class="grid md:grid-cols-3 gap-8 mb-12">
-    <!-- Feature 1 -->
-    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
-        <div class="text-5xl text-purple-600 mb-4">
-            <i class="fas fa-shield-alt"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800 mb-3">Advanced Moderation</h3>
-        <p class="text-gray-600">
-            Comprehensive moderation tools including ban, kick, mute, warn, and more.
-            Keep your server safe and organized.
-        </p>
-    </div>
+        /* Dark Mode Gradient */
+        html.dark .hero-gradient {
+            background: linear-gradient(135deg, #1f1f1f 0%, #2d2d2d 100%);
+        }
 
-    <!-- Feature 2 -->
-    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
-        <div class="text-5xl text-purple-600 mb-4">
-            <i class="fas fa-hand-sparkles"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800 mb-3">Welcome System</h3>
-        <p class="text-gray-600">
-            Customizable welcome messages with rich embeds. Auto-assign roles to new members
-            and make them feel at home.
-        </p>
-    </div>
+        .btn-primary {
+            background: #fef08a;
+            color: #1f1f1f;
+            transition: all 0.3s ease;
+        }
 
-    <!-- Feature 3 -->
-    <div class="card p-8 text-center transform hover:scale-105 transition-transform">
-        <div class="text-5xl text-purple-600 mb-4">
-            <i class="fas fa-cog"></i>
-        </div>
-        <h3 class="text-2xl font-bold text-gray-800 mb-3">Web Dashboard</h3>
-        <p class="text-gray-600">
-            Manage your server settings from anywhere with our intuitive web dashboard.
-            No commands needed!
-        </p>
-    </div>
-</div>
+        .btn-primary:hover {
+            background: #fde047;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(254, 240, 138, 0.3);
+        }
 
-<!-- Features List -->
-<div class="card p-8 mb-12">
-    <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">
-        <i class="fas fa-star mr-3"></i>Features
-    </h2>
+        .feature-card {
+            transition: all 0.3s ease;
+        }
 
-    <div class="grid md:grid-cols-2 gap-6">
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">Slash Commands</h4>
-                <p class="text-gray-600">Modern Discord slash commands for easy use</p>
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-bar-light {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body
+    class="dark:bg-dark bg-white dark:text-white text-black transition-colors duration-300 flex flex-col min-h-screen">
+    <!-- Header -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <img src="/static/app_icon.jpeg" alt="Som DVPS Logo" class="w-8 h-8 rounded-lg">
+                    <span class="text-xl font-bold">Som DVPS</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" placeholder="Search..."
+                            class="search-bar dark:search-bar w-full px-4 py-1.5 rounded-lg text-sm text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-btn bg-black/5 dark:bg-white/10 border-transparent">
+                        <kbd
+                            class="absolute right-3 top-1.5 px-1.5 py-0.5 text-xs text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-gray-600 rounded bg-transparent">CTRL
+                            K</kbd>
+                    </div>
+                </div>
+
+                <!-- Right Side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle (Restored) -->
+                    <button id="theme-toggle-header"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+
+                    <!-- GitHub -->
+                    <a href="https://github.com" target="_blank"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <i class="fab fa-github text-lg"></i>
+                    </a>
+
+                    <!-- Login Button -->
+                    <a href="/login" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                        Login
+                    </a>
+                </div>
             </div>
         </div>
+    </header>
 
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">Moderation Logs</h4>
-                <p class="text-gray-600">Comprehensive logging of all moderation actions</p>
+    <!-- Hero Section -->
+    <section class="hero-gradient py-16 flex-grow transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div>
+                    <!-- Fonts Reduced: text-4xl/5xl -> text-3xl/4xl -->
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4 leading-tight text-black dark:text-white">
+                        Powerful Discord Bot
+                        <span class="text-yellow-btn">Management</span>
+                    </h1>
+                    <!-- Fonts Reduced: text-base/lg -> text-sm/base -->
+                    <p class="text-sm md:text-base text-gray-600 dark:text-gray-300 mb-8 max-w-lg leading-relaxed">
+                        Manage your Discord server with ease. Moderation, welcome messages, giveaways, and more - all in
+                        one beautiful dashboard.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="/login"
+                            class="btn-primary px-6 py-2.5 rounded-lg font-semibold text-sm inline-flex items-center">
+                            <i class="fas fa-rocket mr-2"></i>
+                            Get Started
+                        </a>
+                        <a href="#features"
+                            class="px-6 py-2.5 rounded-lg font-semibold text-sm border border-gray-300 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/10 transition inline-flex items-center text-black dark:text-white">
+                            <i class="fas fa-play-circle mr-2"></i>
+                            Learn More
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-10">
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">10K+</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Servers</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">1M+</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Users</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">99.9%</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Image -->
+                <div class="relative">
+                    <img src="/static/screenshot.png" alt="Dashboard Preview"
+                        class="rounded-xl shadow-2xl border border-gray-200 dark:border-white/10">
+                    <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-yellow-btn/20 rounded-full blur-2xl"></div>
+                    <div class="absolute -top-6 -right-6 w-24 h-24 bg-red-icon/20 rounded-full blur-2xl"></div>
+                </div>
             </div>
         </div>
+    </section>
 
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">Anti-Spam & Anti-Link</h4>
-                <p class="text-gray-600">Automatic protection against spam and unwanted links</p>
+    <!-- Features Section -->
+    <section id="features" class="py-16 bg-white dark:bg-[#181818] transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl font-bold mb-3 text-black dark:text-white">Powerful Features</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Everything you need to manage your Discord server
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-red-icon/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-lg text-red-icon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Moderation</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Advanced moderation tools including warnings, kicks, bans, and auto-moderation styles.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-hand-wave text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Welcome Messages</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Customizable welcome messages with embeds, images, and smart placeholders.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-red-icon/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-gift text-lg text-red-icon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Giveaways</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Create giveaways with auto winner selection and customizable requirements.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-smile text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Reaction Roles</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Let members self-assign roles by reacting to messages with emojis.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-red-icon/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-bullhorn text-lg text-red-icon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Announcements</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Send beautiful embed announcements with custom colors and images.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-link text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Webhooks</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Send custom messages via webhooks with full embed support.
+                    </p>
+                </div>
             </div>
         </div>
+    </section>
 
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">Warning System</h4>
-                <p class="text-gray-600">Track user warnings and moderation history</p>
+    <!-- Slim Footer -->
+    <footer class="bg-gray-100 dark:bg-[#181818] border-t border-gray-200 dark:border-white/5 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <!-- Copyright -->
+            <div class="text-sm text-gray-500 dark:text-[#888888] font-medium">
+                Copyright &copy; 2025 Som DVPS
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
+                <a href="#" class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-discord text-lg"></i>
+                </a>
+                <a href="#" class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fas fa-dove text-lg"></i>
+                </a>
+                <a href="https://github.com" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-github text-lg"></i>
+                </a>
             </div>
         </div>
+    </footer>
 
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">Channel Management</h4>
-                <p class="text-gray-600">Lock and unlock channels with ease</p>
-            </div>
-        </div>
+    <script>
+        // Theme Toggle Logic
+        const themeToggleHeader = document.getElementById('theme-toggle-header');
+        const html = document.documentElement;
 
-        <div class="flex items-start space-x-3">
-            <i class="fas fa-check-circle text-green-500 text-xl mt-1"></i>
-            <div>
-                <h4 class="font-bold text-gray-800">24/7 Uptime</h4>
-                <p class="text-gray-600">Designed for always-on hosting</p>
-            </div>
-        </div>
-    </div>
-</div>
+        // Initialize theme
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', currentTheme === 'dark');
 
-<!-- CTA -->
-{% if not user %}
-<div class="card p-12 text-center">
-    <h2 class="text-3xl font-bold text-gray-800 mb-4">Ready to get started?</h2>
-    <p class="text-gray-600 mb-6">Login with Discord to manage your servers</p>
-    <a href="/login" class="btn-primary text-white px-8 py-3 rounded-lg font-medium inline-block text-lg">
-        <i class="fab fa-discord mr-2"></i>Login with Discord
-    </a>
-</div>
-{% else %}
-<div class="card p-12 text-center">
-    <h2 class="text-3xl font-bold text-gray-800 mb-4">Welcome back, {{ user.username }}!</h2>
-    <p class="text-gray-600 mb-6">Manage your servers from the dashboard</p>
-    <a href="/dashboard" class="btn-primary text-white px-8 py-3 rounded-lg font-medium inline-block text-lg">
-        <i class="fas fa-th-large mr-2"></i>Go to Dashboard
-    </a>
-</div>
-{% endif %}
-{% endblock %}
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            const theme = html.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+        }
+
+        // Event Listeners
+        if (themeToggleHeader) themeToggleHeader.addEventListener('click', toggleTheme);
+
+        // Search Shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                const search = document.querySelector('input[type="text"]');
+                if (search) search.focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

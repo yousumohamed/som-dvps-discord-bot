@@ -75,74 +75,77 @@
     </header>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow">
         <!-- User Info -->
         <div class="mb-12">
             <div class="flex items-center space-x-4">
                 {% if user.avatar %}
                 <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png"
-                    alt="{{ user.username }}" class="w-20 h-20 rounded-full border-4 border-yellow-btn">
+                    alt="{{ user.username }}" class="w-20 h-20 rounded-full border-4 border-yellow-btn shadow-lg">
                 {% else %}
                 <div
-                    class="w-20 h-20 rounded-full bg-yellow-btn flex items-center justify-center text-3xl font-bold text-dark">
+                    class="w-20 h-20 rounded-full bg-yellow-btn flex items-center justify-center text-3xl font-bold text-dark shadow-lg">
                     {{ user.username[0] }}
                 </div>
                 {% endif %}
                 <div>
-                    <h1 class="text-4xl font-bold">Welcome back, {{ user.username }}!</h1>
-                    <p class="text-gray-400 text-lg">Manage your Discord servers</p>
+                    <h1 class="text-4xl font-bold mb-1 text-black dark:text-white">Welcome back, {{ user.username }}!
+                    </h1>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg">Manage your Discord servers</p>
                 </div>
             </div>
         </div>
 
         <!-- Servers Grid -->
         <div>
-            <h2 class="text-3xl font-bold mb-8">Your Servers</h2>
+            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Your Servers</h2>
 
             {% if guilds %}
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {% for guild in guilds %}
                 <div
-                    class="server-card bg-white dark:bg-dark/50 rounded-2xl p-6 border border-gray-200 dark:border-white/10">
+                    class="server-card bg-white dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-md transition-all">
                     <div class="flex items-start justify-between mb-4">
                         {% if guild.icon %}
                         <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png"
-                            alt="{{ guild.name }}" class="w-16 h-16 rounded-xl">
+                            alt="{{ guild.name }}" class="w-16 h-16 rounded-xl shadow-sm">
                         {% else %}
                         <div
-                            class="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-btn to-red-icon flex items-center justify-center text-2xl font-bold text-dark">
+                            class="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-btn to-red-icon flex items-center justify-center text-2xl font-bold text-dark shadow-sm">
                             {{ guild.name[0] }}
                         </div>
                         {% endif %}
 
                         {% if guild.id in bot_guilds %}
-                        <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-semibold">
+                        <span
+                            class="px-3 py-1 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full text-xs font-bold border border-green-500/20">
                             <i class="fas fa-check-circle mr-1"></i>Active
                         </span>
                         {% else %}
-                        <span class="px-3 py-1 bg-red-icon/20 text-red-icon rounded-full text-sm font-semibold">
+                        <span
+                            class="px-3 py-1 bg-red-100 dark:bg-red-500/10 text-red-600 dark:text-red-400 rounded-full text-xs font-bold border border-red-200 dark:border-red-500/20">
                             <i class="fas fa-times-circle mr-1"></i>Inactive
                         </span>
                         {% endif %}
                     </div>
 
-                    <h3 class="text-xl font-bold mb-2 truncate">{{ guild.name }}</h3>
-                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                    <h3 class="text-lg font-bold mb-1 truncate text-black dark:text-white">{{ guild.name }}</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-xs mb-6 flex items-center">
                         {% if guild.owner %}
-                        <i class="fas fa-crown text-yellow-btn mr-1"></i>Owner
+                        <i class="fas fa-crown text-yellow-500 mr-1.5"></i>Owner
                         {% else %}
-                        <i class="fas fa-shield-alt text-red-icon mr-1"></i>Admin
+                        <i class="fas fa-shield-alt text-blue-500 mr-1.5"></i>Admin
                         {% endif %}
                     </p>
 
                     {% if guild.id in bot_guilds %}
                     <a href="/server/{{ guild.id }}"
-                        class="btn-primary w-full py-3 rounded-lg font-semibold text-center block">
+                        class="btn-primary w-full py-2.5 rounded-lg font-bold text-sm text-center block shadow transition-transform hover:-translate-y-0.5">
                         <i class="fas fa-cog mr-2"></i>Manage Settings
                     </a>
                     {% else %}
                     <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&guild_id={{ guild.id }}"
-                        class="w-full py-3 rounded-lg font-semibold text-center block bg-gray-700 hover:bg-gray-600 text-white transition">
+                        class="w-full py-2.5 rounded-lg font-semibold text-center block bg-gray-800 hover:bg-gray-700 text-white text-sm shadow transition-transform hover:-translate-y-0.5">
                         <i class="fas fa-plus mr-2"></i>Invite Bot
                     </a>
                     {% endif %}
@@ -150,12 +153,14 @@
                 {% endfor %}
             </div>
             {% else %}
-            <div class="text-center py-20">
-                <i class="fas fa-server text-6xl text-gray-400 mb-6"></i>
-                <h3 class="text-2xl font-bold mb-4">No Servers Found</h3>
-                <p class="text-gray-400 mb-8">You don't have admin permissions in any servers yet.</p>
+            <div
+                class="text-center py-20 bg-gray-50 dark:bg-white/5 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10">
+                <i class="fas fa-server text-5xl text-gray-300 dark:text-gray-600 mb-6"></i>
+                <h3 class="text-xl font-bold mb-2 text-black dark:text-white">No Servers Found</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-sm mx-auto">You don't have admin permissions in
+                    any servers yet. Invite the bot to get started!</p>
                 <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands"
-                    class="btn-primary px-8 py-4 rounded-lg font-semibold inline-block">
+                    class="btn-primary px-8 py-3 rounded-lg font-bold shadow-lg inline-flex items-center transition-transform hover:-translate-y-1">
                     <i class="fas fa-plus mr-2"></i>Invite Bot to Your Server
                 </a>
             </div>

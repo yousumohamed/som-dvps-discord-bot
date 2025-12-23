@@ -200,6 +200,52 @@ async def logout():
     return response
 
 
+# Documentation Routes
+@app.get("/docs/introduction", response_class=HTMLResponse)
+async def docs_introduction(request: Request):
+    """Documentation - Introduction page."""
+    return templates.TemplateResponse(
+        "docs_introduction.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "introduction"
+        }
+    )
+
+
+@app.get("/docs/setup", response_class=HTMLResponse)
+async def docs_setup(request: Request):
+    """Documentation - Setup page."""
+    return templates.TemplateResponse(
+        "docs_setup.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "setup"
+        }
+    )
+
+
+@app.get("/docs/moderation", response_class=HTMLResponse)
+async def docs_moderation(request: Request):
+    """Documentation - Moderation page."""
+    return templates.TemplateResponse(
+        "docs_moderation.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "moderation"
+        }
+    )
+
+
+@app.get("/docs", response_class=HTMLResponse)
+async def docs_redirect():
+    """Redirect /docs to /docs/introduction."""
+    return RedirectResponse("/docs/introduction")
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, session_token: str = Cookie(None)):
     """Dashboard page - shows user's servers."""

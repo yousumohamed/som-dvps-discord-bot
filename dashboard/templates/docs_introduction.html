@@ -1,0 +1,170 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Introduction - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Introduction</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Welcome to Som DVPS - A powerful and flexible Discord bot for moderation, automation, and community management.
+    </p>
+</div>
+
+<!-- Overview -->
+<section class="mb-12" id="overview">
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Som DVPS is a free and highly customizable multipurpose Discord bot designed to help servers manage their
+        communities effectively. With an intuitive web dashboard and robust features, Som DVPS makes server management,
+        moderation, and community engagement easier than ever.
+    </p>
+
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        This documentation explains Som DVPS features, commands, and configuration options to help you <span
+            class="text-green-accent font-semibold">get the most out of the bot</span>. Whether you're new to Discord
+        bots or an experienced server administrator, this guide will help you set up and use Som DVPS effectively.
+    </p>
+</section>
+
+<!-- What Makes Special -->
+<section class="mb-12" id="what-makes-special">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">What Makes Som DVPS Special?</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+        Som DVPS is built on a powerful modular framework, focusing on control, clarity and flexibility.
+    </p>
+
+    <div class="space-y-6">
+        <div class="border-l-4 border-green-accent pl-6">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">1. Moderation Tools</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                Warnings, timeouts, bans, kicks with case operations, case management, and moderation statistics with
+                detailed audit logs.
+            </p>
+        </div>
+
+        <div class="border-l-4 border-yellow-btn pl-6">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">2. Powerful AutoMod System</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                Manage purge up to <span class="text-yellow-btn font-semibold">1000 messages</span> with 15+ filters,
+                plus automated scheduling from 30 seconds to 30 days.
+            </p>
+        </div>
+
+        <div class="border-l-4 border-red-icon pl-6">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">3. Role Management and Automation</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                Auto-roles for members/bots, persistent roles, temporary roles, mass operations, and join range
+                targeting.
+            </p>
+        </div>
+
+        <div class="border-l-4 border-green-accent pl-6">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">4. Server Utilities</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                AFK management, reaction boards with filtering, and role counting (11+ metrics with goal tracking).
+            </p>
+        </div>
+
+        <div class="border-l-4 border-yellow-btn pl-6">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">5. Fun & Customization</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+                Giveaways, custom welcome messages, reaction roles, announcements, and interactive GIFs.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Ready to Start -->
+<section class="mb-12" id="ready-to-start">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Ready to Start?</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+        Getting Som DVPS set up is simple and straightforward.
+    </p>
+
+    <div class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-bold mb-4 text-black dark:text-white">
+            <i class="fas fa-rocket text-green-accent mr-2"></i>Step 1: Invite Som DVPS
+        </h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Add Som DVPS to your server using the invite link below:
+        </p>
+        <a href="/login"
+            class="inline-flex items-center px-6 py-3 bg-green-accent text-white rounded-lg font-semibold hover:bg-green-600 transition">
+            <i class="fas fa-plus mr-2"></i>Invite Som DVPS
+        </a>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-3">
+            Ensure you have <span class="font-semibold">Manage Server</span> permission in the server where you want to
+            add Som DVPS.
+        </p>
+    </div>
+
+    <div class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-bold mb-4 text-black dark:text-white">
+            <i class="fas fa-cog text-yellow-btn mr-2"></i>Step 2: Initial Configuration
+        </h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Once invited, proceed to <a href="/docs/setup"
+                class="text-green-accent hover:underline font-semibold">Initial Configuration</a> to set up:
+        </p>
+        <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300">
+            <li>Auto-Roles</li>
+            <li>Moderation preferences</li>
+            <li>Command prefix settings</li>
+        </ul>
+    </div>
+
+    <div class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+        <h3 class="text-lg font-bold mb-4 text-black dark:text-white">
+            <i class="fas fa-shield-alt text-red-icon mr-2"></i>Step 3: Configure Permissions
+        </h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Review the <a href="/docs/permissions" class="text-green-accent hover:underline font-semibold">Permissions
+                Guide</a> to ensure Som DVPS has the necessary permissions to function properly across all features.
+        </p>
+    </div>
+</section>
+
+<!-- What's Next -->
+<section class="mb-12" id="whats-next">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">What's Next?</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+        After completing the initial setup, explore these resources to unlock Som DVPS's full potential:
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+        <a href="/docs/setup"
+            class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-green-accent dark:hover:border-green-accent transition">
+            <i class="fas fa-cog text-3xl text-green-accent mb-4"></i>
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Setup</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                Detailed setup commands to configure Som DVPS core features and security settings.
+            </p>
+        </a>
+
+        <a href="/docs/moderation"
+            class="block p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-yellow-btn dark:hover:border-yellow-btn transition">
+            <i class="fas fa-shield-alt text-3xl text-yellow-btn mb-4"></i>
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Core Features</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                Learn how to build a complete server management and moderation solution. From intelligent moderation to
+                giveaways.
+            </p>
+        </a>
+    </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <div></div>
+    <a href="/docs/setup" class="flex items-center text-green-accent hover:underline font-semibold">
+        Next: Setup <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#overview" class="block text-gray-600 dark:text-gray-400 hover:text-green-accent">Overview</a>
+<a href="#what-makes-special" class="block text-gray-600 dark:text-gray-400 hover:text-green-accent">What Makes Som DVPS
+    Special?</a>
+<a href="#ready-to-start" class="block text-gray-600 dark:text-gray-400 hover:text-green-accent">Ready to Start?</a>
+<a href="#whats-next" class="block text-gray-600 dark:text-gray-400 hover:text-green-accent">What's Next?</a>
+{% endblock %}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Documentation - Som DVPS{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="/static/app_icon.jpeg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#1f1f1f',
+                        'dark-lighter': '#2a2a2a',
+                        'yellow-btn': '#fef08a',
+                        'red-icon': '#fca5a5',
+                        'green-accent': '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-link {
+            transition: all 0.2s;
+        }
+
+        .sidebar-link:hover {
+            transform: translateX(4px);
+        }
+
+        .sidebar-link.active {
+            background: rgba(254, 240, 138, 0.1);
+            border-left: 3px solid #fef08a;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="dark:bg-dark bg-gray-50 dark:text-white text-black transition-colors duration-300">
+    <!-- Top Navigation -->
+    <nav
+        class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="/static/app_icon.jpeg" alt="Som DVPS" class="w-8 h-8 rounded-lg">
+                    <span class="text-xl font-bold">Som DVPS</span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">/ Docs</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="hidden md:flex items-center flex-1 max-w-md mx-8">
+                    <div class="relative w-full">
+                        <input type="text" placeholder="Search..."
+                            class="w-full px-4 py-1.5 rounded-lg text-sm bg-gray-100 dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 border-transparent focus:outline-none focus:ring-2 focus:ring-yellow-btn">
+                        <kbd
+                            class="absolute right-3 top-1.5 px-1.5 py-0.5 text-xs text-gray-500 dark:text-gray-400 border border-gray-300 dark:border-gray-600 rounded">CTRL
+                            K</kbd>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+                    <a href="https://github.com/Som-Dvps" target="_blank"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">
+                        <i class="fab fa-github text-lg"></i>
+                    </a>
+                    <a href="/dashboard"
+                        class="btn-primary px-4 py-2 rounded-lg font-semibold text-sm bg-yellow-btn text-dark hover:bg-yellow-300">
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex max-w-screen-2xl mx-auto">
+        <!-- Left Sidebar -->
+        <aside
+            class="hidden lg:block w-64 h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto border-r border-gray-200 dark:border-white/10 p-6">
+            <div class="space-y-6">
+                <!-- Getting Started -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Getting Started</h3>
+                    <div class="space-y-1">
+                        <a href="/docs/introduction"
+                            class="sidebar-link {% if active_page == 'introduction' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'introduction' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-book mr-3"></i>Introduction
+                        </a>
+                        <a href="/docs/setup"
+                            class="sidebar-link {% if active_page == 'setup' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'setup' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-cog mr-3"></i>Setup
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Core Features -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Core Features</h3>
+                    <div class="space-y-1">
+                        <a href="/docs/moderation"
+                            class="sidebar-link {% if active_page == 'moderation' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'moderation' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-shield-alt mr-3"></i>Moderation
+                        </a>
+                        <a href="/docs/welcome"
+                            class="sidebar-link {% if active_page == 'welcome' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'welcome' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-hand-wave mr-3"></i>Welcome Messages
+                        </a>
+                        <a href="/docs/giveaways"
+                            class="sidebar-link {% if active_page == 'giveaways' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'giveaways' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-gift mr-3"></i>Giveaways
+                        </a>
+                        <a href="/docs/roles"
+                            class="sidebar-link {% if active_page == 'roles' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'roles' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-users-cog mr-3"></i>Reaction Roles
+                        </a>
+                        <a href="/docs/webhooks"
+                            class="sidebar-link {% if active_page == 'webhooks' %}active{% endif %} flex items-center px-3 py-2 rounded text-sm {% if active_page == 'webhooks' %}text-green-accent font-medium{% else %}hover:bg-gray-100 dark:hover:bg-white/5{% endif %}">
+                            <i class="fas fa-link mr-3"></i>Webhooks
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-3">Resources</h3>
+                    <div class="space-y-1">
+                        <a href="https://discord.gg/ryApNA5WDj" target="_blank"
+                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm hover:bg-gray-100 dark:hover:bg-white/5">
+                            <i class="fab fa-discord mr-3"></i>Discord Server
+                        </a>
+                        <a href="https://github.com/Som-Dvps" target="_blank"
+                            class="sidebar-link flex items-center px-3 py-2 rounded text-sm hover:bg-gray-100 dark:hover:bg-white/5">
+                            <i class="fab fa-github mr-3"></i>GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 px-6 py-8 lg:px-12 max-w-4xl">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Right Sidebar (On This Page + Community) -->
+        <aside
+            class="hidden xl:block w-64 h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto p-6 border-l border-gray-200 dark:border-white/10">
+            <div class="space-y-8">
+                <!-- On this page -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase text-gray-500 dark:text-gray-400 mb-4">On this page</h3>
+                    <div class="space-y-2 text-sm">
+                        {% block on_this_page %}{% endblock %}
+                    </div>
+                </div>
+
+                <!-- Community -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase text-gray-500 dark:text-gray-400 mb-4">Community</h3>
+                    <div class="space-y-3">
+                        <a href="https://discord.gg/ryApNA5WDj" target="_blank"
+                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-green-accent">
+                            <i class="fab fa-discord mr-2"></i>Join our Discord
+                        </a>
+                        <a href="https://github.com/Som-Dvps" target="_blank"
+                            class="flex items-center text-sm text-gray-600 dark:text-gray-400 hover:text-green-accent">
+                            <i class="fab fa-github mr-2"></i>GitHub Repository
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', currentTheme === 'dark');
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                html.classList.toggle('dark');
+                const theme = html.classList.contains('dark') ? 'dark' : 'light';
+                localStorage.setItem('theme', theme);
+            });
+        }
+
+        // Search shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('input[type="text"]').focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

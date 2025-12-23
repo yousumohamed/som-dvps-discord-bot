@@ -58,7 +58,7 @@
                     Welcome Image URL (Optional)
                 </label>
                 <input
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
                     id="welcome_image_url" name="welcome_image_url" type="url"
                     value="{{ settings.welcome_image_url or '' }}" placeholder="https://example.com/welcome.png">
                 <p class="text-gray-500 text-sm mt-1 mb-4">
@@ -74,19 +74,32 @@
                 </label>
                 <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
                     <strong>Available placeholders:</strong><br>
-                    <code class="bg-gray-100 px-2 py-1 rounded">{user}</code> or <code
-                        class="bg-gray-100 px-2 py-1 rounded">{mention}</code> - mentions the user<br>
-                    <code class="bg-gray-100 px-2 py-1 rounded">{server}</code> or <code
-                        class="bg-gray-100 px-2 py-1 rounded">{guild}</code> - server name<br>
-                    <code class="bg-gray-100 px-2 py-1 rounded">{member_count}</code> - total member count<br>
-                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;#123456789&gt;</code> - mention a channel (use ONLY
+                    <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{user}</code>
+                    or <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{mention}</code>
+                    - mentions the user<br>
+                    <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{server}</code>
+                    or <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{guild}</code>
+                    - server name<br>
+                    <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{member_count}</code>
+                    - total member count<br>
+                    <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">&lt;#123456789&gt;</code>
+                    - mention a channel (use ONLY
                     the channel ID number, not the full URL)<br>
-                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;:emoji_name:123456&gt;</code> - custom emoji<br>
+                    <code
+                        class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">&lt;:emoji_name:123456&gt;</code>
+                    - custom emoji<br>
                     Regular Discord emojis work too! 👋 🎉 ✨<br>
-                    <span class="text-red-600">⚠️ Make sure to use curly braces { } not parentheses ( )</span>
+                    <span class="text-red-600 dark:text-red-400">⚠️ Make sure to use curly braces { } not parentheses (
+                        )</span>
                 </p>
                 <textarea name="welcome_message" rows="4"
-                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
                     placeholder="👋 Welcome {user} to {server}! You are member #{member_count}. Check out <#CHANNEL_ID> to get started!">{{ settings.welcome_message or '' }}</textarea>
             </div>
 
@@ -97,7 +110,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                        class="shadow appearance-none border border-gray-300 dark:border-gray-600 rounded w-full py-3 px-4 bg-white dark:bg-gray-800 text-black dark:text-white leading-tight focus:outline-none focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
                         id="welcome_channel_id" name="welcome_channel_id">
                         <option value="">Select a channel...</option>
                         {% for channel in channels %}
@@ -129,7 +142,8 @@
             <div class="flex items-center justify-between">
                 <div>
                     <label class="text-lg font-medium text-black dark:text-white">Anti-Spam Protection</label>
-                    <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically detect and prevent spam messages</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically detect and prevent spam messages
+                    </p>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" name="anti_spam_enabled" class="sr-only peer" {% if
@@ -144,7 +158,8 @@
             <div class="flex items-center justify-between">
                 <div>
                     <label class="text-lg font-medium text-black dark:text-white">Anti-Link Protection</label>
-                    <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically remove unwanted links from messages</p>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically remove unwanted links from
+                        messages</p>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" name="anti_link_enabled" class="sr-only peer" {% if

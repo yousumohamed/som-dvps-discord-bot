@@ -27,7 +27,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Create FastAPI app
-app = FastAPI(title="Discord Bot Dashboard", version="1.0.0")
+# Create FastAPI app with default docs disabled (we use custom pages)
+app = FastAPI(
+    title="Som DVPS Dashboard", 
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None
+)
 
 # Setup templates
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))

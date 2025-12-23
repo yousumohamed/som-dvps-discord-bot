@@ -95,15 +95,28 @@ def create_welcome_embed(
     
     Args:
         member: The member who joined
-        custom_message: Custom welcome message
-        image_url: Custom image URL
+        custom_message: Custom welcome message (supports {user}, {server}, {mention}, <#channel_id>, <:emoji:id>)
+        image_url: Custom image URL for large banner
+        thumbnail_url: Custom thumbnail URL (defaults to user avatar)
     
     Returns:
         discord.Embed: Welcome embed
     """
+    # Process custom message with placeholders
+    if custom_message:
+        # Replace placeholders
+        message = custom_message.replace("{user}", member.mention)
+        message = message.replace("{mention}", member.mention)
+        message = message.replace("{server}", member.guild.name)
+        message = message.replace("{guild}", member.guild.name)
+        message = message.replace("{member_count}", str(member.guild.member_count))
+        # Channel mentions <#123456> and emoji <:name:123456> are already in Discord format
+    else:
+        message = f"Welcome {member.mention}! We're glad to have you here."
+    
     embed = create_base_embed(
         title=f"👋 Welcome to {member.guild.name}!",
-        description=custom_message or f"Welcome {member.mention}! We're glad to have you here.",
+        description=message,
         color=discord.Color.green()
     )
     

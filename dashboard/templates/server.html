@@ -82,13 +82,21 @@
                     Custom Welcome Message
                 </label>
                 <p class="text-gray-600 text-sm mb-3">
-                    Use <code class="bg-gray-100 px-2 py-1 rounded">{user}</code> for user mention,
-                    <code class="bg-gray-100 px-2 py-1 rounded">{server}</code> for server name, and
-                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;#CHANNEL_ID&gt;</code> to mention a channel.
+                    <strong>Available placeholders:</strong><br>
+                    <code class="bg-gray-100 px-2 py-1 rounded">{user}</code> or <code
+                        class="bg-gray-100 px-2 py-1 rounded">{mention}</code> - mentions the user<br>
+                    <code class="bg-gray-100 px-2 py-1 rounded">{server}</code> or <code
+                        class="bg-gray-100 px-2 py-1 rounded">{guild}</code> - server name<br>
+                    <code class="bg-gray-100 px-2 py-1 rounded">{member_count}</code> - total member count<br>
+                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;#CHANNEL_ID&gt;</code> - mention a channel
+                    (right-click channel → Copy ID)<br>
+                    <code class="bg-gray-100 px-2 py-1 rounded">&lt;:emoji_name:EMOJI_ID&gt;</code> - custom emoji
+                    (right-click emoji → Copy Link, use the ID)<br>
+                    Regular Discord emojis work too! 👋 🎉 ✨
                 </p>
                 <textarea name="welcome_message" rows="4"
                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                    placeholder="Welcome {user} to {server}! We're glad to have you here.">{{ settings.welcome_message or '' }}</textarea>
+                    placeholder="👋 Welcome {user} to {server}! You are member #{member_count}. Check out <#CHANNEL_ID> to get started!">{{ settings.welcome_message or '' }}</textarea>
             </div>
 
             <!-- Configure Welcome Channel -->

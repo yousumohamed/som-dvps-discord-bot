@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ guild.name }} - Features | Discord Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card.disabled {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            opacity: 0.7;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #cbd5e0;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #48bb78;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 32px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/dashboard" class="text-2xl font-bold text-purple-400">
+                        <i class="fas fa-robot mr-2"></i>Discord Bot
+                    </a>
+                    <span class="ml-4 text-gray-400">/ {{ guild.name }}</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/server/{{ guild.id }}" class="text-gray-300 hover:text-white">
+                        <i class="fas fa-cog mr-2"></i>Basic Settings
+                    </a>
+                    <a href="/logout" class="text-gray-300 hover:text-white">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-4xl font-bold mb-8">
+            <i class="fas fa-star text-yellow-400 mr-3"></i>Advanced Features
+        </h1>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Webhooks Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch active" data-feature="webhooks"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-link text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Webhooks</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Send custom messages to any channel using webhooks with embeds and custom avatars.
+                </p>
+                <a href="/server/{{ guild.id }}/webhooks"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+            <!-- Giveaways Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch active" data-feature="giveaways"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-gift text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Giveaways</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Create giveaways with automatic winner selection and customizable duration.
+                </p>
+                <a href="/server/{{ guild.id }}/giveaways"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+            <!-- Announcements Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch active" data-feature="announcements"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-bullhorn text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Announcements</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Send beautiful embed announcements to your server with images and custom colors.
+                </p>
+                <a href="/server/{{ guild.id }}/announcements"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+            <!-- Reaction Roles Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch active" data-feature="reaction_roles"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-smile text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Reaction Roles</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Allow members to self-assign roles by reacting to messages with emojis.
+                </p>
+                <a href="/server/{{ guild.id }}/reaction-roles"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+            <!-- Auto Message Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch" data-feature="auto_message"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-clock text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Auto Message</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Automatically post timed messages in a channel at regular intervals.
+                </p>
+                <a href="/server/{{ guild.id }}/auto-message"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+            <!-- Starboard Card -->
+            <div class="feature-card rounded-lg p-6 text-white relative">
+                <div class="absolute top-4 right-4">
+                    <div class="toggle-switch" data-feature="starboard"></div>
+                </div>
+                <div class="mb-4">
+                    <i class="fas fa-star text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold">Starboard</h3>
+                </div>
+                <p class="text-gray-200 mb-6">
+                    Allows members to save the best posts into a channel by reacting with a star.
+                </p>
+                <a href="/server/{{ guild.id }}/starboard"
+                    class="inline-flex items-center px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-gray-100 transition">
+                    <i class="fas fa-cog mr-2"></i>SETTINGS
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Toggle switches
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('click', function () {
+                this.classList.toggle('active');
+                const feature = this.dataset.feature;
+                const card = this.closest('.feature-card');
+                card.classList.toggle('disabled');
+
+                // Here you would send an AJAX request to update the feature status
+                console.log(`Feature ${feature} toggled`);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -70,6 +70,64 @@ class CommandSettings(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class Webhook(Base):
+    """Stored webhooks for guilds."""
+    __tablename__ = "webhooks"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    name = Column(String(100), nullable=False)
+    webhook_url = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Giveaway(Base):
+    """Active and past giveaways."""
+    __tablename__ = "giveaways"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    channel_id = Column(BigInteger, nullable=False)
+    message_id = Column(BigInteger, nullable=True)
+    prize = Column(String(200), nullable=False)
+    winner_count = Column(Integer, default=1)
+    end_time = Column(DateTime, nullable=False)
+    ended = Column(Boolean, default=False)
+    winners = Column(Text, nullable=True)  # JSON string of winner IDs
+    created_by = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Announcement(Base):
+    """Announcement history."""
+    __tablename__ = "announcements"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    channel_id = Column(BigInteger, nullable=False)
+    title = Column(String(256), nullable=False)
+    description = Column(Text, nullable=False)
+    color = Column(String(10), nullable=True)
+    image_url = Column(Text, nullable=True)
+    thumbnail_url = Column(Text, nullable=True)
+    footer_text = Column(String(200), nullable=True)
+    sent_by = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class ReactionRole(Base):
+    """Reaction role mappings."""
+    __tablename__ = "reaction_roles"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    message_id = Column(BigInteger, nullable=False)
+    channel_id = Column(BigInteger, nullable=False)
+    emoji = Column(String(100), nullable=False)  # Can be unicode or custom emoji ID
+    role_id = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Database:
     """Database manager class."""
     

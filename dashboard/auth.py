@@ -93,7 +93,8 @@ class DiscordOAuth:
             if response.status_code == 401:
                 raise HTTPException(status_code=401, detail="Unauthorized")
             if response.status_code != 200:
-                raise HTTPException(status_code=400, detail="Failed to get guilds")
+                print(f"Disord API Error: {response.status_code} - {response.text}")
+                raise HTTPException(status_code=400, detail=f"Failed to get guilds: {response.status_code} {response.text}")
             
             return response.json()
     

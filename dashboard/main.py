@@ -58,6 +58,25 @@ def require_auth(session_token: str = Cookie(None)):
     return user
 
 
+async def fetch_guild_info(guild_id: int):
+    """Fetch guild info using Bot Token."""
+    url = f"https://discord.com/api/v10/guilds/{guild_id}"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                return response.json()
+        except Exception as e:
+            logger.error(f"Failed to fetch guild info: {e}")
+            
+    return None
+
+
 async def fetch_guild_channels(guild_id: str):
     """Fetch text channels for a guild using Bot Token."""
     url = f"https://discord.com/api/v10/guilds/{guild_id}/channels"
@@ -134,13 +153,24 @@ async def callback(code: str = None):
         # Get user info
         user_info = await oauth.get_user_info(access_token)
         
+        # Cache admin guilds to prevent rate limits
+        try:
+            guilds = await oauth.get_user_guilds(access_token)
+            admin_guilds = [
+                int(g["id"]) for g in guilds 
+                if (int(g.get("permissions", 0)) & 0x8) or g.get("owner", False)
+            ]
+        except:
+            admin_guilds = []
+
         # Store access token in user data
         user_data = {
             "id": user_info["id"],
             "username": user_info["username"],
             "discriminator": user_info.get("discriminator", "0"),
             "avatar": user_info.get("avatar"),
-            "access_token": access_token
+            "access_token": access_token,
+            "admin_guilds": admin_guilds
         }
         
         # Create session token
@@ -219,20 +249,26 @@ async def server_settings(
     try:
         user = require_auth(session_token)
         
-        # Get user's guilds to verify access
-        guilds = await oauth.get_user_guilds(user["access_token"])
+        # Verify access using cache if available
+        if "admin_guilds" in user:
+            if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            # Fallback for old sessions
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+            
+            if not guild:
+                raise HTTPException(status_code=403, detail="Access denied")
+            
+            has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+            if not has_admin:
+                raise HTTPException(status_code=403, detail="Insufficient permissions")
         
-        # Check if user has access to this guild
-        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
-        
+        # Fetch guild info for display (using Bot Token)
+        guild = await fetch_guild_info(guild_id)
         if not guild:
-            raise HTTPException(status_code=403, detail="Access denied")
-        
-        # Check if user has admin permissions
-        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
-        
-        if not has_admin:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
+             raise HTTPException(status_code=404, detail="Guild not found or bot not in guild")
         
         # Get guild settings from database
         settings = db.get_guild_settings(guild_id)
@@ -279,17 +315,21 @@ async def update_server_settings(
     user = require_auth(session_token)
     
     try:
-        # Verify user has access
-        guilds = await oauth.get_user_guilds(user["access_token"])
-        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
-        
-        if not guild:
-            raise HTTPException(status_code=403, detail="Access denied")
-        
-        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
-        
-        if not has_admin:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        # Verify access using cache
+        if "admin_guilds" in user:
+            if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            # Fallback for old sessions
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+            
+            if not guild:
+                raise HTTPException(status_code=403, detail="Access denied")
+            
+            has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+            if not has_admin:
+                raise HTTPException(status_code=403, detail="Insufficient permissions")
         
         # Update settings
         db.update_guild_settings(
@@ -327,18 +367,21 @@ async def toggle_command(
     user = require_auth(session_token)
     
     try:
-        # Verify user has access
-        guilds = await oauth.get_user_guilds(user["access_token"])
-        guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
-        
-        if not guild:
-            raise HTTPException(status_code=403, detail="Access denied")
-        
-        # Check permissions
-        has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
-        
-        if not has_admin:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        # Verify access using cache
+        if "admin_guilds" in user:
+            if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            # Fallback for old sessions
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+            
+            if not guild:
+                raise HTTPException(status_code=403, detail="Access denied")
+            
+            has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+            if not has_admin:
+                raise HTTPException(status_code=403, detail="Insufficient permissions")
         
         # Update setting
         db.set_command_enabled(guild_id, command_name, enabled)

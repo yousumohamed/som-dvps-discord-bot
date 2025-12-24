@@ -595,6 +595,81 @@ async def server_reaction_roles(request: Request, guild_id: int, session_token: 
         raise HTTPException(status_code=500, detail="Failed to load page")
 
 
+@app.get("/server/{guild_id}/autorole", response_class=HTMLResponse)
+async def server_autorole(request: Request, guild_id: int, session_token: str = Cookie(None)):
+    """Auto Role configuration page."""
+    try:
+        user = require_auth(session_token)
+        guild = await fetch_guild_info(guild_id)
+        
+        if "admin_guilds" in user:
+             if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            if not any(int(g["id"]) == guild_id for g in guilds):
+                 raise HTTPException(status_code=403, detail="Access denied")
+        
+        roles = await fetch_guild_roles(guild_id)
+        
+        # Get settings
+        session = db.get_session()
+        try:
+             settings = session.query(GuildSettings).filter_by(guild_id=guild_id).first()
+             if not settings:
+                 settings = GuildSettings(guild_id=guild_id)
+                 session.add(settings)
+                 session.commit()
+        finally:
+             session.close()
+
+        return templates.TemplateResponse(
+            "autorole.html",
+            {
+                "request": request,
+                "user": user,
+                "guild": guild,
+                "roles": roles,
+                "settings": settings,
+                "config": Config
+            }
+        )
+    except Exception as e:
+        logger.error(f"Auto Role page error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load page")
+
+
+@app.post("/server/{guild_id}/autorole/update")
+async def update_autorole(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    role_id: str = Form(None)
+):
+    """Update auto role settings."""
+    user = require_auth(session_token)
+    
+    session = db.get_session()
+    try:
+        settings = session.query(GuildSettings).filter_by(guild_id=guild_id).first()
+        if not settings:
+            settings = GuildSettings(guild_id=guild_id)
+            session.add(settings)
+        
+        if role_id and role_id.strip():
+            settings.auto_role_id = int(role_id)
+        else:
+            settings.auto_role_id = None
+            
+        session.commit()
+    except Exception as e:
+        logger.error(f"Failed to update auto role: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update settings")
+    finally:
+        session.close()
+        
+    return RedirectResponse(f"/server/{guild_id}", status_code=303)
+
+
 @app.post("/server/{guild_id}/reaction-roles/create")
 async def create_reaction_role(
     guild_id: int,

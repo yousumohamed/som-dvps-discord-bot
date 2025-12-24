@@ -92,13 +92,21 @@ class Giveaways(commands.Cog):
                 embed.color = discord.Color.greyple()
                 await message.edit(embed=embed)
                 
-                await channel.send(f"🎉 **Congratulations** {winners_text}! You won **{giveaway.prize}**!")
+                # Send Winner Announcement Embed
+                win_embed = create_success_embed(
+                    title="🎉 We have a winner!",
+                    description=f"Congratulations to {winners_text} for winning **{giveaway.prize}**!"
+                )
+                if giveaway.image_url:
+                    win_embed.set_thumbnail(url=giveaway.image_url)
+                
+                await channel.send(content=winners_text, embed=win_embed)
             else:
                 embed = message.embeds[0]
                 embed.description = f"**Prize:** {giveaway.prize}\n**Winner(s):** None (No entries)\n**Ended:** {discord.utils.format_dt(datetime.utcnow(), style='R')}"
                 embed.color = discord.Color.greyple()
                 await message.edit(embed=embed)
-                await channel.send(f"Giveaway for **{giveaway.prize}** ended with no entries.")
+                await channel.send(embed=create_error_embed(f"Giveaway for **{giveaway.prize}** ended with no entries."))
 
             # Update DB
             giveaway.ended = True

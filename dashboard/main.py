@@ -643,7 +643,8 @@ async def server_autorole(request: Request, guild_id: int, session_token: str = 
 async def update_autorole(
     guild_id: int,
     session_token: str = Cookie(None),
-    role_id: str = Form(None)
+    role_id: str = Form(None),
+    bot_role_id: str = Form(None)
 ):
     """Update auto role settings."""
     user = require_auth(session_token)
@@ -655,10 +656,17 @@ async def update_autorole(
             settings = GuildSettings(guild_id=guild_id)
             session.add(settings)
         
+        # Update member role
         if role_id and role_id.strip():
             settings.auto_role_id = int(role_id)
         else:
             settings.auto_role_id = None
+        
+        # Update bot role
+        if bot_role_id and bot_role_id.strip():
+            settings.auto_bot_role_id = int(bot_role_id)
+        else:
+            settings.auto_bot_role_id = None
             
         session.commit()
     except Exception as e:
@@ -1018,14 +1026,32 @@ def main():
     try:
         # Add image_url to giveaways if missing
         try:
-            session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
+            session.execute(text("ALTER TABLE giveaways ADD COLUMN IF NOT EXISTS image_url TEXT"))
             session.commit()
-            logger.info("Added image_url column to giveaways table.")
+            logger.info("✓ Giveaways table updated.")
         except Exception as e:
-            if "already exists" in str(e).lower() or "duplicate" in str(e).lower():
-                logger.info("Column image_url already exists.")
+            session.rollback()
+            error_msg = str(e).lower()
+            if "already exists" in error_msg or "duplicate" in error_msg or "if not exists" in error_msg:
+                logger.info("✓ Giveaways table is up to date.")
             else:
-                logger.debug(f"Migration note: {e}")
+                logger.warning(f"Migration note: {e}")
+        
+        # Add auto_bot_role_id to guild_settings if missing
+        try:
+            session.execute(text("ALTER TABLE guild_settings ADD COLUMN IF NOT EXISTS auto_bot_role_id BIGINT"))
+            session.commit()
+            logger.info("✓ Guild settings table updated.")
+        except Exception as e:
+            session.rollback()
+            error_msg = str(e).lower()
+            if "already exists" in error_msg or "duplicate" in error_msg or "if not exists" in error_msg:
+                logger.info("✓ Guild settings table is up to date.")
+            else:
+                logger.warning(f"Migration note: {e}")
+    except Exception as e:
+        logger.error(f"Migration failed: {e}")
+        session.rollback()
     finally:
         session.close()
     

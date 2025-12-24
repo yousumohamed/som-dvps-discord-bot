@@ -122,10 +122,67 @@ class Utility(commands.Cog):
                 for cmd, desc in commands_list:
                     embed.add_field(name=f"/{cmd}", value=desc, inline=False)
             
+            elif category_lower == "giveaways":
+                embed = create_base_embed(
+                    title="🎉 Giveaway Commands",
+                    color=Config.EMBED_COLOR
+                )
+                
+                commands_list = [
+                    ("giveaway", "Start a new giveaway"),
+                    ("gended", "End a giveaway immediately"),
+                    ("greroll", "Reroll a giveaway winner")
+                ]
+                
+                for cmd, desc in commands_list:
+                    embed.add_field(name=f"/{cmd}", value=desc, inline=False)
+
+            elif category_lower == "webhooks":
+                embed = create_base_embed(
+                    title="🔗 Webhook Commands",
+                    color=Config.EMBED_COLOR
+                )
+                
+                commands_list = [
+                    ("webhook-create", "Create a webhook"),
+                    ("say", "Send a message via webhook"),
+                    ("impersonate", "Impersonate a user")
+                ]
+                
+                for cmd, desc in commands_list:
+                    embed.add_field(name=f"/{cmd}", value=desc, inline=False)
+
+            elif category_lower == "reaction_roles":
+                embed = create_base_embed(
+                    title="🎭 Reaction Role Commands",
+                    color=Config.EMBED_COLOR
+                )
+                
+                commands_list = [
+                    ("rr-add", "Add a reaction role"),
+                    ("rr-remove", "Remove a reaction role")
+                ]
+                
+                for cmd, desc in commands_list:
+                    embed.add_field(name=f"/{cmd}", value=desc, inline=False)
+
+            elif category_lower == "announcements":
+                embed = create_base_embed(
+                    title="📢 Announcement Commands",
+                    color=Config.EMBED_COLOR
+                )
+                
+                commands_list = [
+                    ("announce", "Create and send an announcement")
+                ]
+                
+                for cmd, desc in commands_list:
+                    embed.add_field(name=f"/{cmd}", value=desc, inline=False)
+
             else:
                 embed = create_base_embed(
                     title="❌ Unknown Category",
-                    description="Available categories: `moderation`, `admin`, `utility`",
+                    description="Available: `moderation`, `admin`, `utility`, `giveaways`, `webhooks`, `reaction_roles`, `announcements`",
                     color=discord.Color.red()
                 )
         

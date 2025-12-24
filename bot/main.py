@@ -62,7 +62,11 @@ class ModBot(commands.Bot):
             'bot.cogs.welcome',
             'bot.cogs.admin',
             'bot.cogs.utility',
-            'bot.cogs.automod'
+            'bot.cogs.automod',
+            'bot.cogs.giveaways',
+            'bot.cogs.webhooks',
+            'bot.cogs.reaction_roles',
+            'bot.cogs.announcements'
         ]
         
         for cog in cogs:

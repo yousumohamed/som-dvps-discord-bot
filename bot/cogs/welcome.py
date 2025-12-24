@@ -53,8 +53,13 @@ class Welcome(commands.Cog):
                 image_url=settings.welcome_image_url
             )
             
+            # Check if we should ping the user (if {user} or {mention} is used)
+            content = None
+            if settings.welcome_message and ("{user}" in settings.welcome_message or "{mention}" in settings.welcome_message):
+                content = member.mention
+            
             # Send welcome message
-            await welcome_channel.send(embed=embed)
+            await welcome_channel.send(content=content, embed=embed)
             
             logger.info(f"Sent welcome message for {member.id} in guild {guild.id}")
             

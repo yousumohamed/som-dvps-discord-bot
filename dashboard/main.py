@@ -16,7 +16,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from bot.config import Config
-from bot.database import db
+from bot.database import db, GuildSettings
 from dashboard.auth import oauth
 
 # Configure logging
@@ -1010,6 +1010,24 @@ async def create_giveaway_dash(
 def main():
     """Run the dashboard."""
     logger.info("Starting dashboard...")
+    
+    # Run migrations
+    logger.info("Running database migrations...")
+    from sqlalchemy import text
+    session = db.get_session()
+    try:
+        # Add image_url to giveaways if missing
+        try:
+            session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
+            session.commit()
+            logger.info("Added image_url column to giveaways table.")
+        except Exception as e:
+            if "already exists" in str(e).lower() or "duplicate" in str(e).lower():
+                logger.info("Column image_url already exists.")
+            else:
+                logger.debug(f"Migration note: {e}")
+    finally:
+        session.close()
     
     # Create database tables
     db.create_tables()

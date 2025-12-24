@@ -1021,34 +1021,37 @@ def main():
     
     # Run migrations
     logger.info("Running database migrations...")
-    from sqlalchemy import text
+    from sqlalchemy import text, inspect
     session = db.get_session()
     try:
-        # Add image_url to giveaways if missing
-        try:
-            session.execute(text("ALTER TABLE giveaways ADD COLUMN IF NOT EXISTS image_url TEXT"))
-            session.commit()
-            logger.info("✓ Giveaways table updated.")
-        except Exception as e:
-            session.rollback()
-            error_msg = str(e).lower()
-            if "already exists" in error_msg or "duplicate" in error_msg or "if not exists" in error_msg:
-                logger.info("✓ Giveaways table is up to date.")
-            else:
-                logger.warning(f"Migration note: {e}")
+        inspector = inspect(db.engine)
         
-        # Add auto_bot_role_id to guild_settings if missing
+        # Check and add image_url to giveaways if missing
         try:
-            session.execute(text("ALTER TABLE guild_settings ADD COLUMN IF NOT EXISTS auto_bot_role_id BIGINT"))
-            session.commit()
-            logger.info("✓ Guild settings table updated.")
+            columns = [col['name'] for col in inspector.get_columns('giveaways')]
+            if 'image_url' not in columns:
+                session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
+                session.commit()
+                logger.info("✓ Added image_url column to giveaways table.")
+            else:
+                logger.info("✓ Giveaways table is up to date.")
         except Exception as e:
             session.rollback()
-            error_msg = str(e).lower()
-            if "already exists" in error_msg or "duplicate" in error_msg or "if not exists" in error_msg:
-                logger.info("✓ Guild settings table is up to date.")
+            logger.warning(f"Giveaways migration note: {e}")
+        
+        # Check and add auto_bot_role_id to guild_settings if missing
+        try:
+            columns = [col['name'] for col in inspector.get_columns('guild_settings')]
+            if 'auto_bot_role_id' not in columns:
+                session.execute(text("ALTER TABLE guild_settings ADD COLUMN auto_bot_role_id BIGINT"))
+                session.commit()
+                logger.info("✓ Added auto_bot_role_id column to guild_settings table.")
             else:
-                logger.warning(f"Migration note: {e}")
+                logger.info("✓ Guild settings table is up to date.")
+        except Exception as e:
+            session.rollback()
+            logger.warning(f"Guild settings migration note: {e}")
+            
     except Exception as e:
         logger.error(f"Migration failed: {e}")
         session.rollback()

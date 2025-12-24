@@ -202,316 +202,313 @@
             class="w-full py-2 px-4 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition-colors font-medium flex items-center justify-center">
             <i class="fas fa-cog mr-2"></i>Configure
         </a>
-
-        <!-- Security System Card (Existing) -->
-        <div
-            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
-            <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center space-x-3">
-                    <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
-                        <i class="fas fa-shield-alt text-xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-lg text-black dark:text-white">Security</h3>
-                    </div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" class="sr-only peer" {% if settings.anti_spam_enabled or
-                        settings.anti_link_enabled %}checked{% endif %} disabled>
-                    <div
-                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
-                    </div>
-                </label>
-            </div>
-            <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
-                Anti-spam and anti-link protection to keep your server safe.
-            </p>
-            <button type="button"
-                onclick="document.getElementById('security-settings').scrollIntoView({behavior: 'smooth'})"
-                class="w-full py-2 px-4 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors font-medium flex items-center justify-center">
-                <i class="fas fa-cog mr-2"></i>Settings
-            </button>
-        </div>
     </div>
 
-    <!-- Detailed Settings Forms -->
-    <div id="settings-area" class="space-y-8">
-        <form method="POST" action="/server/{{ guild.id }}/update" class="space-y-6">
-
-            <!-- Welcome System Detailed Settings -->
-            <div id="welcome-settings"
-                class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
-                <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
-                    <i class="fas fa-hand-sparkles mr-3 text-yellow-btn"></i>Welcome System Configuration
-                </h2>
-
-                <div class="space-y-6">
-                    <!-- Enable Welcome -->
-                    <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
-                        <div>
-                            <label class="text-lg font-medium text-black dark:text-white">Enable Feature</label>
-                            <p class="text-gray-500 dark:text-gray-400 text-sm">Send a welcome message when new members
-                                join
-                            </p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" name="welcome_enabled" class="sr-only peer" {% if
-                                settings.welcome_enabled %}checked{% endif %}>
-                            <div
-                                class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Welcome Channel -->
-                    <div>
-                        <label class="block text-lg font-medium text-black dark:text-white mb-2"
-                            for="welcome_channel_id">
-                            Welcome Channel
-                        </label>
-                        <div class="relative">
-                            <select
-                                class="shadow appearance-none border border-gray-300 dark:border-gray-600 rounded w-full py-3 px-4 bg-white dark:bg-gray-800 text-black dark:text-white leading-tight focus:outline-none focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
-                                id="welcome_channel_id" name="welcome_channel_id">
-                                <option value="">Select a channel...</option>
-                                {% for channel in channels %}
-                                <option value="{{ channel.id }}" {% if settings.welcome_channel_id==channel.id|int
-                                    %}selected{% endif %}>
-                                    #{{ channel.name }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                            <div
-                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 20 20">
-                                    <path
-                                        d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <p class="text-gray-500 text-sm mt-1">Select the channel where welcome messages will be sent.
-                        </p>
-                    </div>
-
-                    <!-- Welcome Image URL -->
-                    <div>
-                        <label class="block text-lg font-medium text-black dark:text-white mb-2">
-                            Welcome Image URL (Optional)
-                        </label>
-                        <input
-                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
-                            id="welcome_image_url" name="welcome_image_url" type="url"
-                            value="{{ settings.welcome_image_url or '' }}"
-                            placeholder="https://example.com/welcome.png">
-                        <p class="text-gray-500 text-sm mt-1 mb-4">
-                            Large banner image at the bottom of the embed. The user's profile picture will automatically
-                            appear as the thumbnail (top-right).
-                        </p>
-                    </div>
-
-                    <!-- Welcome Message -->
-                    <div>
-                        <label class="block text-lg font-medium text-black dark:text-white mb-2">
-                            Custom Welcome Message
-                        </label>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
-                            <strong>Available placeholders:</strong><br>
-                            <code
-                                class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{user}</code>
-                            or <code
-                                class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{mention}</code>
-                            - mentions the user<br>
-                            <code
-                                class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{server}</code>
-                            or <code
-                                class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{guild}</code>
-                            - server name<br>
-                            <code
-                                class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{member_count}</code>
-                            - total member count<br>
-                        </p>
-                        <textarea name="welcome_message" rows="4"
-                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
-                            placeholder="👋 Welcome {user} to {server}! You are member #{member_count}.">{{ settings.welcome_message or '' }}</textarea>
-                    </div>
+    <!-- Security System Card (Existing) -->
+    <div
+        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
+                    <i class="fas fa-shield-alt text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Security</h3>
                 </div>
             </div>
-
-            <!-- Security Settings Detailed -->
-            <div id="security-settings"
-                class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
-                <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
-                    <i class="fas fa-shield-alt mr-3 text-yellow-btn"></i>Security Configuration
-                </h2>
-
-                <div class="space-y-6">
-                    <!-- Anti-Spam -->
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <label class="text-lg font-medium text-black dark:text-white">Anti-Spam Protection</label>
-                            <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically detect and prevent spam
-                                messages</p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" name="anti_spam_enabled" class="sr-only peer" {% if
-                                settings.anti_spam_enabled %}checked{% endif %}>
-                            <div
-                                class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Anti-Link -->
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <label class="text-lg font-medium text-black dark:text-white">Anti-Link Protection</label>
-                            <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically remove unwanted links from
-                                messages</p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" name="anti_link_enabled" class="sr-only peer" {% if
-                                settings.anti_link_enabled %}checked{% endif %}>
-                            <div
-                                class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
-                            </div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Moderation Settings (Info) -->
-            <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8">
-                <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
-                    <i class="fas fa-gavel mr-3 text-yellow-btn"></i>Moderation Settings
-                </h2>
-
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div class="flex items-start space-x-3">
-                        <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
-                        <div>
-                            <h4 class="font-bold text-blue-900 mb-1">Configure Moderation</h4>
-                            <p class="text-blue-800 text-sm mb-2">
-                                Use Discord commands to configure moderation settings:
-                            </p>
-                            <ul class="text-blue-800 text-sm space-y-1">
-                                <li><code class="bg-blue-100 px-2 py-1 rounded">/setlogchannel</code> - Set moderation
-                                    log
-                                    channel</li>
-                                <li><code class="bg-blue-100 px-2 py-1 rounded">/setautorole</code> - Set auto-role for
-                                    new
-                                    members</li>
-                            </ul>
-                            {% if settings.log_channel_id %}
-                            <p class="text-blue-800 text-sm mt-2">
-                                <i class="fas fa-check-circle mr-1"></i>
-                                Log channel is configured (ID: {{ settings.log_channel_id }})
-                            </p>
-                            {% else %}
-                            <p class="text-orange-600 text-sm mt-2">
-                                <i class="fas fa-exclamation-triangle mr-1"></i>
-                                Log channel not set
-                            </p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Save Button Sticky -->
-            <div class="sticky bottom-4 z-50 flex justify-end">
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" {% if settings.anti_spam_enabled or
+                    settings.anti_link_enabled %}checked{% endif %} disabled>
                 <div
-                    class="bg-white dark:bg-gray-800 p-2 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 flex space-x-4">
-                    <a href="/dashboard"
-                        class="px-6 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
-                    <button type="submit"
-                        class="btn-primary text-white px-8 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
-                        <i class="fas fa-save mr-2"></i>Save Changes
-                    </button>
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
                 </div>
-            </div>
-        </form>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Anti-spam and anti-link protection to keep your server safe.
+        </p>
+        <button type="button"
+            onclick="document.getElementById('security-settings').scrollIntoView({behavior: 'smooth'})"
+            class="w-full py-2 px-4 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Settings
+        </button>
+    </div>
+</div>
 
-        <!-- Command Management -->
-        <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 mt-8">
-            <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
-                <i class="fas fa-terminal mr-3 text-yellow-btn"></i>Command Management
+<!-- Detailed Settings Forms -->
+<div id="settings-area" class="space-y-8">
+    <form method="POST" action="/server/{{ guild.id }}/update" class="space-y-6">
+
+        <!-- Welcome System Detailed Settings -->
+        <div id="welcome-settings"
+            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
+                <i class="fas fa-hand-sparkles mr-3 text-yellow-btn"></i>Welcome System Configuration
             </h2>
 
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Moderation Commands -->
-                <div>
-                    <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Moderation</h3>
-                    <div class="space-y-4">
-                        {% for cmd in ['ban', 'kick', 'mute', 'unmute', 'warn', 'warnings', 'clear', 'lock', 'unlock']
-                        %}
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
-                                    class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
-                                <div
-                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
-                                </div>
-                            </label>
-                        </div>
-                        {% endfor %}
+            <div class="space-y-6">
+                <!-- Enable Welcome -->
+                <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-4">
+                    <div>
+                        <label class="text-lg font-medium text-black dark:text-white">Enable Feature</label>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Send a welcome message when new members
+                            join
+                        </p>
                     </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="welcome_enabled" class="sr-only peer" {% if
+                            settings.welcome_enabled %}checked{% endif %}>
+                        <div
+                            class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
+                        </div>
+                    </label>
                 </div>
 
-                <!-- Utility Commands -->
+                <!-- Welcome Channel -->
                 <div>
-                    <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Utility</h3>
-                    <div class="space-y-4">
-                        {% for cmd in ['ping', 'stats', 'userinfo', 'serverinfo', 'uptime'] %}
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
-                                    class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
-                                <div
-                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
-                                </div>
-                            </label>
+                    <label class="block text-lg font-medium text-black dark:text-white mb-2" for="welcome_channel_id">
+                        Welcome Channel
+                    </label>
+                    <div class="relative">
+                        <select
+                            class="shadow appearance-none border border-gray-300 dark:border-gray-600 rounded w-full py-3 px-4 bg-white dark:bg-gray-800 text-black dark:text-white leading-tight focus:outline-none focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                            id="welcome_channel_id" name="welcome_channel_id">
+                            <option value="">Select a channel...</option>
+                            {% for channel in channels %}
+                            <option value="{{ channel.id }}" {% if settings.welcome_channel_id==channel.id|int
+                                %}selected{% endif %}>
+                                #{{ channel.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div
+                            class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                            </svg>
                         </div>
-                        {% endfor %}
+                    </div>
+                    <p class="text-gray-500 text-sm mt-1">Select the channel where welcome messages will be sent.
+                    </p>
+                </div>
+
+                <!-- Welcome Image URL -->
+                <div>
+                    <label class="block text-lg font-medium text-black dark:text-white mb-2">
+                        Welcome Image URL (Optional)
+                    </label>
+                    <input
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                        id="welcome_image_url" name="welcome_image_url" type="url"
+                        value="{{ settings.welcome_image_url or '' }}" placeholder="https://example.com/welcome.png">
+                    <p class="text-gray-500 text-sm mt-1 mb-4">
+                        Large banner image at the bottom of the embed. The user's profile picture will automatically
+                        appear as the thumbnail (top-right).
+                    </p>
+                </div>
+
+                <!-- Welcome Message -->
+                <div>
+                    <label class="block text-lg font-medium text-black dark:text-white mb-2">
+                        Custom Welcome Message
+                    </label>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
+                        <strong>Available placeholders:</strong><br>
+                        <code
+                            class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{user}</code>
+                        or <code
+                            class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{mention}</code>
+                        - mentions the user<br>
+                        <code
+                            class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{server}</code>
+                        or <code
+                            class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{guild}</code>
+                        - server name<br>
+                        <code
+                            class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-black dark:text-white">{member_count}</code>
+                        - total member count<br>
+                    </p>
+                    <textarea name="welcome_message" rows="4"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-black dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:ring-2 focus:ring-yellow-btn focus:border-transparent"
+                        placeholder="👋 Welcome {user} to {server}! You are member #{member_count}.">{{ settings.welcome_message or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Settings Detailed -->
+        <div id="security-settings"
+            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
+                <i class="fas fa-shield-alt mr-3 text-yellow-btn"></i>Security Configuration
+            </h2>
+
+            <div class="space-y-6">
+                <!-- Anti-Spam -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-lg font-medium text-black dark:text-white">Anti-Spam Protection</label>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically detect and prevent spam
+                            messages</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="anti_spam_enabled" class="sr-only peer" {% if
+                            settings.anti_spam_enabled %}checked{% endif %}>
+                        <div
+                            class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Anti-Link -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-lg font-medium text-black dark:text-white">Anti-Link Protection</label>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically remove unwanted links from
+                            messages</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="anti_link_enabled" class="sr-only peer" {% if
+                            settings.anti_link_enabled %}checked{% endif %}>
+                        <div
+                            class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Moderation Settings (Info) -->
+        <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
+                <i class="fas fa-gavel mr-3 text-yellow-btn"></i>Moderation Settings
+            </h2>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900 mb-1">Configure Moderation</h4>
+                        <p class="text-blue-800 text-sm mb-2">
+                            Use Discord commands to configure moderation settings:
+                        </p>
+                        <ul class="text-blue-800 text-sm space-y-1">
+                            <li><code class="bg-blue-100 px-2 py-1 rounded">/setlogchannel</code> - Set moderation
+                                log
+                                channel</li>
+                            <li><code class="bg-blue-100 px-2 py-1 rounded">/setautorole</code> - Set auto-role for
+                                new
+                                members</li>
+                        </ul>
+                        {% if settings.log_channel_id %}
+                        <p class="text-blue-800 text-sm mt-2">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Log channel is configured (ID: {{ settings.log_channel_id }})
+                        </p>
+                        {% else %}
+                        <p class="text-orange-600 text-sm mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Log channel not set
+                        </p>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Save Button Sticky -->
+        <div class="sticky bottom-4 z-50 flex justify-end">
+            <div
+                class="bg-white dark:bg-gray-800 p-2 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 flex space-x-4">
+                <a href="/dashboard"
+                    class="px-6 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
+                <button type="submit"
+                    class="btn-primary text-white px-8 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
+                    <i class="fas fa-save mr-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Command Management -->
+    <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 mt-8">
+        <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
+            <i class="fas fa-terminal mr-3 text-yellow-btn"></i>Command Management
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Moderation Commands -->
+            <div>
+                <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Moderation</h3>
+                <div class="space-y-4">
+                    {% for cmd in ['ban', 'kick', 'mute', 'unmute', 'warn', 'warnings', 'clear', 'lock', 'unlock']
+                    %}
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
+                                class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Utility Commands -->
+            <div>
+                <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Utility</h3>
+                <div class="space-y-4">
+                    {% for cmd in ['ping', 'stats', 'userinfo', 'serverinfo', 'uptime'] %}
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
+                                class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
     </div>
-    {% endblock %}
+</div>
+{% endblock %}
 
-    {% block extra_scripts %}
-    <script>
-        async function toggleCommand(commandName, enabled) {
-            const formData = new FormData();
-            formData.append('command_name', commandName);
-            formData.append('enabled', enabled);
+{% block extra_scripts %}
+<script>
+    async function toggleCommand(commandName, enabled) {
+        const formData = new FormData();
+        formData.append('command_name', commandName);
+        formData.append('enabled', enabled);
 
-            try {
-                const response = await fetch('/server/{{ guild.id }}/toggle-command', {
-                    method: 'POST',
-                    body: formData
-                });
+        try {
+            const response = await fetch('/server/{{ guild.id }}/toggle-command', {
+                method: 'POST',
+                body: formData
+            });
 
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-
-                // Optional: Show a toast notification
-                console.log(`Command ${commandName} toggled to ${enabled}`);
-
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Failed to toggle command. Please try again.');
-                // Revert the checkbox state
-                event.target.checked = !enabled;
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
             }
+
+            // Optional: Show a toast notification
+            console.log(`Command ${commandName} toggled to ${enabled}`);
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to toggle command. Please try again.');
+            // Revert the checkbox state
+            event.target.checked = !enabled;
         }
-    </script>
-    {% endblock %}
+    }
+</script>
+{% endblock %}

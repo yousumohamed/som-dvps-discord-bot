@@ -8,7 +8,7 @@
     <div class="flex items-center justify-between mb-8">
         <div>
             <h1 class="text-3xl font-bold text-black dark:text-white mb-2">Auto Role</h1>
-            <p class="text-gray-500 dark:text-gray-400">Automatically assign roles to new members and bots.</p>
+            <p class="text-gray-500 dark:text-gray-400">Automatically assign a role to new members.</p>
         </div>
         <a href="/server/{{ guild.id }}" class="text-gray-500 hover:text-black dark:hover:text-white transition-colors">
             <i class="fas fa-arrow-left mr-2"></i>Back to Settings
@@ -22,23 +22,21 @@
             <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mb-6">
                 <p class="text-indigo-800 text-sm">
                     <i class="fas fa-info-circle mr-2"></i>
-                    Ensure the bot's role is <strong>higher</strong> than the roles you want to assign in the server
+                    Ensure the bot's role is <strong>higher</strong> than the role you want to assign in the server
                     settings, otherwise it won't work.
                 </p>
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    <i class="fas fa-user mr-2 text-indigo-500"></i>Member Role (for real users)
-                </label>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Role to
+                    Assign</label>
                 <div class="relative">
                     <select name="role_id"
                         class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-indigo-500 appearance-none outline-none transition-all cursor-pointer">
-                        <option value="">-- No Auto Role for Members --</option>
+                        <option value="">-- Disable Auto Role --</option>
                         {% for role in roles %}
                         {% if role.name != "@everyone" and not role.managed %}
-                        <option value="{{ role.id }}" {% if settings.auto_role_id==role.id|int %}selected{% endif %}
-                            style="color: {{ '#%06x' % (role.color if role.color else 0x99aab5) }}">
+                        <option value="{{ role.id }}" {% if settings.auto_role_id==role.id|int %}selected{% endif %}>
                             {{ role.name }}
                         </option>
                         {% endif %}
@@ -49,34 +47,7 @@
                         <i class="fas fa-chevron-down text-xs"></i>
                     </div>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">This role will be assigned to <strong>real users</strong> when
-                    they join.</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    <i class="fas fa-robot mr-2 text-purple-500"></i>Bot Role (for bots)
-                </label>
-                <div class="relative">
-                    <select name="bot_role_id"
-                        class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-indigo-500 appearance-none outline-none transition-all cursor-pointer">
-                        <option value="">-- No Auto Role for Bots --</option>
-                        {% for role in roles %}
-                        {% if role.name != "@everyone" and not role.managed %}
-                        <option value="{{ role.id }}" {% if settings.auto_bot_role_id==role.id|int %}selected{% endif %}
-                            style="color: {{ '#%06x' % (role.color if role.color else 0x99aab5) }}">
-                            {{ role.name }}
-                        </option>
-                        {% endif %}
-                        {% endfor %}
-                    </select>
-                    <div
-                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-black dark:text-white">
-                        <i class="fas fa-chevron-down text-xs"></i>
-                    </div>
-                </div>
-                <p class="text-xs text-gray-400 mt-2">This role will be assigned to <strong>bots</strong> when they
-                    join.</p>
+                <p class="text-xs text-gray-400 mt-2">Select a role to enable, or "-- Disable --" to turn off.</p>
             </div>
 
             <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">

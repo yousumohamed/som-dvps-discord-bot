@@ -26,7 +26,6 @@ class GuildSettings(Base):
     welcome_thumbnail_url = Column(String, nullable=True)
     welcome_enabled = Column(Boolean, default=False)
     auto_role_id = Column(BigInteger, nullable=True)
-    auto_bot_role_id = Column(BigInteger, nullable=True)
     anti_spam_enabled = Column(Boolean, default=False)
     anti_link_enabled = Column(Boolean, default=False)
     embed_color = Column(String(10), default=hex(Config.EMBED_COLOR))

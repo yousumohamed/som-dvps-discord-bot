@@ -643,8 +643,7 @@ async def server_autorole(request: Request, guild_id: int, session_token: str = 
 async def update_autorole(
     guild_id: int,
     session_token: str = Cookie(None),
-    role_id: str = Form(None),
-    bot_role_id: str = Form(None)
+    role_id: str = Form(None)
 ):
     """Update auto role settings."""
     user = require_auth(session_token)
@@ -656,17 +655,10 @@ async def update_autorole(
             settings = GuildSettings(guild_id=guild_id)
             session.add(settings)
         
-        # Update member role
         if role_id and role_id.strip():
             settings.auto_role_id = int(role_id)
         else:
             settings.auto_role_id = None
-        
-        # Update bot role
-        if bot_role_id and bot_role_id.strip():
-            settings.auto_bot_role_id = int(bot_role_id)
-        else:
-            settings.auto_bot_role_id = None
             
         session.commit()
     except Exception as e:

@@ -84,10 +84,10 @@
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Allow users to send webhooks using channel links. Bridge communities easily.
         </p>
-        <button type="button"
+        <a href="/server/{{ guild.id }}/webhooks"
             class="w-full py-2 px-4 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-medium flex items-center justify-center">
             <i class="fas fa-cog mr-2"></i>Setup
-        </button>
+        </a>
     </div>
 
     <!-- Giveaways Card (New) -->
@@ -114,10 +114,10 @@
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Create and manage giveaways with auto-select, duration timers, and custom embeds.
         </p>
-        <button type="button"
+        <a href="/server/{{ guild.id }}/giveaways"
             class="w-full py-2 px-4 rounded-lg bg-purple-500 text-white hover:bg-purple-600 transition-colors font-medium flex items-center justify-center">
             <i class="fas fa-cog mr-2"></i>Create Giveaway
-        </button>
+        </a>
     </div>
 
     <!-- Reaction Roles Card (New) -->
@@ -142,10 +142,10 @@
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Allow members to self-assign roles by reacting to messages.
         </p>
-        <button type="button"
+        <a href="/server/{{ guild.id }}/reaction-roles"
             class="w-full py-2 px-4 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors font-medium flex items-center justify-center">
             <i class="fas fa-cog mr-2"></i>Configure
-        </button>
+        </a>
     </div>
 
     <!-- Announcements Card (New) -->
@@ -170,10 +170,10 @@
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Send beautiful announcements with embeds to your updates channel.
         </p>
-        <button type="button"
+        <a href="/server/{{ guild.id }}/announcements"
             class="w-full py-2 px-4 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors font-medium flex items-center justify-center">
             <i class="fas fa-pen mr-2"></i>Draft New
-        </button>
+        </a>
     </div>
 
     <!-- Security System Card (Existing) -->

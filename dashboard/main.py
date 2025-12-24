@@ -1019,44 +1019,8 @@ def main():
     """Run the dashboard."""
     logger.info("Starting dashboard...")
     
-    # Run migrations
-    logger.info("Running database migrations...")
-    from sqlalchemy import text, inspect
-    session = db.get_session()
-    try:
-        inspector = inspect(db.engine)
-        
-        # Check and add image_url to giveaways if missing
-        try:
-            columns = [col['name'] for col in inspector.get_columns('giveaways')]
-            if 'image_url' not in columns:
-                session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
-                session.commit()
-                logger.info("✓ Added image_url column to giveaways table.")
-            else:
-                logger.info("✓ Giveaways table is up to date.")
-        except Exception as e:
-            session.rollback()
-            logger.warning(f"Giveaways migration note: {e}")
-        
-        # Check and add auto_bot_role_id to guild_settings if missing
-        try:
-            columns = [col['name'] for col in inspector.get_columns('guild_settings')]
-            if 'auto_bot_role_id' not in columns:
-                session.execute(text("ALTER TABLE guild_settings ADD COLUMN auto_bot_role_id BIGINT"))
-                session.commit()
-                logger.info("✓ Added auto_bot_role_id column to guild_settings table.")
-            else:
-                logger.info("✓ Guild settings table is up to date.")
-        except Exception as e:
-            session.rollback()
-            logger.warning(f"Guild settings migration note: {e}")
-            
-    except Exception as e:
-        logger.error(f"Migration failed: {e}")
-        session.rollback()
-    finally:
-        session.close()
+    # Migrations are now handled manually via railway_migration.sql
+    # Run the SQL file in Railway's PostgreSQL Data tab if you haven't already
     
     # Create database tables
     db.create_tables()

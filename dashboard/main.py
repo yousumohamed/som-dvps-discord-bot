@@ -649,15 +649,30 @@ async def create_reaction_role(
         }
         
         if emoji and emoji.strip():
-            # Basic emoji handling. 
-            # If it's unicode, just string.
-            # If formatted like <:name:id>, need to parse?
-            # Discord API handles unicode or {id, name} object. 
-            # If user pastes unicode, we send it as name? No, 'emoji': {'name': '🔥'}
-            # We'll try passing it as 'name' first, if likely unicode.
-            # If it looks like <...>, pass ID.
-            
-            button["emoji"] = {"name": emoji.strip()}
+            emoji_str = emoji.strip()
+            # Check for custom emoji format: <a:name:id> or <:name:id>
+            if emoji_str.startswith('<') and emoji_str.endswith('>'):
+                # Extract components
+                try:
+                    # Remove < and >
+                    content = emoji_str[1:-1]
+                    # Split by :
+                    parts = content.split(':')
+                    if len(parts) == 3:
+                        # Format: animated:name:id
+                        button["emoji"] = {
+                            "name": parts[1],
+                            "id": parts[2],
+                            "animated": parts[0] == 'a'
+                        }
+                    else:
+                        # Fallback or invalid, try just name?
+                        button["emoji"] = {"name": emoji_str}
+                except:
+                     button["emoji"] = {"name": emoji_str}
+            else:
+                 # Standard unicode emoji
+                 button["emoji"] = {"name": emoji_str}
             
         current_row["components"].append(button)
         

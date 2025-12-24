@@ -54,6 +54,28 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Target
+                        Audience</label>
+                    <div class="flex space-x-6">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="mention" value="none" checked
+                                class="text-yellow-btn focus:ring-yellow-btn">
+                            <span class="text-gray-700 dark:text-gray-300">None</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="mention" value="everyone"
+                                class="text-yellow-btn focus:ring-yellow-btn">
+                            <span class="text-gray-700 dark:text-gray-300">@everyone</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="mention" value="here"
+                                class="text-yellow-btn focus:ring-yellow-btn">
+                            <span class="text-gray-700 dark:text-gray-300">@here</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Target
                         Channel</label>
                     <div class="relative">
                         <select name="channel_id" required

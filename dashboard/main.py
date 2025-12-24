@@ -124,6 +124,26 @@ async def fetch_bot_guilds():
     return set()
 
 
+async def fetch_guild_roles(guild_id: str):
+    """Fetch roles for a guild."""
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/roles"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                roles = response.json()
+                return sorted(roles, key=lambda r: r.get("position", 0), reverse=True)
+        except Exception as e:
+            logger.error(f"Failed to fetch roles: {e}")
+            
+    return []
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request, session_token: str = Cookie(None)):
     """Home page."""
@@ -485,6 +505,14 @@ async def server_webhooks(request: Request, guild_id: int, session_token: str = 
 
         channels = await fetch_guild_channels(guild_id)
         
+        # Fetch webhooks from DB
+        from bot.database import Webhook as WebhookModel
+        session = db.get_session()
+        try:
+            webhooks = session.query(WebhookModel).filter_by(guild_id=guild_id).all()
+        finally:
+            session.close()
+        
         return templates.TemplateResponse(
             "webhooks.html",
             {
@@ -492,6 +520,7 @@ async def server_webhooks(request: Request, guild_id: int, session_token: str = 
                 "user": user,
                 "guild": guild,
                 "channels": channels,
+                "webhooks": webhooks,
                 "config": Config
             }
         )
@@ -547,18 +576,116 @@ async def server_reaction_roles(request: Request, guild_id: int, session_token: 
             if not any(int(g["id"]) == guild_id for g in guilds):
                  raise HTTPException(status_code=403, detail="Access denied")
         
+        channels = await fetch_guild_channels(guild_id)
+        roles = await fetch_guild_roles(guild_id)
+        
         return templates.TemplateResponse(
             "reaction_roles.html",
             {
                 "request": request,
                 "user": user,
                 "guild": guild,
+                "channels": channels,
+                "roles": roles,
                 "config": Config
             }
         )
     except Exception as e:
         logger.error(f"RR page error: {e}")
         raise HTTPException(status_code=500, detail="Failed to load page")
+
+
+@app.post("/server/{guild_id}/reaction-roles/create")
+async def create_reaction_role(
+    guild_id: int,
+    request: Request,
+    session_token: str = Cookie(None)
+):
+    """Create a reaction role message with buttons."""
+    user = require_auth(session_token)
+    
+    # Parse Form Data manually since it has lists
+    form = await request.form()
+    
+    channel_id = form.get("channel_id")
+    title = form.get("title")
+    description = form.get("description")
+    image_url = form.get("image_url")
+    color = 0x3b82f6 # Blue default
+    
+    # Arrays
+    labels = form.getlist("labels[]")
+    emojis = form.getlist("emojis[]")
+    roles = form.getlist("roles[]")
+    styles = form.getlist("styles[]")
+    
+    # Construct Embed
+    embed = {
+        "title": title,
+        "description": description,
+        "color": color
+    }
+    if image_url:
+        embed["image"] = {"url": image_url}
+        
+    # Construct Components
+    components = []
+    
+    # Discord allows max 5 buttons per row. max 5 rows.
+    # We will chunk into rows of 5.
+    current_row = {"type": 1, "components": []}
+    
+    for i in range(len(roles)):
+        label = labels[i] if len(labels) > i else "Role"
+        emoji = emojis[i] if len(emojis) > i else None
+        role_id = roles[i]
+        style = int(styles[i]) if len(styles) > i else 1 # 1=Primary(Blurple)
+        
+        button = {
+            "type": 2, # Button
+            "style": style,
+            "label": label[:80], # Max 80 chars
+            "custom_id": f"rr:{role_id}"
+        }
+        
+        if emoji and emoji.strip():
+            # Basic emoji handling. 
+            # If it's unicode, just string.
+            # If formatted like <:name:id>, need to parse?
+            # Discord API handles unicode or {id, name} object. 
+            # If user pastes unicode, we send it as name? No, 'emoji': {'name': '🔥'}
+            # We'll try passing it as 'name' first, if likely unicode.
+            # If it looks like <...>, pass ID.
+            
+            button["emoji"] = {"name": emoji.strip()}
+            
+        current_row["components"].append(button)
+        
+        if len(current_row["components"]) >= 5:
+            components.append(current_row)
+            current_row = {"type": 1, "components": []}
+            
+    if current_row["components"]:
+        components.append(current_row)
+        
+    # Send Request
+    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "embeds": [embed],
+        "components": components
+    }
+    
+    async with httpx.AsyncClient() as client:
+        resp = await client.post(url, headers=headers, json=payload)
+        if resp.status_code not in (200, 201):
+             logger.error(f"RR Create Error: {resp.text}")
+             raise HTTPException(status_code=500, detail=f"Discord API Error: {resp.text}")
+
+    return RedirectResponse(f"/server/{guild_id}/reaction-roles", status_code=303)
 
 
 @app.get("/server/{guild_id}/announcements", response_class=HTMLResponse)
@@ -597,41 +724,76 @@ async def server_announcements(request: Request, guild_id: int, session_token: s
 async def create_webhook(
     guild_id: int,
     session_token: str = Cookie(None),
-    channel_id: int = Form(...),
-    name: str = Form(...)
+    channel_id: int = Form(None),
+    name: str = Form(...),
+    webhook_url: str = Form(None),
+    action: str = Form("create")
 ):
-    """Create a webhook via dashboard."""
+    """Create or import a webhook."""
     user = require_auth(session_token)
     
-    url = f"https://discord.com/api/v10/channels/{channel_id}/webhooks"
-    headers = {
-        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
-        "Content-Type": "application/json"
-    }
-    payload = {"name": name}
+    from bot.database import Webhook as WebhookModel
+    session = db.get_session()
     
-    async with httpx.AsyncClient() as client:
-        resp = await client.post(url, headers=headers, json=payload)
-        if resp.status_code not in (200, 201):
-             raise HTTPException(status_code=500, detail=f"Discord API Error: {resp.text}")
+    try:
+        final_url = webhook_url
         
-        webhook_data = resp.json()
+        if action == "create" and channel_id:
+            url = f"https://discord.com/api/v10/channels/{channel_id}/webhooks"
+            headers = {
+                "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+                "Content-Type": "application/json"
+            }
+            payload = {"name": name}
+            
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(url, headers=headers, json=payload)
+                if resp.status_code not in (200, 201):
+                     raise HTTPException(status_code=500, detail=f"Discord API Error: {resp.text}")
+                
+                webhook_data = resp.json()
+                final_url = webhook_data["url"]
         
-        # Save to DB
-        from bot.database import Webhook as WebhookModel
-        
-        session = db.get_session()
-        try:
+        elif action == "import" and webhook_url:
+            final_url = webhook_url
+            
+        if final_url:
             new_wh = WebhookModel(
                 guild_id=guild_id,
                 name=name,
-                webhook_url=webhook_data["url"]
+                webhook_url=final_url
             )
             session.add(new_wh)
             session.commit()
-        finally:
-            session.close()
+            
+    except Exception as e:
+        logger.error(f"Error saving webhook: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save webhook")
+    finally:
+        session.close()
 
+    return RedirectResponse(f"/server/{guild_id}/webhooks", status_code=303)
+
+
+@app.post("/server/{guild_id}/webhooks/delete")
+async def delete_webhook(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    webhook_id: int = Form(...)
+):
+    """Delete a webhook from DB."""
+    user = require_auth(session_token)
+    
+    from bot.database import Webhook as WebhookModel
+    session = db.get_session()
+    try:
+        wh = session.query(WebhookModel).filter_by(id=webhook_id, guild_id=guild_id).first()
+        if wh:
+            session.delete(wh)
+            session.commit()
+    finally:
+        session.close()
+        
     return RedirectResponse(f"/server/{guild_id}/webhooks", status_code=303)
 
 
@@ -643,7 +805,8 @@ async def send_announcement(
     title: str = Form(...),
     message: str = Form(...),
     image_url: str = Form(None),
-    footer: str = Form(None)
+    footer: str = Form(None),
+    mention: str = Form("none")
 ):
     """Send announcement via REST."""
     user = require_auth(session_token)
@@ -655,8 +818,15 @@ async def send_announcement(
         "color": 0xfef08a, # Yellow-btn hex approx
         "footer": {"text": footer or f"Posted by Dashboard User"}
     }
+
     if image_url:
         embed["image"] = {"url": image_url}
+        
+    content = ""
+    if mention == "everyone":
+        content = "@everyone"
+    elif mention == "here":
+        content = "@here"
         
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
     headers = {
@@ -664,6 +834,8 @@ async def send_announcement(
         "Content-Type": "application/json"
     }
     payload = {"embeds": [embed]}
+    if content:
+        payload["content"] = content
     
     async with httpx.AsyncClient() as client:
         resp = await client.post(url, headers=headers, json=payload)
@@ -680,7 +852,8 @@ async def create_giveaway_dash(
     channel_id: int = Form(...),
     prize: str = Form(...),
     duration: str = Form(...),
-    winners: int = Form(1)
+    winners: int = Form(1),
+    image_url: str = Form(None)
 ):
     """Create giveaway via Dashboard."""
     from datetime import datetime
@@ -700,6 +873,8 @@ async def create_giveaway_dash(
         "description": f"**Prize:** {prize}\n**React with 🎉 to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
         "color": 0xfef08a
     }
+    if image_url:
+        embed["image"] = {"url": image_url}
     
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
     headers = {
@@ -730,6 +905,7 @@ async def create_giveaway_dash(
                 message_id=int(msg_id),
                 prize=prize,
                 winner_count=winners,
+                image_url=image_url if image_url else None,
                 end_time=end_time,
                 created_by=int(user["id"])
             )

@@ -90,6 +90,7 @@ class Giveaway(Base):
     channel_id = Column(BigInteger, nullable=False)
     message_id = Column(BigInteger, nullable=True)
     prize = Column(String(200), nullable=False)
+    image_url = Column(String, nullable=True) # Added image_url
     winner_count = Column(Integer, default=1)
     end_time = Column(DateTime, nullable=False)
     ended = Column(Boolean, default=False)
@@ -125,6 +126,21 @@ class ReactionRole(Base):
     channel_id = Column(BigInteger, nullable=False)
     emoji = Column(String(100), nullable=False)  # Can be unicode or custom emoji ID
     role_id = Column(BigInteger, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class ButtonRole(Base):
+    """Button role configuration."""
+    __tablename__ = "button_roles"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    channel_id = Column(BigInteger, nullable=False)
+    message_id = Column(BigInteger, nullable=False)
+    role_id = Column(BigInteger, nullable=False)
+    label = Column(String(80), nullable=True)
+    emoji = Column(String(100), nullable=True)
+    style = Column(String(20), default="primary")
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

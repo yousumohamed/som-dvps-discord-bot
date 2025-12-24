@@ -121,7 +121,9 @@ class Giveaways(commands.Cog):
         interaction: discord.Interaction,
         duration: str,
         prize: str,
+        prize: str,
         winners: int = 1,
+        image: str = None,
         channel: discord.TextChannel = None
     ):
         """Start a new giveaway."""
@@ -142,6 +144,8 @@ class Giveaways(commands.Cog):
             description=f"**Prize:** {prize}\n**React with 🎉 to enter!**\n\n**Duration:** {format_duration(delta)}\n**Winners:** {winners}\n**Ends:** {discord.utils.format_dt(end_time, style='R')}",
             color=Config.EMBED_COLOR
         )
+        if image:
+            embed.set_image(url=image)
         embed.set_footer(text=f"Hosted by {interaction.user}")
         
         # Send ephemeral confirmation first
@@ -159,6 +163,7 @@ class Giveaways(commands.Cog):
                 message_id=msg.id,
                 prize=prize,
                 winner_count=winners,
+                image_url=image,
                 end_time=end_time,
                 created_by=interaction.user.id
             )

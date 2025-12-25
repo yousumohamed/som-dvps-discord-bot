@@ -190,13 +190,13 @@ async def callback(code: str = None):
             admin_guilds = []
 
         # Store access token in user data
+        # We DO NOT store admin_guilds here to avoid exceeding 4KB cookie limit
         user_data = {
             "id": user_info["id"],
             "username": user_info["username"],
             "discriminator": user_info.get("discriminator", "0"),
             "avatar": user_info.get("avatar"),
-            "access_token": access_token,
-            "admin_guilds": admin_guilds
+            "access_token": access_token
         }
         
         # Create session token
@@ -208,6 +208,8 @@ async def callback(code: str = None):
             key="session_token",
             value=session_token,
             httponly=True,
+            secure=True, # Essential for Railway (HTTPS)
+            samesite='Lax',
             max_age=86400  # 24 hours
         )
         

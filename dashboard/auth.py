@@ -3,6 +3,7 @@ Discord OAuth2 authentication for the dashboard.
 """
 
 import httpx
+import asyncio
 from fastapi import HTTPException
 from itsdangerous import URLSafeTimedSerializer
 import sys
@@ -85,18 +86,35 @@ class DiscordOAuth:
         }
         
         async with httpx.AsyncClient() as client:
-            response = await client.get(
-                f"{self.API_ENDPOINT}/users/@me/guilds",
-                headers=headers
-            )
+            # Try up to 3 times for rate limits
+            for attempt in range(3):
+                response = await client.get(
+                    f"{self.API_ENDPOINT}/users/@me/guilds",
+                    headers=headers
+                )
+                
+                if response.status_code == 429:
+                    try:
+                        data = response.json()
+                        retry_after = float(data.get("retry_after", 1.0))
+                    except:
+                        retry_after = 1.0
+                        
+                    print(f"Rate limited fetching guilds. Retrying in {retry_after}s...")
+                    await asyncio.sleep(retry_after)
+                    continue
+                
+                if response.status_code == 401:
+                    raise HTTPException(status_code=401, detail="Unauthorized")
+                    
+                if response.status_code != 200:
+                    print(f"Disord API Error: {response.status_code} - {response.text}")
+                    raise HTTPException(status_code=400, detail=f"Failed to get guilds: {response.status_code} {response.text}")
+                
+                return response.json()
             
-            if response.status_code == 401:
-                raise HTTPException(status_code=401, detail="Unauthorized")
-            if response.status_code != 200:
-                print(f"Disord API Error: {response.status_code} - {response.text}")
-                raise HTTPException(status_code=400, detail=f"Failed to get guilds: {response.status_code} {response.text}")
-            
-            return response.json()
+            # If we fall through here, we failed after retries
+            raise HTTPException(status_code=429, detail="Rate limited. Please try again later.")
     
     def create_session_token(self, user_data: dict) -> str:
         """Create a session token."""

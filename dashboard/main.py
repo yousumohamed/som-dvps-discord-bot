@@ -645,7 +645,8 @@ async def server_autorole(request: Request, guild_id: int, session_token: str = 
 async def update_autorole(
     guild_id: int,
     session_token: str = Cookie(None),
-    role_id: str = Form(None)
+    role_id: str = Form(None),
+    bot_role_id: str = Form(None)
 ):
     """Update auto role settings."""
     user = require_auth(session_token)
@@ -657,10 +658,17 @@ async def update_autorole(
             settings = GuildSettings(guild_id=guild_id)
             session.add(settings)
         
+        # Update member role
         if role_id and role_id.strip():
             settings.auto_role_id = int(role_id)
         else:
             settings.auto_role_id = None
+            
+        # Update bot role
+        if bot_role_id and bot_role_id.strip():
+            settings.auto_bot_role_id = int(bot_role_id)
+        else:
+            settings.auto_bot_role_id = None
             
         session.commit()
     except Exception as e:
@@ -1037,6 +1045,19 @@ async def startup_event():
             
             # Check for auto_bot_role_id in guild_settings (if we ever decide to add it back)
             # preventing future errors with existing code
+            try:
+                session.execute(text("SELECT auto_bot_role_id FROM guild_settings LIMIT 1"))
+                logger.info("[MIGRATION] ✓ auto_bot_role_id column already exists.")
+            except Exception:
+                session.rollback()
+                logger.info("[MIGRATION] Adding auto_bot_role_id column to guild_settings...")
+                try:
+                    session.execute(text("ALTER TABLE guild_settings ADD COLUMN auto_bot_role_id BIGINT"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully added auto_bot_role_id column.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to add auto_bot_role_id column: {e}")
+                    session.rollback()
             
         finally:
             session.close()

@@ -67,17 +67,26 @@ class Welcome(commands.Cog):
             logger.error(f"Error sending welcome message: {e}")
         
         # Auto-role assignment
-        if settings.auto_role_id:
-            role = guild.get_role(settings.auto_role_id)
-            
-            if role:
+        if member.bot:
+            # Logic for BOTS
+            if settings.auto_bot_role_id:
                 try:
-                    await member.add_roles(role, reason="Auto-role on join")
-                    logger.info(f"Assigned auto-role {role.id} to {member.id} in guild {guild.id}")
-                except discord.Forbidden:
-                    logger.warning(f"No permission to assign auto-role in guild {guild.id}")
+                    role = guild.get_role(settings.auto_bot_role_id)
+                    if role:
+                        await member.add_roles(role, reason="Auto-role for bots")
+                        logger.info(f"Assigned bot auto-role {role.id} to {member.id} in guild {guild.id}")
                 except Exception as e:
-                    logger.error(f"Error assigning auto-role: {e}")
+                    logger.error(f"Error assigning bot auto-role: {e}")
+        else:
+            # Logic for HUMANS
+            if settings.auto_role_id:
+                try:
+                    role = guild.get_role(settings.auto_role_id)
+                    if role:
+                        await member.add_roles(role, reason="Auto-role for humans")
+                        logger.info(f"Assigned human auto-role {role.id} to {member.id} in guild {guild.id}")
+                except Exception as e:
+                    logger.error(f"Error assigning human auto-role: {e}")
     
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member):

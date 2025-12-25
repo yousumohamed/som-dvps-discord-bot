@@ -112,8 +112,7 @@
                         {% else %}
                         <!-- Custom Default Icon based on Guild ID (Deterministic Random) -->
                         {% set bg_num = (guild.id|int % 6) + 1 %}
-                        <img src="/static/bg%20images/Untitled%20design%20({{ bg_num }})-removebg-preview.jpg"
-                            alt="{{ guild.name }}"
+                        <img src="/static/default_icons/{{ bg_num }}.jpg" alt="{{ guild.name }}"
                             class="w-16 h-16 rounded-xl shadow-sm object-cover bg-gray-100 dark:bg-white/5">
                         {% endif %}
 

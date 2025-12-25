@@ -18,12 +18,20 @@
     <form method="POST" action="/server/{{ guild.id }}/autorole/update" class="space-y-6">
 
         <!-- Warning Info -->
-        <div class="bg-blue-50 border border-blue-100 dark:bg-blue-900/20 dark:border-blue-800 rounded-lg p-4 mb-6">
-            <p class="text-blue-800 dark:text-blue-200 text-sm flex items-center">
-                <i class="fas fa-info-circle mr-2 text-lg"></i>
-                <span>Ensure the bot's role is <strong>higher</strong> than the role you want to assign in your Discord
-                    server settings.</span>
-            </p>
+        <div class="bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-800 rounded-lg p-4 mb-6">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-amber-600 dark:text-amber-500 mt-1 mr-3 text-lg"></i>
+                <div>
+                    <h3 class="font-bold text-amber-800 dark:text-amber-200">Important Permission Requirement</h3>
+                    <p class="text-amber-700 dark:text-amber-300 text-sm mt-1">
+                        For Auto Role to work, the <strong>Bot's Role</strong> must be higher in the server settings
+                        list than the role you are trying to assign.
+                        <br>
+                        Go to <strong>Server Settings > Roles</strong> and drag the bot's role above the roles selected
+                        below.
+                    </p>
+                </div>
+            </div>
         </div>
 
         <!-- Human Roles Card -->

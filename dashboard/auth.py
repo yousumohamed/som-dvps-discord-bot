@@ -32,15 +32,19 @@ class DiscordOAuth:
         print(f"OAuth Init: Redirect URI: {self.redirect_uri}")
         print(f"OAuth Init: Client Secret: {masked_secret}")
     
-    def get_oauth_url(self) -> str:
+    def get_oauth_url(self, state: str = None, redirect_uri: str = None) -> str:
         """Get OAuth2 authorization URL."""
-        return (
+        uri = redirect_uri or self.redirect_uri
+        url = (
             f"{self.API_ENDPOINT}/oauth2/authorize"
             f"?client_id={self.client_id}"
-            f"&redirect_uri={self.redirect_uri}"
+            f"&redirect_uri={uri}"
             f"&response_type=code"
-            f"&scope=identify%20guilds"
+            f"&scope=identify%20guilds%20bot"
         )
+        if state:
+            url += f"&state={state}"
+        return url
     
     async def exchange_code(self, code: str) -> dict:
         """Exchange authorization code for access token."""

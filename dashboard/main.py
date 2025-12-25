@@ -160,13 +160,16 @@ async def index(request: Request, session_token: str = Cookie(None)):
 
 
 @app.get("/login")
-async def login():
+async def login(popup: bool = False, redirect: str = None):
     """Redirect to Discord OAuth."""
-    return RedirectResponse(oauth.get_oauth_url())
+    state = "popup" if popup else ""
+    if redirect:
+        state += f"|{redirect}"
+    return RedirectResponse(oauth.get_oauth_url(state=state))
 
 
 @app.get("/callback")
-async def callback(code: str = None):
+async def callback(code: str = None, state: str = None, guild_id: str = None):
     """OAuth callback."""
     if not code:
         return RedirectResponse("/")
@@ -179,16 +182,6 @@ async def callback(code: str = None):
         # Get user info
         user_info = await oauth.get_user_info(access_token)
         
-        # Cache admin guilds to prevent rate limits
-        try:
-            guilds = await oauth.get_user_guilds(access_token)
-            admin_guilds = [
-                int(g["id"]) for g in guilds 
-                if (int(g.get("permissions", 0)) & 0x8) or g.get("owner", False)
-            ]
-        except:
-            admin_guilds = []
-
         # Store access token in user data
         # We DO NOT store admin_guilds here to avoid exceeding 4KB cookie limit
         user_data = {
@@ -202,13 +195,47 @@ async def callback(code: str = None):
         # Create session token
         session_token = oauth.create_session_token(user_data)
         
-        # Redirect to dashboard
-        response = RedirectResponse("/dashboard")
+        # Redirect logic
+        redirect_url = "/dashboard"
+        is_popup = False
+        
+        # Handle state (popup or custom redirect)
+        if state:
+            if "popup" in state:
+                is_popup = True
+            if "|" in state:
+                _, custom_url = state.split("|", 1)
+                # Basic validation to prevent open redirects
+                if custom_url.startswith("/"):
+                    redirect_url = custom_url
+
+        # Check for guild_id (Redirect after Bot Invite)
+        if guild_id:
+            redirect_url = f"/server/{guild_id}"
+
+        # If it's a popup, return a script to close it and refresh opener
+        if is_popup:
+            content = """
+            <html>
+                <script>
+                    if (window.opener) {
+                        window.opener.location.href = '""" + redirect_url + """';
+                        window.close();
+                    } else {
+                        window.location.href = '""" + redirect_url + """';
+                    }
+                </script>
+            </html>
+            """
+            response = HTMLResponse(content=content)
+        else:
+            response = RedirectResponse(redirect_url)
+            
         response.set_cookie(
             key="session_token",
             value=session_token,
             httponly=True,
-            secure=True, # Essential for Railway (HTTPS)
+            secure=True, 
             samesite='Lax',
             max_age=86400  # 24 hours
         )

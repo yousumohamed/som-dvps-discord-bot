@@ -145,7 +145,7 @@
                         <i class="fas fa-cog mr-2"></i>Manage Settings
                     </a>
                     {% else %}
-                    <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&guild_id={{ guild.id }}"
+                    <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&guild_id={{ guild.id }}&disable_guild_select=true&response_type=code&redirect_uri={{ config.REDIRECT_URI }}"
                         class="w-full py-2.5 rounded-lg font-semibold text-center block bg-gray-800 hover:bg-gray-700 text-white text-sm shadow transition-transform hover:-translate-y-0.5">
                         <i class="fas fa-plus mr-2"></i>Invite Bot
                     </a>
@@ -160,7 +160,7 @@
                 <h3 class="text-xl font-bold mb-2 text-black dark:text-white">No Servers Found</h3>
                 <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-sm mx-auto">You don't have admin permissions in
                     any servers yet. Invite the bot to get started!</p>
-                <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands"
+                <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&response_type=code&redirect_uri={{ config.REDIRECT_URI }}"
                     class="btn-primary px-8 py-3 rounded-lg font-bold shadow-lg inline-flex items-center transition-transform hover:-translate-y-1">
                     <i class="fas fa-plus mr-2"></i>Invite Bot to Your Server
                 </a>
@@ -179,7 +179,8 @@
 
             <!-- Icons -->
             <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
-                <a href="https://discord.gg/ryApNA5WDj" class="hover:text-black dark:hover:text-white transition-colors">
+                <a href="https://discord.gg/ryApNA5WDj"
+                    class="hover:text-black dark:hover:text-white transition-colors">
                     <i class="fab fa-discord text-lg"></i>
                 </a>
                 <a href="#" class="hover:text-black dark:hover:text-white transition-colors">

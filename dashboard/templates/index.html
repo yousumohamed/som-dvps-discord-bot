@@ -105,7 +105,7 @@
                     <!-- Login/Dashboard Toggle -->
                     {% if user %}
 
-                      <!-- Updated the docs -->
+                    <!-- Updated the docs -->
                     <a href="/docs"
                         class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
                         <i class="fas fa-book mr-2"></i>Docs
@@ -122,7 +122,8 @@
                         class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
                         <i class="fas fa-book mr-2"></i>Docs
                     </a>
-                    <a href="/login" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                    <a href="#" onclick="openLoginPopup(); return false;"
+                        class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
                         Login
                     </a>
                     {% endif %}
@@ -148,7 +149,7 @@
                         one beautiful dashboard.
                     </p>
                     <div class="flex space-x-4">
-                        <a href="/login"
+                        <a href="#" onclick="openLoginPopup(); return false;"
                             class="btn-primary px-6 py-2.5 rounded-lg font-semibold text-sm inline-flex items-center">
                             <i class="fas fa-rocket mr-2"></i>
                             Get Started
@@ -323,6 +324,14 @@
                 if (search) search.focus();
             }
         });
+
+        function openLoginPopup() {
+            const width = 500;
+            const height = 800;
+            const left = (screen.width - width) / 2;
+            const top = (screen.height - height) / 2;
+            window.open('/login?popup=true', 'Discord Login', `width=${width},height=${height},top=${top},left=${left}`);
+        }
     </script>
 </body>
 

@@ -1007,28 +1007,24 @@ async def create_giveaway_dash(
     return RedirectResponse(f"/server/{guild_id}/giveaways", status_code=303)
 
 
-def main():
-    """Run the dashboard."""
-    logger.info("Starting dashboard...")
+@app.on_event("startup")
+async def startup_event():
+    """Run tasks on application startup."""
+    logger.info("Application starting up...")
     
-    logger.info("Starting dashboard...")
-    
-    # SAFE AUTOMATIC MIGRATION
-    # This runs inside Railway so it has access to the database
+    # Run database migration
     try:
         logger.info("[MIGRATION] Checking database schema...")
         from sqlalchemy import text
         session = db.get_session()
         try:
-            # Try to select the column to see if it exists
-            # This is safer than inspecting schemas which can vary by postgres version
+            # Check for image_url column in giveaways
             try:
                 session.execute(text("SELECT image_url FROM giveaways LIMIT 1"))
                 logger.info("[MIGRATION] ✓ image_url column already exists.")
             except Exception:
-                # Column likely doesn't exist, so add it
                 session.rollback()
-                logger.info("[MIGRATION] Adding image_url column...")
+                logger.info("[MIGRATION] Adding image_url column to giveaways...")
                 try:
                     session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
                     session.commit()
@@ -1036,13 +1032,22 @@ def main():
                 except Exception as e:
                     logger.error(f"[MIGRATION] Failed to add column: {e}")
                     session.rollback()
+            
+            # Check for auto_bot_role_id in guild_settings (if we ever decide to add it back)
+            # preventing future errors with existing code
+            
         finally:
             session.close()
     except Exception as e:
         logger.error(f"[MIGRATION] Global migration error: {e}")
-    
-    # Create database tables
+
+    # Ensure tables exist
     db.create_tables()
+
+def main():
+    """Run the dashboard locally."""
+    import uvicorn
+    uvicorn.run("dashboard.main:app", host="0.0.0.0", port=Config.PORT, reload=True)
     
     # Run server
     # Print helpful access URL for Windows users

@@ -25,6 +25,12 @@ class DiscordOAuth:
         self.client_secret = Config.OAUTH2_CLIENT_SECRET
         self.redirect_uri = Config.OAUTH2_REDIRECT_URI
         self.serializer = URLSafeTimedSerializer(Config.DASHBOARD_SECRET_KEY)
+        
+        # Debug logging (masked)
+        masked_secret = f"{self.client_secret[:4]}...{self.client_secret[-4:]}" if self.client_secret else "None"
+        print(f"OAuth Init: Client ID: {self.client_id}")
+        print(f"OAuth Init: Redirect URI: {self.redirect_uri}")
+        print(f"OAuth Init: Client Secret: {masked_secret}")
     
     def get_oauth_url(self) -> str:
         """Get OAuth2 authorization URL."""

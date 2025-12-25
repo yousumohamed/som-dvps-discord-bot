@@ -1011,8 +1011,35 @@ def main():
     """Run the dashboard."""
     logger.info("Starting dashboard...")
     
-    # Migrations are now handled manually via railway_migration.sql
-    # Run the SQL file in Railway's PostgreSQL Data tab if you haven't already
+    logger.info("Starting dashboard...")
+    
+    # SAFE AUTOMATIC MIGRATION
+    # This runs inside Railway so it has access to the database
+    try:
+        logger.info("[MIGRATION] Checking database schema...")
+        from sqlalchemy import text
+        session = db.get_session()
+        try:
+            # Try to select the column to see if it exists
+            # This is safer than inspecting schemas which can vary by postgres version
+            try:
+                session.execute(text("SELECT image_url FROM giveaways LIMIT 1"))
+                logger.info("[MIGRATION] ✓ image_url column already exists.")
+            except Exception:
+                # Column likely doesn't exist, so add it
+                session.rollback()
+                logger.info("[MIGRATION] Adding image_url column...")
+                try:
+                    session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully added image_url column.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to add column: {e}")
+                    session.rollback()
+        finally:
+            session.close()
+    except Exception as e:
+        logger.error(f"[MIGRATION] Global migration error: {e}")
     
     # Create database tables
     db.create_tables()

@@ -145,7 +145,7 @@
                         <i class="fas fa-cog mr-2"></i>Manage Settings
                     </a>
                     {% else %}
-                    <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&guild_id={{ guild.id }}&disable_guild_select=true&response_type=code&redirect_uri={{ config.REDIRECT_URI }}"
+                    <a href="https://discord.com/api/oauth2/authorize?client_id={{ config.DISCORD_CLIENT_ID }}&permissions=8&scope=bot%20applications.commands&guild_id={{ guild.id }}&response_type=code&redirect_uri={{ config.REDIRECT_URI }}"
                         class="w-full py-2.5 rounded-lg font-semibold text-center block bg-gray-800 hover:bg-gray-700 text-white text-sm shadow transition-transform hover:-translate-y-0.5">
                         <i class="fas fa-plus mr-2"></i>Invite Bot
                     </a>

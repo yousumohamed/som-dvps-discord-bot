@@ -262,6 +262,12 @@ async def logout():
     return response
 
 
+@app.get("/invite-bot")
+async def invite_bot(guild_id: str = None):
+    """Redirect to Bot Invite URL."""
+    return RedirectResponse(oauth.get_bot_invite_url(guild_id=guild_id))
+
+
 # Documentation Routes
 @app.get("/docs/introduction", response_class=HTMLResponse)
 async def docs_introduction(request: Request):

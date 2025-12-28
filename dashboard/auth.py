@@ -32,18 +32,43 @@ class DiscordOAuth:
         print(f"OAuth Init: Redirect URI: {self.redirect_uri}")
         print(f"OAuth Init: Client Secret: {masked_secret}")
     
-    def get_oauth_url(self, state: str = None, redirect_uri: str = None) -> str:
-        """Get OAuth2 authorization URL."""
+    def get_oauth_url(self, state: str = None, redirect_uri: str = None, scope: str = "identify guilds") -> str:
+        """Get OAuth2 authorization URL for user login."""
         uri = redirect_uri or self.redirect_uri
+        # Ensure scope is URL encoded conceptually, but practically spaces work in most browsers or use %20
+        # converting spaces to %20 just in case
+        scope_encoded = scope.replace(" ", "%20")
+        
         url = (
             f"{self.API_ENDPOINT}/oauth2/authorize"
             f"?client_id={self.client_id}"
             f"&redirect_uri={uri}"
             f"&response_type=code"
-            f"&scope=identify%20guilds%20bot"
+            f"&scope={scope_encoded}"
         )
         if state:
             url += f"&state={state}"
+        return url
+
+    def get_bot_invite_url(self, guild_id: str = None, permissions: str = "8") -> str:
+        """Get URL to invite bot to a server."""
+        # Standard invite URL, does not use OAuth2 callback flow usually, 
+        # but redirects to dashboard after invite if configured in Dev Portal.
+        # We will use the redirect_uri to bring them back to dashboard if possible.
+        
+        url = (
+            f"{self.API_ENDPOINT}/oauth2/authorize"
+            f"?client_id={self.client_id}"
+            f"&scope=bot%20applications.commands"
+            f"&permissions={permissions}"
+            f"&response_type=code" 
+            f"&redirect_uri={self.redirect_uri}"
+        )
+        if guild_id:
+            url += f"&guild_id={guild_id}&disable_guild_select=true"
+        # We pass a state to know this was an invite
+        url += f"&state=invite"
+        
         return url
     
     async def exchange_code(self, code: str) -> dict:

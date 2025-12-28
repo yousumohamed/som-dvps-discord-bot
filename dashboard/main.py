@@ -621,6 +621,7 @@ async def server_giveaways(request: Request, guild_id: int, session_token: str =
                  raise HTTPException(status_code=403, detail="Access denied")
         
         channels = await fetch_guild_channels(guild_id)
+        roles = await fetch_guild_roles(guild_id)
         
         return templates.TemplateResponse(
             "giveaways.html",
@@ -629,6 +630,7 @@ async def server_giveaways(request: Request, guild_id: int, session_token: str =
                 "user": user,
                 "guild": guild,
                 "channels": channels,
+                "roles": roles,
                 "config": Config
             }
         )
@@ -1165,7 +1167,8 @@ async def create_giveaway_dash(
     duration: str = Form(...),
     winners: int = Form(1),
     image_url: str = Form(None),
-    color: str = Form("#fef08a")
+    color: str = Form("#fef08a"),
+    mention: str = Form("none")
 ):
     """Create giveaway via Dashboard."""
     from datetime import datetime
@@ -1218,6 +1221,9 @@ async def create_giveaway_dash(
     ]
     
     payload = {"embeds": [embed], "components": components}
+    
+    if mention and mention != "none":
+        payload["content"] = mention
     
     async with httpx.AsyncClient() as client:
         resp = await client.post(url, headers=headers, json=payload)

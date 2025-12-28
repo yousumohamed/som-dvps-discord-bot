@@ -61,6 +61,26 @@
             </div>
 
             <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mention
+                    (Optional)</label>
+                <div class="relative">
+                    <select name="mention"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-yellow-btn focus:border-transparent appearance-none outline-none transition-all cursor-pointer">
+                        <option value="none">None</option>
+                        <option value="@everyone">@everyone</option>
+                        <option value="@here">@here</option>
+                        {% for role in roles %}
+                        <option value="&lt;@&{{ role.id }}&gt;">@{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div
+                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-black dark:text-white">
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Channel</label>
                 <div class="relative">
                     <select name="channel_id" required

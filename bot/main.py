@@ -103,10 +103,12 @@ class ModBot(commands.Bot):
         try:
             from bot.cogs.giveaways import GiveawayView
             
-            self.add_view(GiveawayView(self))
-            logger.info("Registered persistent giveaway view")
+            view = GiveawayView(self)
+            self.add_view(view)
+            logger.info(f"✓ Registered persistent giveaway view with custom_id: giveaway_join")
+            logger.info(f"✓ View timeout: {view.timeout}")
         except Exception as e:
-            logger.error(f"Failed to register persistent views: {e}")
+            logger.error(f"✗ Failed to register persistent views: {e}", exc_info=True)
         
         # Set bot status
         await self.change_presence(

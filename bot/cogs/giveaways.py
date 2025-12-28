@@ -28,10 +28,12 @@ class GiveawayView(discord.ui.View):
     @discord.ui.button(style=discord.ButtonStyle.success, label="Enter", emoji="🎉", custom_id="giveaway_join")
     async def join_giveaway(self, interaction: discord.Interaction, button: discord.ui.Button):
         # 1. Check if giveaway exists
+        logger.info(f"Giveaway join button clicked by {interaction.user.id} for message {interaction.message.id}")
         session = self.db.get_session()
         try:
             giveaway = session.query(Giveaway).filter_by(message_id=interaction.message.id).first()
             if not giveaway or giveaway.ended:
+                logger.warning(f"Giveaway not found or ended for message {interaction.message.id}")
                 await interaction.response.send_message("This giveaway has ended or does not exist.", ephemeral=True)
                 return
 
@@ -47,10 +49,11 @@ class GiveawayView(discord.ui.View):
             giveaway.entrants = json.dumps(entrants)
             session.commit()
             
+            logger.info(f"User {interaction.user.id} successfully entered giveaway {giveaway.id}")
             await interaction.response.send_message("🎉 You have successfully entered the giveaway!", ephemeral=True)
             
         except Exception as e:
-            logger.error(f"Error joining giveaway: {e}")
+            logger.error(f"Error joining giveaway: {e}", exc_info=True)
             await interaction.response.send_message("An error occurred while joining.", ephemeral=True)
         finally:
             session.close()

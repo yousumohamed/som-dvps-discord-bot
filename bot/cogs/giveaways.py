@@ -75,6 +75,15 @@ class Giveaways(commands.Cog):
         # Register persistent view
         self.bot.add_view(GiveawayView(self.bot))
 
+    @commands.Cog.listener()
+    async def on_interaction(self, interaction: discord.Interaction):
+        """Log all interactions for debugging."""
+        if interaction.type == discord.InteractionType.component:
+            custom_id = interaction.data.get("custom_id", "")
+            logger.info(f"[INTERACTION] Received component interaction: {custom_id} from user {interaction.user.id}")
+            if custom_id.startswith("giveaway_"):
+                logger.info(f"[INTERACTION] This is a giveaway interaction!")
+
     def cog_unload(self):
         self.check_giveaways.cancel()
     

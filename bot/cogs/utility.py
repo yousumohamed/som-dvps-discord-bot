@@ -1,4 +1,4 @@
-things i need to fix"""
+"""
 Utility cog with helpful commands.
 """
 

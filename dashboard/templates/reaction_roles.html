@@ -154,7 +154,8 @@
                     class="w-full mt-1 px-3 py-2 rounded bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 focus:border-yellow-btn outline-none text-black dark:text-white text-sm">
                     {% for role in roles %}
                     <option value="{{ role.id }}"
-                        style="color: {{ '#%06x' % (role.color if role.color != 0 else 0x99aab5) }}">{{ role.name }}
+                        style="color: {{ '#{:06x}'.format(role.color) if role.color else '#99aab5' }}">
+                        {{ role.name }}
                     </option>
                     {% endfor %}
                 </select>

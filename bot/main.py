@@ -78,8 +78,14 @@ class ModBot(commands.Bot):
         
         # Sync slash commands
         try:
-            synced = await self.tree.sync()
-            logger.info(f"Synced {len(synced)} command(s)")
+            if self.config.GUILD_ID:
+                guild = discord.Object(id=self.config.GUILD_ID)
+                self.tree.copy_global_to(guild=guild)
+                synced = await self.tree.sync(guild=guild)
+                logger.info(f"Synced {len(synced)} command(s) to guild {self.config.GUILD_ID}")
+            else:
+                synced = await self.tree.sync()
+                logger.info(f"Synced {len(synced)} global command(s)")
         except Exception as e:
             logger.error(f"Failed to sync commands: {e}")
     

@@ -31,6 +31,7 @@ class Config:
     EMBED_COLOR = int(os.getenv("EMBED_COLOR", "0x5865F2"), 16)
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
     ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
+    GUILD_ID = os.getenv("GUILD_ID")  # For instant command sync in dev
     
     # OAuth2 Settings
     OAUTH2_CLIENT_ID = DISCORD_CLIENT_ID

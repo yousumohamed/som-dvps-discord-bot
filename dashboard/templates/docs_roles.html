@@ -1,0 +1,77 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Reaction Roles - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Reaction Roles</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Allow members to self-assign roles by clicking buttons or reacting with emojis.
+    </p>
+</div>
+
+<!-- Overview -->
+<section class="mb-12" id="overview">
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Reaction Roles are perfect for "Get Roles" channels. You can create a menu where users click a button (e.g.,
+        "News Alerts", "Gamer")
+        and the bot automatically assigns or removes that role. Som DVPS uses <strong>Discord Buttons</strong> for a
+        modern, reliable experience compared to old emoji reactions.
+    </p>
+</section>
+
+<!-- Creating Reaction Roles -->
+<section class="mb-12" id="creating">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Creating Role Menus</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-4">
+        The best way to create Reaction Roles is through the <strong>Dashboard</strong>.
+    </p>
+
+    <div class="space-y-4">
+        <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg p-5">
+            <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Step-by-Step</h3>
+            <ol class="list-decimal list-inside space-y-2 text-gray-600 dark:text-gray-300 text-sm">
+                <li>Go to the <strong>Reaction Roles</strong> tab in your server dashboard.</li>
+                <li>Fille out the <strong>Embed Message</strong> details (Title, Description, Color).</li>
+                <li>Add roles to the list. For each role, you can set:
+                    <ul class="list-disc list-inside ml-6 mt-1 text-gray-500">
+                        <li><strong>Label:</strong> Text on the button.</li>
+                        <li><strong>Emoji:</strong> Optional icon on the button.</li>
+                        <li><strong>Style:</strong> Button color (Blue, Green, Grey, Red).</li>
+                    </ul>
+                </li>
+                <li>Select the <strong>Target Channel</strong> where the menu should be sent.</li>
+                <li>Click <strong>Create Menu</strong>.</li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<!-- Limitations -->
+<section class="mb-12" id="limitations">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Limitations</h2>
+    <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300">
+        <li><strong>Max 25 Buttons:</strong> Discord limits a single message to 25 buttons (5 rows of 5).</li>
+        <li><strong>Role Hierarchy:</strong> The bot can only assign roles that are <strong>below</strong> the bot's own
+            highest role in the server settings. Ensure the `Som DVPS` role is at the top of your role list!</li>
+    </ul>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <a href="/docs/giveaways"
+        class="flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white">
+        <i class="fas fa-arrow-left mr-2"></i> Giveaways
+    </a>
+    <a href="/docs/webhooks"
+        class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Next: Webhooks <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#overview" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Overview</a>
+<a href="#creating" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Creating Menus</a>
+<a href="#limitations" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Limitations</a>
+{% endblock %}

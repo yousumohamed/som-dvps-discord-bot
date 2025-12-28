@@ -1,0 +1,108 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Giveaways - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Giveaways</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Host fair, automated giveaways directly in your Discord server with ease.
+    </p>
+</div>
+
+<!-- Overview -->
+<section class="mb-12" id="overview">
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        The Giveaways system allows you to create prize events that users can join by simply clicking a reaction.
+        Som DVPS handles the timing, winner selection, and announcements automatically, ensuring a fair process for
+        everyone.
+    </p>
+
+    <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-6">
+        <p class="text-sm text-yellow-700 dark:text-yellow-400">
+            <i class="fas fa-lightbulb mr-2"></i>
+            <strong>Pro Tip:</strong> Use the Web Dashboard to create giveaways visually! It's easier than typing
+            commands.
+        </p>
+    </div>
+</section>
+
+<!-- Commands -->
+<section class="mb-12" id="commands">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Commands</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+        You can manage giveaways using text commands if you prefer quick actions.
+    </p>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <th class="py-3 px-4 font-semibold text-black dark:text-white">Command</th>
+                    <th class="py-3 px-4 font-semibold text-black dark:text-white">Description</th>
+                    <th class="py-3 px-4 font-semibold text-black dark:text-white">Usage</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm">
+                <tr class="border-b border-gray-200 dark:border-gray-800">
+                    <td class="py-3 px-4">
+                        <code
+                            class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-white">!gstart</code>
+                    </td>
+                    <td class="py-3 px-4 text-gray-600 dark:text-gray-400">Start a new giveaway interactively.</td>
+                    <td class="py-3 px-4 font-mono text-gray-500">!gstart &lt;time&gt; &lt;winners&gt; &lt;prize&gt;
+                    </td>
+                </tr>
+                <tr class="border-b border-gray-200 dark:border-gray-800">
+                    <td class="py-3 px-4">
+                        <code
+                            class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-white">!gend</code>
+                    </td>
+                    <td class="py-3 px-4 text-gray-600 dark:text-gray-400">End a giveaway immediately and pick winners.
+                    </td>
+                    <td class="py-3 px-4 font-mono text-gray-500">!gend &lt;message_id&gt;</td>
+                </tr>
+                <tr class="border-b border-gray-200 dark:border-gray-800">
+                    <td class="py-3 px-4">
+                        <code
+                            class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-white">!reroll</code>
+                    </td>
+                    <td class="py-3 px-4 text-gray-600 dark:text-gray-400">Pick a new winner for an ended giveaway.</td>
+                    <td class="py-3 px-4 font-mono text-gray-500">!reroll &lt;message_id&gt;</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Dashboard Management -->
+<section class="mb-12" id="dashboard">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Dashboard Management</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-4">
+        The dashboard offers extended functionality for giveaways:
+    </p>
+    <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300 ml-4">
+        <li><strong>Visual Creator:</strong> Set prize, duration, and winner count with a simple form.</li>
+        <li><strong>Image Support:</strong> Add custom images/banners to your giveaway embeds via URL.</li>
+        <li><strong>Active List:</strong> View all running giveaways across your server in one place.</li>
+        <li><strong>One-Click Reroll:</strong> Reroll winners directly from the web interface.</li>
+    </ul>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <a href="/docs/welcome"
+        class="flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white">
+        <i class="fas fa-arrow-left mr-2"></i> Welcome Messages
+    </a>
+    <a href="/docs/roles" class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Next: Reaction Roles <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#overview" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Overview</a>
+<a href="#commands" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Commands</a>
+<a href="#dashboard" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Dashboard</a>
+{% endblock %}

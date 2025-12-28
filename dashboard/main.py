@@ -314,6 +314,45 @@ async def docs_welcome(request: Request):
     )
 
 
+@app.get("/docs/giveaways", response_class=HTMLResponse)
+async def docs_giveaways(request: Request):
+    """Documentation - Giveaways page."""
+    return templates.TemplateResponse(
+        "docs_giveaways.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "giveaways"
+        }
+    )
+
+
+@app.get("/docs/roles", response_class=HTMLResponse)
+async def docs_roles(request: Request):
+    """Documentation - Reaction Roles page."""
+    return templates.TemplateResponse(
+        "docs_roles.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "roles"
+        }
+    )
+
+
+@app.get("/docs/webhooks", response_class=HTMLResponse)
+async def docs_webhooks(request: Request):
+    """Documentation - Webhooks page."""
+    return templates.TemplateResponse(
+        "docs_webhooks.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "webhooks"
+        }
+    )
+
+
 @app.get("/docs", response_class=HTMLResponse)
 async def docs_redirect():
     """Redirect /docs to /docs/introduction."""

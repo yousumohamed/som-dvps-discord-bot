@@ -1,0 +1,75 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Webhooks - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Webhooks</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Manage Discord Webhooks to send automated messages from external sources.
+    </p>
+</div>
+
+<!-- Overview -->
+<section class="mb-12" id="overview">
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Webhooks are a low-effort way to post messages to channels without a bot user. They are often used by GitHub,
+        CircleCI, or other tools to post status updates.
+        Som DVPS provides a manager to create, view, and delete webhooks on your server directly from the dashboard.
+    </p>
+</section>
+
+<!-- Managing Webhooks -->
+<section class="mb-12" id="managing">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Managing Webhooks</h2>
+
+    <div class="space-y-6">
+        <div>
+            <h3 class="text-lg font-bold text-black dark:text-white mb-2">Creating a Webhook</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">
+                1. Navigate to the <strong>Webhooks</strong> tab.
+                <br>2. Click <strong>Create Webhook</strong>.
+                <br>3. Select a channel and give it a name (e.g., "GitHub Updates").
+                <br>4. The dashboard will generate a URL for you.
+            </p>
+        </div>
+
+        <div>
+            <h3 class="text-lg font-bold text-black dark:text-white mb-2">Importing Existing</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">
+                If you made a webhook in Discord settings, you can "Import" it by pasting its URL. This allows you to
+                track it within Som DVPS.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Security Warning -->
+<section class="mb-12" id="security">
+    <div class="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-lg p-4">
+        <h3 class="text-lg font-bold text-red-700 dark:text-red-400 mb-2"><i
+                class="fas fa-exclamation-triangle mr-2"></i>Security Warning</h3>
+        <p class="text-sm text-red-600 dark:text-red-300">
+            <strong>NEVER share your webhook URLs publicly.</strong> Anyone with the URL can post messages to your
+            channel. If a URL is leaked, delete it immediately from the dashboard.
+        </p>
+    </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <a href="/docs/roles"
+        class="flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white">
+        <i class="fas fa-arrow-left mr-2"></i> Reaction Roles
+    </a>
+    <a href="/dashboard" class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Go to Dashboard <i class="fas fa-external-link-alt ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#overview" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Overview</a>
+<a href="#managing" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Managing Webhooks</a>
+<a href="#security" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Security</a>
+{% endblock %}

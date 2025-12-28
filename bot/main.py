@@ -79,10 +79,14 @@ class ModBot(commands.Bot):
         # Sync slash commands
         try:
             if self.config.GUILD_ID:
-                guild = discord.Object(id=self.config.GUILD_ID)
-                self.tree.copy_global_to(guild=guild)
-                synced = await self.tree.sync(guild=guild)
-                logger.info(f"Synced {len(synced)} command(s) to guild {self.config.GUILD_ID}")
+                try:
+                    guild_id = int(self.config.GUILD_ID)
+                    guild = discord.Object(id=guild_id)
+                    self.tree.copy_global_to(guild=guild)
+                    synced = await self.tree.sync(guild=guild)
+                    logger.info(f"Synced {len(synced)} command(s) to guild {guild_id}")
+                except ValueError:
+                    logger.error(f"Invalid GUILD_ID specified: {self.config.GUILD_ID}")
             else:
                 synced = await self.tree.sync()
                 logger.info(f"Synced {len(synced)} global command(s)")

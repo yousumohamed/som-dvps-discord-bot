@@ -326,6 +326,16 @@
                 <!-- Welcome Image URL -->
                 <div>
                     <label class="block text-lg font-medium text-black dark:text-white mb-2">
+                        Welcome Embed Color
+                    </label>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <input type="color" name="welcome_embed_color"
+                            value="{{ settings.welcome_embed_color or '#fef08a' }}"
+                            class="h-10 w-14 p-0 border-0 rounded overflow-hidden cursor-pointer">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">Click to pick a color</span>
+                    </div>
+
+                    <label class="block text-lg font-medium text-black dark:text-white mb-2">
                         Welcome Image URL (Optional)
                     </label>
                     <input

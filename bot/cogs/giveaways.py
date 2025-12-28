@@ -19,6 +19,46 @@ from bot.config import Config
 
 logger = logging.getLogger(__name__)
 
+class GiveawayView(discord.ui.View):
+    def __init__(self, bot):
+        super().__init__(timeout=None)
+        self.bot = bot
+        self.db = bot.db
+
+    @discord.ui.button(style=discord.ButtonStyle.success, label="Enter", emoji="🎉", custom_id="giveaway_join")
+    async def join_giveaway(self, interaction: discord.Interaction, button: discord.ui.Button):
+        # 1. Check if giveaway exists
+        session = self.db.get_session()
+        try:
+            giveaway = session.query(Giveaway).filter_by(message_id=interaction.message.id).first()
+            if not giveaway or giveaway.ended:
+                await interaction.response.send_message("This giveaway has ended or does not exist.", ephemeral=True)
+                return
+
+            # 2. Check if user already joined
+            entrants = json.loads(giveaway.entrants) if giveaway.entrants else []
+            if interaction.user.id in entrants:
+                # Optional: Allow leaving? For now, just say joined.
+                await interaction.response.send_message("You have already entered this giveaway!", ephemeral=True)
+                return
+            
+            # 3. Add user
+            entrants.append(interaction.user.id)
+            giveaway.entrants = json.dumps(entrants)
+            session.commit()
+            
+            await interaction.response.send_message("🎉 You have successfully entered the giveaway!", ephemeral=True)
+            
+        except Exception as e:
+            logger.error(f"Error joining giveaway: {e}")
+            await interaction.response.send_message("An error occurred while joining.", ephemeral=True)
+        finally:
+            session.close()
+
+    @discord.ui.button(style=discord.ButtonStyle.secondary, label="View Giveaway", custom_id="giveaway_view", disabled=True)
+    async def view_giveaway(self, interaction: discord.Interaction, button: discord.ui.Button):
+        # Just a placeholder visual button as per design
+        pass
 
 class Giveaways(commands.Cog):
     """Giveaway commands."""
@@ -28,6 +68,10 @@ class Giveaways(commands.Cog):
         self.db = bot.db
         self.check_giveaways.start()
     
+    async def cog_load(self):
+        # Register persistent view
+        self.bot.add_view(GiveawayView(self.bot))
+
     def cog_unload(self):
         self.check_giveaways.cancel()
     
@@ -72,40 +116,62 @@ class Giveaways(commands.Cog):
                 session.commit()
                 return
 
-            # Determine winners
-            users = []
-            for reaction in message.reactions:
-                if str(reaction.emoji) == "🎉":
-                    async for user in reaction.users():
-                        if not user.bot:
-                            users.append(user.id)
+            # Determine winners from entrants
+            entrants = json.loads(giveaway.entrants) if giveaway.entrants else []
             
+            # Fallback for old giveaways (pre-buttons): check reactions
+            if not entrants:
+                for reaction in message.reactions:
+                    if str(reaction.emoji) == "🎉":
+                        async for user in reaction.users():
+                            if not user.bot:
+                                entrants.append(user.id)
+
             winner_ids = []
-            if len(users) > 0:
-                count = min(len(users), giveaway.winner_count)
-                winner_ids = random.sample(users, count)
-                winners_mentions = [f"<@{uid}>" for uid in winner_ids]
-                winners_text = ", ".join(winners_mentions)
+            if len(entrants) > 0:
+                count = min(len(entrants), giveaway.winner_count)
+                winner_ids = random.sample(entrants, count)
+                winners_mentions_list = [f"<@{uid}>" for uid in winner_ids]
+                winners_text = ", ".join(winners_mentions_list)
                 
                 embed = message.embeds[0]
                 embed.description = f"**Prize:** {giveaway.prize}\n**Winner(s):** {winners_text}\n**Ended:** {discord.utils.format_dt(datetime.utcnow(), style='R')}"
-                embed.color = discord.Color.greyple()
-                await message.edit(embed=embed)
+                if giveaway.color:
+                    embed.color = discord.Color(int(giveaway.color.lstrip('#'), 16))
+                else:
+                    embed.color = discord.Color.greyple()
                 
-                # Send Winner Announcement Embed
+                # Disable buttons
+                view = discord.ui.View()
+                for child in GiveawayView(self.bot).children:
+                    child.disabled = True
+                    view.add_item(child)
+
+                await message.edit(embed=embed, view=view)
+                
+                # Send Winner Announcement Embed with Mention
                 win_embed = create_success_embed(
                     title="🎉 We have a winner!",
                     description=f"Congratulations to {winners_text} for winning **{giveaway.prize}**!"
                 )
                 if giveaway.image_url:
                     win_embed.set_thumbnail(url=giveaway.image_url)
+                if giveaway.color:
+                     win_embed.color = discord.Color(int(giveaway.color.lstrip('#'), 16))
                 
-                await channel.send(content=winners_text, embed=win_embed)
+                await channel.send(content=f"Congratulations {winners_text}!", embed=win_embed)
             else:
                 embed = message.embeds[0]
                 embed.description = f"**Prize:** {giveaway.prize}\n**Winner(s):** None (No entries)\n**Ended:** {discord.utils.format_dt(datetime.utcnow(), style='R')}"
                 embed.color = discord.Color.greyple()
-                await message.edit(embed=embed)
+                
+                # Disable buttons
+                view = discord.ui.View()
+                for child in GiveawayView(self.bot).children:
+                    child.disabled = True
+                    view.add_item(child)
+
+                await message.edit(embed=embed, view=view)
                 await channel.send(embed=create_error_embed(f"Giveaway for **{giveaway.prize}** ended with no entries."))
 
             # Update DB
@@ -121,7 +187,9 @@ class Giveaways(commands.Cog):
         duration="Duration (e.g. 1h, 30m, 1d)",
         prize="The prize to win",
         winners="Number of winners (default 1)",
-        channel="Channel to host the giveaway in (default current)"
+        channel="Channel to host the giveaway in (default current)",
+        image="Optional image URL",
+        color="Hex color code (e.g. #ff0000)"
     )
     @is_admin()
     async def giveaway(
@@ -129,10 +197,10 @@ class Giveaways(commands.Cog):
         interaction: discord.Interaction,
         duration: str,
         prize: str,
-        prize: str,
         winners: int = 1,
         image: str = None,
-        channel: discord.TextChannel = None
+        channel: discord.TextChannel = None,
+        color: str = "#fef08a"
     ):
         """Start a new giveaway."""
         target_channel = channel or interaction.channel
@@ -146,11 +214,15 @@ class Giveaways(commands.Cog):
             return
 
         end_time = datetime.utcnow() + delta
-        
+        try:
+             embed_color = int(color.lstrip('#'), 16)
+        except:
+             embed_color = Config.EMBED_COLOR
+
         embed = create_base_embed(
             title="🎉 GIVEAWAY 🎉",
-            description=f"**Prize:** {prize}\n**React with 🎉 to enter!**\n\n**Duration:** {format_duration(delta)}\n**Winners:** {winners}\n**Ends:** {discord.utils.format_dt(end_time, style='R')}",
-            color=Config.EMBED_COLOR
+            description=f"**Prize:** {prize}\n**Click the button below to enter!**\n\n**Duration:** {format_duration(delta)}\n**Winners:** {winners}\n**Ends:** {discord.utils.format_dt(end_time, style='R')}",
+            color=embed_color
         )
         if image:
             embed.set_image(url=image)
@@ -159,8 +231,8 @@ class Giveaways(commands.Cog):
         # Send ephemeral confirmation first
         await interaction.response.send_message(f"Starting giveaway in {target_channel.mention}...", ephemeral=True)
         
-        msg = await target_channel.send(embed=embed)
-        await msg.add_reaction("🎉")
+        view = GiveawayView(self.bot)
+        msg = await target_channel.send(embed=embed, view=view)
         
         # Save to DB
         session = self.db.get_session()
@@ -172,7 +244,9 @@ class Giveaways(commands.Cog):
                 prize=prize,
                 winner_count=winners,
                 image_url=image,
+                color=color,
                 end_time=end_time,
+                entrants="[]",
                 created_by=interaction.user.id
             )
             session.add(new_giveaway)
@@ -192,8 +266,8 @@ class Giveaways(commands.Cog):
         try:
             msg_id = int(message_id)
         except ValueError:
-             await interaction.response.send_message("Invalid Message ID", ephemeral=True)
-             return
+            await interaction.response.send_message("Invalid Message ID", ephemeral=True)
+            return
 
         session = self.db.get_session()
         try:
@@ -203,24 +277,25 @@ class Giveaways(commands.Cog):
                 return
             
             channel = self.bot.get_channel(giveaway.channel_id)
-            try:
-                msg = await channel.fetch_message(msg_id)
-            except:
-                await interaction.response.send_message("Giveaway message not found.", ephemeral=True)
-                return
+            entrants = json.loads(giveaway.entrants) if giveaway.entrants else []
 
-            users = []
-            for reaction in msg.reactions:
-                if str(reaction.emoji) == "🎉":
-                    async for user in reaction.users():
-                        if not user.bot:
-                            users.append(user.id)
+            # Legacy fallback
+            if not entrants:
+                try:
+                    msg = await channel.fetch_message(msg_id)
+                    for reaction in msg.reactions:
+                        if str(reaction.emoji) == "🎉":
+                            async for user in reaction.users():
+                                if not user.bot:
+                                    entrants.append(user.id)
+                except:
+                    pass
             
-            if not users:
+            if not entrants:
                  await interaction.response.send_message("No entries to reroll.", ephemeral=True)
                  return
             
-            new_winner_id = random.choice(users)
+            new_winner_id = random.choice(entrants)
             await channel.send(f"🎉 **Reroll!** The new winner is <@{new_winner_id}>! Congratulations!")
             await interaction.response.send_message("Rerolled!", ephemeral=True)
             

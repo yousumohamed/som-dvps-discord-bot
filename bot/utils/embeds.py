@@ -87,7 +87,8 @@ def create_moderation_log_embed(
 def create_welcome_embed(
     member: discord.Member,
     custom_message: str = None,
-    image_url: str = None
+    image_url: str = None,
+    color: int = None
 ) -> discord.Embed:
     """
     Create a welcome embed for new members.
@@ -96,6 +97,7 @@ def create_welcome_embed(
         member: The member who joined
         custom_message: Custom welcome message (supports {user}, {server}, {mention}, <#channel_id>, <:emoji:id>)
         image_url: Custom image URL for large banner at the bottom of embed
+        color: Embed color int
     
     Returns:
         discord.Embed: Welcome embed with user's avatar as thumbnail
@@ -115,7 +117,7 @@ def create_welcome_embed(
     embed = create_base_embed(
         title=f"👋 Welcome to {member.guild.name}!",
         description=message,
-        color=discord.Color.green()
+        color=color or discord.Color.green()
     )
     
     embed.add_field(

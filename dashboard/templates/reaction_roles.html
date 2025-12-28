@@ -66,6 +66,18 @@
                             class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-yellow-btn outline-none"
                             placeholder="https://...">
                     </div>
+
+                    <!-- Color Picker -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Embed Color
+                        </label>
+                        <div class="flex items-center space-x-3">
+                            <input type="color" name="color" id="embedColor" value="#5865f2"
+                                class="h-10 w-14 p-0 border-0 rounded overflow-hidden cursor-pointer">
+                            <span class="text-sm text-gray-500 dark:text-gray-400">Click to pick a color</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -107,7 +119,8 @@
                 </div>
 
                 <!-- Embed -->
-                <div class="border-l-4 border-blue-500 rounded bg-white dark:bg-[#2f3136] max-w-full shadow-sm">
+                <div id="previewEmbed" class="border-l-4 rounded bg-white dark:bg-[#2f3136] max-w-full shadow-sm"
+                    style="border-left-color: #5865f2;">
                     <div class="p-4">
                         <div class="font-bold text-black dark:text-white mb-2 text-lg break-words" id="previewTitle">
                             Choose your role</div>
@@ -181,8 +194,10 @@
     const embedTitle = document.getElementById('embedTitle');
     const embedDesc = document.getElementById('embedDesc');
     const embedImage = document.getElementById('embedImage');
+    const embedColor = document.getElementById('embedColor');
 
     const previewTitle = document.getElementById('previewTitle');
+    const previewEmbed = document.getElementById('previewEmbed');
     const previewDesc = document.getElementById('previewDesc');
     const previewImageDisplay = document.getElementById('previewImageDisplay');
     const previewButtons = document.getElementById('previewButtons');
@@ -197,6 +212,10 @@
             previewImageDisplay.classList.remove('hidden');
         } else {
             previewImageDisplay.classList.add('hidden');
+        }
+
+        if (embedColor && previewEmbed) {
+            previewEmbed.style.borderLeftColor = embedColor.value;
         }
 
         // Rebuild Buttons Preview
@@ -232,6 +251,7 @@
         embedTitle.addEventListener(evt, updatePreview);
         embedDesc.addEventListener(evt, updatePreview);
         embedImage.addEventListener(evt, updatePreview);
+        embedColor.addEventListener(evt, updatePreview);
     });
 
     // Dynamic Buttons Logic

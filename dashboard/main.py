@@ -467,6 +467,7 @@ async def update_server_settings(
     welcome_message: str = Form(None),
     welcome_image_url: str = Form(None),
     welcome_thumbnail_url: str = Form(None),
+    welcome_embed_color: str = Form(None),
     anti_spam_enabled: bool = Form(False),
     anti_link_enabled: bool = Form(False)
 ):
@@ -498,6 +499,8 @@ async def update_server_settings(
             welcome_message=welcome_message if welcome_message else None,
             welcome_image_url=welcome_image_url if welcome_image_url else None,
             welcome_thumbnail_url=welcome_thumbnail_url if welcome_thumbnail_url else None,
+            welcome_embed_color=welcome_embed_color if welcome_embed_color else "#fef08a",
+            anti_spam_enabled=anti_spam_enabled,
             anti_spam_enabled=anti_spam_enabled,
             anti_link_enabled=anti_link_enabled
         )
@@ -900,7 +903,11 @@ async def create_reaction_role(
     title = form.get("title")
     description = form.get("description")
     image_url = form.get("image_url")
-    color = 0x3b82f6 # Blue default
+    color_hex = form.get("color", "#3b82f6")
+    try:
+        color = int(color_hex.lstrip('#'), 16)
+    except:
+        color = 0x3b82f6
     
     # Arrays
     labels = form.getlist("labels[]")
@@ -1109,6 +1116,7 @@ async def send_announcement(
     title: str = Form(...),
     message: str = Form(...),
     image_url: str = Form(None),
+    color: str = Form("#fef08a"),
     footer: str = Form(None),
     mention: str = Form("none")
 ):
@@ -1119,7 +1127,7 @@ async def send_announcement(
     embed = {
         "title": title,
         "description": message,
-        "color": 0xfef08a, # Yellow-btn hex approx
+        "color": int(color.lstrip('#'), 16),
         "footer": {"text": footer or f"Posted by Dashboard User"}
     }
 
@@ -1156,8 +1164,10 @@ async def create_giveaway_dash(
     channel_id: int = Form(...),
     prize: str = Form(...),
     duration: str = Form(...),
+    duration: str = Form(...),
     winners: int = Form(1),
-    image_url: str = Form(None)
+    image_url: str = Form(None),
+    color: str = Form("#fef08a")
 ):
     """Create giveaway via Dashboard."""
     from datetime import datetime
@@ -1174,8 +1184,8 @@ async def create_giveaway_dash(
     # Send Embed
     embed = {
         "title": "🎉 GIVEAWAY 🎉",
-        "description": f"**Prize:** {prize}\n**React with 🎉 to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
-        "color": 0xfef08a
+        "description": f"**Prize:** {prize}\n**Click the button below to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
+        "color": int(color.lstrip('#'), 16)
     }
     if image_url:
         embed["image"] = {"url": image_url}
@@ -1185,7 +1195,36 @@ async def create_giveaway_dash(
         "Authorization": f"Bot {Config.DISCORD_TOKEN}",
         "Content-Type": "application/json"
     }
-    payload = {"embeds": [embed]}
+    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    # Add Button Component
+    components = [
+        {
+            "type": 1, # Action Row
+            "components": [
+                {
+                    "type": 2, # Button
+                    "style": 3, # Success (Green)
+                    "label": "Enter",
+                    "emoji": {"name": "🎉"},
+                    "custom_id": "giveaway_join"
+                },
+                {
+                   "type": 2,
+                   "style": 2, # Secondary (Grey)
+                   "label": "View Giveaway",
+                   "custom_id": "giveaway_view",
+                   "disabled": True
+                }
+            ]
+        }
+    ]
+    
+    payload = {"embeds": [embed], "components": components}
     
     async with httpx.AsyncClient() as client:
         resp = await client.post(url, headers=headers, json=payload)
@@ -1195,9 +1234,23 @@ async def create_giveaway_dash(
         msg_data = resp.json()
         msg_id = msg_data["id"]
         
-        # Add Reaction
-        react_url = f"https://discord.com/api/v10/channels/{channel_id}/messages/{msg_id}/reactions/🎉/@me"
-        await client.put(react_url, headers=headers)
+        msg_data = resp.json()
+        msg_id = msg_data["id"]
+        
+        # Add "Enter" Button (Requires interaction endpoint or running bot logic)
+        # Since we are using REST, we can't easily add components with callbacks without a bot instance interaction.
+        # However, the bot is running in 'startup_event'. Any persistent view needs to be handled by the bot code.
+        # For now, we will add a Button Component to the message payload above.
+        
+        # But wait, we already sent the message. Let's update it with components or send with components.
+        # Updating logic to include components in initial payload.
+        
+        # NOTE: WE CANNOT EASILY ADD BUTTON CALLBACKS VIA REST API ONLY.
+        # The bot needs to be running and listening for interactions.
+        # Since 'startup_event' runs the bot, it will be online.
+        # We need to use a 'custom_id' that the bot recognizes (e.g. 'giveaway_enter').
+
+        pass # Button is added in the payload correction below
         
         # DB Insert
         from bot.database import Giveaway
@@ -1209,7 +1262,11 @@ async def create_giveaway_dash(
                 message_id=int(msg_id),
                 prize=prize,
                 winner_count=winners,
+                message_id=int(msg_id),
+                prize=prize,
+                winner_count=winners,
                 image_url=image_url if image_url else None,
+                color=color,
                 end_time=end_time,
                 created_by=int(user["id"])
             )
@@ -1276,6 +1333,52 @@ async def startup_event():
                     logger.info("[MIGRATION] ✓ Successfully added auto_bot_role_id column.")
                 except Exception as e:
                     logger.error(f"[MIGRATION] Failed to add auto_bot_role_id column: {e}")
+                    session.rollback()
+            
+
+            # Check for Color in Giveaways
+            try:
+                session.execute(text("SELECT color FROM giveaways LIMIT 1"))
+                logger.info("[MIGRATION] ✓ giveaways.color column already exists.")
+            except Exception:
+                session.rollback()
+                logger.info("[MIGRATION] Adding color column to giveaways...")
+                try:
+                    session.execute(text("ALTER TABLE giveaways ADD COLUMN color VARCHAR(10) DEFAULT '#fef08a'"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully added color column to giveaways.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to add color column: {e}")
+                    session.rollback()
+
+            # Check for Entrants in Giveaways
+            try:
+                session.execute(text("SELECT entrants FROM giveaways LIMIT 1"))
+                logger.info("[MIGRATION] ✓ giveaways.entrants column already exists.")
+            except Exception:
+                session.rollback()
+                logger.info("[MIGRATION] Adding entrants column to giveaways...")
+                try:
+                    session.execute(text("ALTER TABLE giveaways ADD COLUMN entrants TEXT DEFAULT '[]'"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully added entrants column to giveaways.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to add entrants column: {e}")
+                    session.rollback()
+
+            # Check for Welcome Embed Color in GuildSettings
+            try:
+                session.execute(text("SELECT welcome_embed_color FROM guild_settings LIMIT 1"))
+                logger.info("[MIGRATION] ✓ guild_settings.welcome_embed_color column already exists.")
+            except Exception:
+                session.rollback()
+                logger.info("[MIGRATION] Adding welcome_embed_color column to guild_settings...")
+                try:
+                    session.execute(text("ALTER TABLE guild_settings ADD COLUMN welcome_embed_color VARCHAR(10) DEFAULT '#fef08a'"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully added welcome_embed_color column to guild_settings.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to add welcome_embed_color column: {e}")
                     session.rollback()
             
             # Check for Custom Commands schema updates

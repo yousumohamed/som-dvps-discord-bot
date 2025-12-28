@@ -24,7 +24,9 @@ class GuildSettings(Base):
     welcome_message = Column(Text, nullable=True)
     welcome_image_url = Column(String, nullable=True)
     welcome_thumbnail_url = Column(String, nullable=True)
+    welcome_thumbnail_url = Column(String, nullable=True)
     welcome_enabled = Column(Boolean, default=False)
+    welcome_embed_color = Column(String(10), default="#fef08a") # Added welcome color
     auto_role_id = Column(BigInteger, nullable=True)
     auto_bot_role_id = Column(BigInteger, nullable=True)
     anti_spam_enabled = Column(Boolean, default=False)
@@ -91,11 +93,13 @@ class Giveaway(Base):
     channel_id = Column(BigInteger, nullable=False)
     message_id = Column(BigInteger, nullable=True)
     prize = Column(String(200), nullable=False)
-    image_url = Column(String, nullable=True) # Added image_url
+    image_url = Column(String, nullable=True)
+    color = Column(String(10), default="#fef08a") # Added color
     winner_count = Column(Integer, default=1)
     end_time = Column(DateTime, nullable=False)
     ended = Column(Boolean, default=False)
     winners = Column(Text, nullable=True)  # JSON string of winner IDs
+    entrants = Column(Text, default="[]") # JSON list of user IDs
     created_by = Column(BigInteger, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 

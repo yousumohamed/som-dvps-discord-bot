@@ -47,10 +47,12 @@ class Welcome(commands.Cog):
         
         try:
             # Create welcome embed
+            welcome_color = int(settings.welcome_embed_color.lstrip('#'), 16) if settings.welcome_embed_color else None
             embed = create_welcome_embed(
                 member,
                 settings.welcome_message,
-                image_url=settings.welcome_image_url
+                image_url=settings.welcome_image_url,
+                color=welcome_color
             )
             
             # Check if we should ping the user (if {user} or {mention} is used)

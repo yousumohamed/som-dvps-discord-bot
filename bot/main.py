@@ -99,6 +99,15 @@ class ModBot(commands.Bot):
         logger.info(f"Logged in as {self.user} (ID: {self.user.id})")
         logger.info(f"Connected to {len(self.guilds)} guild(s)")
         
+        # Register persistent views for buttons
+        try:
+            from bot.cogs.giveaways import GiveawayView
+            
+            self.add_view(GiveawayView(self))
+            logger.info("Registered persistent giveaway view")
+        except Exception as e:
+            logger.error(f"Failed to register persistent views: {e}")
+        
         # Set bot status
         await self.change_presence(
             activity=discord.Activity(

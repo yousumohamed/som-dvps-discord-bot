@@ -1236,7 +1236,6 @@ async def startup_event():
                     session.commit()
                     logger.info("[MIGRATION] ✓ Successfully added auto_bot_role_id column.")
                 except Exception as e:
-                except Exception as e:
                     logger.error(f"[MIGRATION] Failed to add auto_bot_role_id column: {e}")
                     session.rollback()
             

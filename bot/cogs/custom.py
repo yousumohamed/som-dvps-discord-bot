@@ -113,5 +113,82 @@ class CustomCommands(commands.Cog):
         finally:
             session.close()
 
+    @app_commands.command(name="use", description="Use a custom command")
+    @app_commands.describe(command_name="The name of the custom command")
+    async def use_command(self, interaction: discord.Interaction, command_name: str):
+        """Use a custom command via slash command (with preview)."""
+        # We need to defer since DB might be slow-ish, though usually fast enough
+        # But for text response we want instant.
+        
+        session = db.get_session()
+        try:
+            # Find the command
+            # Users might type "wifi" or "wifi (Custom Command)" depending on autocomplete
+            # logic below handles exact match
+            
+            cmd = session.query(CustomCommand).filter_by(
+                guild_id=interaction.guild.id,
+                name=command_name
+            ).first()
+            
+            if not cmd:
+                await interaction.response.send_message(f"❌ Command `{command_name}` not found.", ephemeral=True)
+                return
+
+            # Logic Shared with on_message (DRY this if possible, but copy-paste is safer for now to avoid breaking existing)
+            response_text = cmd.response
+            response_text = response_text.replace("{user}", interaction.user.mention)
+            response_text = response_text.replace("{user.name}", interaction.user.name)
+            response_text = response_text.replace("{channel}", interaction.channel.mention)
+            response_text = response_text.replace("{server}", interaction.guild.name)
+
+            send_as_embed = getattr(cmd, 'send_as_embed', False)
+            image_url = getattr(cmd, 'image_url', None)
+
+            if send_as_embed:
+                from bot.config import Config
+                embed = discord.Embed(
+                    description=response_text,
+                    color=Config.EMBED_COLOR
+                )
+                if image_url:
+                    embed.set_image(url=image_url)
+                await interaction.response.send_message(embed=embed)
+            else:
+                content = response_text
+                if image_url:
+                    content += f"\n{image_url}"
+                await interaction.response.send_message(content)
+                
+        except Exception as e:
+            logger.error(f"Error in /use command: {e}")
+            await interaction.response.send_message("❌ An error occurred.", ephemeral=True)
+        finally:
+            session.close()
+
+    @use_command.autocomplete('command_name')
+    async def use_command_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        if not interaction.guild:
+            return []
+            
+        session = db.get_session()
+        try:
+            # Filter matches
+            query = session.query(CustomCommand).filter_by(guild_id=interaction.guild.id)
+            if current:
+                query = query.filter(CustomCommand.name.ilike(f"%{current}%"))
+            
+            commands = query.limit(25).all()
+            
+            return [
+                app_commands.Choice(name=cmd.name, value=cmd.name)
+                for cmd in commands
+            ]
+        except Exception as e:
+            logger.error(f"Autocomplete error: {e}")
+            return []
+        finally:
+            session.close()
+
 async def setup(bot):
     await bot.add_cog(CustomCommands(bot))

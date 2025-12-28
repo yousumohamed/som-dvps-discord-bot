@@ -178,15 +178,13 @@
             </div>
 
             <!-- Icons -->
+            <!-- Icons -->
             <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
-                <a href="https://discord.gg/ryApNA5WDj"
+                <a href="https://discord.gg/6ERE4XFwW9" target="_blank"
                     class="hover:text-black dark:hover:text-white transition-colors">
                     <i class="fab fa-discord text-lg"></i>
                 </a>
-                <a href="#" class="hover:text-black dark:hover:text-white transition-colors">
-                    <i class="fas fa-dove text-lg"></i>
-                </a>
-                <a href="https://github.com/Somali-Music" target="_blank"
+                <a href="https://github.com/orgs/Som-Dvps" target="_blank"
                     class="hover:text-black dark:hover:text-white transition-colors">
                     <i class="fab fa-github text-lg"></i>
                 </a>
@@ -194,8 +192,18 @@
                 <!-- Theme Toggle -->
                 <button id="theme-toggle"
                     class="hover:text-black dark:hover:text-white transition-colors focus:outline-none">
-                    <i class="fas fa-moon dark:hidden text-lg"></i>
-                    <i class="fas fa-sun hidden dark:block text-lg"></i>
+                    <!-- Sun Icon (Hidden in Dark) -->
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    <!-- Moon Icon (Hidden in Light) -->
+                    <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                        </path>
+                    </svg>
                 </button>
             </div>
         </div>

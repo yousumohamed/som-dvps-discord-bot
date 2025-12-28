@@ -93,24 +93,26 @@
         <!-- Right Column: Live Preview -->
         <div class="w-full lg:w-96 sticky top-8 h-fit">
             <h3 class="text-xs uppercase tracking-wide text-gray-500 font-bold mb-4">Live Preview</h3>
-            <div class="bg-[#36393f] rounded-lg p-4 shadow-xl font-sans">
+            <div class="bg-gray-100 dark:bg-[#36393f] rounded-lg p-4 shadow-xl font-sans">
                 <!-- User -->
                 <div class="flex items-center mb-4">
                     <div
                         class="w-10 h-10 rounded-full bg-indigo-500 mr-3 flex items-center justify-center text-white font-bold">
                         B</div>
                     <div>
-                        <div class="text-white font-bold text-sm">Bot Name <span
+                        <div class="text-black dark:text-white font-bold text-sm">Bot Name <span
                                 class="bg-[#5865f2] text-[10px] px-1 rounded text-white ml-1">BOT</span></div>
-                        <div class="text-gray-400 text-xs">Today at 12:00 PM</div>
+                        <div class="text-gray-500 dark:text-gray-400 text-xs">Today at 12:00 PM</div>
                     </div>
                 </div>
 
                 <!-- Embed -->
-                <div class="border-l-4 border-blue-500 rounded bg-[#2f3136] max-w-full">
+                <div class="border-l-4 border-blue-500 rounded bg-white dark:bg-[#2f3136] max-w-full shadow-sm">
                     <div class="p-4">
-                        <div class="font-bold text-white mb-2 text-lg" id="previewTitle">Choose your role</div>
-                        <div class="text-gray-300 text-sm whitespace-pre-wrap mb-4" id="previewDesc">Click the buttons
+                        <div class="font-bold text-black dark:text-white mb-2 text-lg break-words" id="previewTitle">
+                            Choose your role</div>
+                        <div class="text-gray-800 dark:text-gray-300 text-sm whitespace-pre-wrap mb-4 break-words"
+                            id="previewDesc">Click the buttons
                             below to get roles!</div>
                         <img id="previewImageDisplay" src="" class="max-w-full rounded hidden w-full h-48 object-cover">
                     </div>

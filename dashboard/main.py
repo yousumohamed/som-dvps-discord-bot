@@ -681,13 +681,14 @@ async def create_custom_command(
     guild_id: int,
     session_token: str = Cookie(None),
     name: str = Form(...),
-    response: str = Form(...)
+    response: str = Form(...),
+    image_url: str = Form(None),
+    send_as_embed: bool = Form(False)
 ):
     """Create a custom command."""
     user = require_auth(session_token)
     
     # Verify access logic (reused)
-    # in real app use a dependency inject for this check to DRY
     if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
          raise HTTPException(status_code=403, detail="Access denied")
          
@@ -707,8 +708,16 @@ async def create_custom_command(
         existing = session.query(CustomCommand).filter_by(guild_id=guild_id, name=name).first()
         if existing:
             existing.response = response
+            existing.image_url = image_url if image_url and image_url.strip() else None
+            existing.send_as_embed = send_as_embed
         else:
-            cmd = CustomCommand(guild_id=guild_id, name=name, response=response)
+            cmd = CustomCommand(
+                guild_id=guild_id, 
+                name=name, 
+                response=response,
+                image_url=image_url if image_url and image_url.strip() else None,
+                send_as_embed=send_as_embed
+            )
             session.add(cmd)
             
         session.commit()

@@ -74,14 +74,39 @@ class CustomCommands(commands.Cog):
             
             if command:
                 # Process response
-                response = command.response
+                response_text = command.response
                 
                 # Simple variable replacement
-                response = response.replace("{user}", message.author.mention)
-                response = response.replace("{user.name}", message.author.name)
-                response = response.replace("{channel}", message.channel.mention)
-                
-                await message.channel.send(response)
+                response_text = response_text.replace("{user}", message.author.mention)
+                response_text = response_text.replace("{user.name}", message.author.name)
+                response_text = response_text.replace("{channel}", message.channel.mention)
+                response_text = response_text.replace("{server}", message.guild.name)
+
+                # Check if embed
+                # We use getattr in case of DB migration lag for persisted DBs
+                send_as_embed = getattr(command, 'send_as_embed', False)
+                image_url = getattr(command, 'image_url', None)
+
+                if send_as_embed:
+                    # Create Embed
+                    # We assume response_text is the description
+                    from bot.config import Config
+                    embed = discord.Embed(
+                        description=response_text,
+                        color=Config.EMBED_COLOR
+                    )
+                    
+                    if image_url:
+                        embed.set_image(url=image_url)
+                        
+                    await message.channel.send(embed=embed)
+                else:
+                    # Text only (or Text + Image attachment via URL)
+                    content = response_text
+                    if image_url:
+                        content += f"\n{image_url}"
+                        
+                    await message.channel.send(content)
                 
         except Exception as e:
             logger.error(f"Error in custom commands listener: {e}")

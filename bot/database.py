@@ -153,6 +153,8 @@ class CustomCommand(Base):
     guild_id = Column(BigInteger, nullable=False)
     name = Column(String(50), nullable=False)  # The trigger (e.g. "wifi")
     response = Column(Text, nullable=False)    # The output (e.g. "Password is 123")
+    image_url = Column(String, nullable=True)  # Optional image
+    send_as_embed = Column(Boolean, default=False) # Send as embed?
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

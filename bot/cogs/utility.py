@@ -369,7 +369,6 @@ class Utility(commands.Cog):
         await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="active-dev-badge", description="Go through the simplified process of claiming the Active Developer Badge")
-    @is_command_enabled()
     async def active_dev_badge(self, interaction: discord.Interaction):
         """Guide to claim the Active Developer Badge."""
         embed = create_base_embed(

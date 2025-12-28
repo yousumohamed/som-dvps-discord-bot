@@ -1164,7 +1164,6 @@ async def create_giveaway_dash(
     channel_id: int = Form(...),
     prize: str = Form(...),
     duration: str = Form(...),
-    duration: str = Form(...),
     winners: int = Form(1),
     image_url: str = Form(None),
     color: str = Form("#fef08a")
@@ -1190,11 +1189,6 @@ async def create_giveaway_dash(
     if image_url:
         embed["image"] = {"url": image_url}
     
-    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    headers = {
-        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
-        "Content-Type": "application/json"
-    }
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
     headers = {
         "Authorization": f"Bot {Config.DISCORD_TOKEN}",
@@ -1233,25 +1227,7 @@ async def create_giveaway_dash(
         
         msg_data = resp.json()
         msg_id = msg_data["id"]
-        
-        msg_data = resp.json()
-        msg_id = msg_data["id"]
-        
-        # Add "Enter" Button (Requires interaction endpoint or running bot logic)
-        # Since we are using REST, we can't easily add components with callbacks without a bot instance interaction.
-        # However, the bot is running in 'startup_event'. Any persistent view needs to be handled by the bot code.
-        # For now, we will add a Button Component to the message payload above.
-        
-        # But wait, we already sent the message. Let's update it with components or send with components.
-        # Updating logic to include components in initial payload.
-        
-        # NOTE: WE CANNOT EASILY ADD BUTTON CALLBACKS VIA REST API ONLY.
-        # The bot needs to be running and listening for interactions.
-        # Since 'startup_event' runs the bot, it will be online.
-        # We need to use a 'custom_id' that the bot recognizes (e.g. 'giveaway_enter').
 
-        pass # Button is added in the payload correction below
-        
         # DB Insert
         from bot.database import Giveaway
         session = db.get_session()
@@ -1262,12 +1238,10 @@ async def create_giveaway_dash(
                 message_id=int(msg_id),
                 prize=prize,
                 winner_count=winners,
-                message_id=int(msg_id),
-                prize=prize,
-                winner_count=winners,
                 image_url=image_url if image_url else None,
                 color=color,
                 end_time=end_time,
+                entrants="[]",
                 created_by=int(user["id"])
             )
             session.add(new_g)

@@ -1182,57 +1182,44 @@ async def create_giveaway_dash(
          
     end_time = datetime.utcnow() + delta
     
-    # Send Embed
-    embed = {
-        "title": "🎉 GIVEAWAY 🎉",
-        "description": f"**Prize:** {prize}\n**Click the button below to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
-        "color": int(color.lstrip('#'), 16)
-    }
-    if image_url:
-        embed["image"] = {"url": image_url}
+    # Get the bot instance
+    bot = app.state.bot
+    if not bot or not bot.is_ready():
+        raise HTTPException(status_code=503, detail="Bot is not ready yet. Please wait a moment and try again.")
     
-    url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    headers = {
-        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
-        "Content-Type": "application/json"
-    }
+    # Get the channel
+    channel = bot.get_channel(channel_id)
+    if not channel:
+        raise HTTPException(status_code=404, detail="Channel not found")
     
-    # Add Button Component
-    components = [
-        {
-            "type": 1, # Action Row
-            "components": [
-                {
-                    "type": 2, # Button
-                    "style": 3, # Success (Green)
-                    "label": "Enter",
-                    "emoji": {"name": "🎉"},
-                    "custom_id": "giveaway_join"
-                },
-                {
-                   "type": 2,
-                   "style": 2, # Secondary (Grey)
-                   "label": "View Giveaway",
-                   "custom_id": "giveaway_view",
-                   "disabled": True
-                }
-            ]
-        }
-    ]
-    
-    payload = {"embeds": [embed], "components": components}
-    
-    if mention and mention != "none":
-        payload["content"] = mention
-    
-    async with httpx.AsyncClient() as client:
-        resp = await client.post(url, headers=headers, json=payload)
-        if resp.status_code not in (200, 201):
-             raise HTTPException(status_code=500, detail=f"Discord API Error: {resp.text}")
-        
-        msg_data = resp.json()
-        msg_id = msg_data["id"]
+    # Create embed
+    try:
+        embed_color = int(color.lstrip('#'), 16)
+    except:
+        embed_color = Config.EMBED_COLOR
 
+    from bot.utils.embeds import create_base_embed
+    from bot.cogs.giveaways import GiveawayView
+    
+    embed = create_base_embed(
+        title="🎉 GIVEAWAY 🎉",
+        description=f"**Prize:** {prize}\n**Click the button below to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
+        color=embed_color
+    )
+    if image_url:
+        embed.set_image(url=image_url)
+    embed.set_footer(text=f"Hosted by Dashboard")
+    
+    # Prepare content with mention
+    content = None
+    if mention and mention != "none":
+        content = mention
+    
+    # Send message with view using the bot
+    try:
+        view = GiveawayView(bot)
+        msg = await channel.send(content=content, embed=embed, view=view)
+        
         # DB Insert
         from bot.database import Giveaway
         session = db.get_session()
@@ -1240,7 +1227,7 @@ async def create_giveaway_dash(
             new_g = Giveaway(
                 guild_id=guild_id,
                 channel_id=channel_id,
-                message_id=int(msg_id),
+                message_id=int(msg.id),
                 prize=prize,
                 winner_count=winners,
                 image_url=image_url if image_url else None,
@@ -1253,6 +1240,10 @@ async def create_giveaway_dash(
             session.commit()
         finally:
             session.close()
+            
+    except Exception as e:
+        logger.error(f"Failed to create giveaway: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Failed to create giveaway: {str(e)}")
 
     return RedirectResponse(f"/server/{guild_id}/giveaways", status_code=303)
 

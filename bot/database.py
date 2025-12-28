@@ -145,6 +145,17 @@ class ButtonRole(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class CustomCommand(Base):
+    """User-defined custom commands."""
+    __tablename__ = "custom_commands"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False)
+    name = Column(String(50), nullable=False)  # The trigger (e.g. "wifi")
+    response = Column(Text, nullable=False)    # The output (e.g. "Password is 123")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Database:
     """Database manager class."""
     

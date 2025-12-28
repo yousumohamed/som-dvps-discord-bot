@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Custom Commands</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">Create simple text commands for your server.</p>
+        </div>
+        <button onclick="openModal()"
+            class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-2 px-6 rounded-xl transition-transform hover:-translate-y-1 shadow-lg flex items-center">
+            <i class="fas fa-plus mr-2"></i>New Command
+        </button>
+    </div>
+
+    <!-- Commands List -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for cmd in commands %}
+        <div
+            class="bg-white dark:bg-[#181818] rounded-2xl p-6 border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all group">
+            <div class="flex justify-between items-start mb-4">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-xl">
+                    <i class="fas fa-terminal text-blue-500 text-xl"></i>
+                </div>
+                <form action="/server/{{ guild.id }}/custom-commands/delete" method="POST"
+                    onsubmit="return confirm('Delete this command?');">
+                    <input type="hidden" name="command_id" value="{{ cmd.id }}">
+                    <button type="submit"
+                        class="text-gray-400 hover:text-red-500 transition-colors bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">!{{ cmd.name }}</h3>
+            <div
+                class="bg-gray-50 dark:bg-black/30 p-3 rounded-lg border border-gray-100 dark:border-gray-800 h-24 overflow-y-auto custom-scrollbar">
+                <p class="text-gray-600 dark:text-gray-400 font-mono text-sm whitespace-pre-wrap">{{ cmd.response }}</p>
+            </div>
+
+            <div class="mt-4 flex items-center text-xs text-gray-500 dark:text-gray-500">
+                <i class="far fa-clock mr-1.5"></i>
+                Created {{ cmd.created_at.strftime('%Y-%m-%d') }}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Empty State -->
+        {% if not commands %}
+        <div
+            class="col-span-full py-12 text-center rounded-3xl bg-gray-50 dark:bg-white/5 border-2 border-dashed border-gray-200 dark:border-gray-800">
+            <i class="fas fa-terminal text-4xl text-gray-300 dark:text-gray-600 mb-4"></i>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">No Custom Commands</h3>
+            <p class="text-gray-500 dark:text-gray-400">Create your first command to get started!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div id="createModal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity opacity-0" id="modalBackdrop"
+        onclick="closeModal()"></div>
+
+    <!-- Modal Content -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4 transition-all scale-95 opacity-0"
+        id="modalContent">
+        <div
+            class="bg-white dark:bg-[#181818] rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+            <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white">Create Command</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form action="/server/{{ guild.id }}/custom-commands/create" method="POST" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Command
+                        Trigger</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">!</span>
+                        <input type="text" name="name" required placeholder="hello"
+                            class="w-full pl-7 pr-4 py-2.5 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition-all text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600">
+                    </div>
+                    <p class="mt-1.5 text-xs text-gray-500">The word needed to trigger the response.</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Bot
+                        Response</label>
+                    <textarea name="response" required rows="4" placeholder="Hello there! Welcome to the server."
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition-all text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-600 resize-none"></textarea>
+                    <p class="mt-1.5 text-xs text-gray-500">
+                        Variables: <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">{user}</code>,
+                        <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">{channel}</code>
+                    </p>
+                </div>
+
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal()"
+                        class="px-5 py-2.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 text-sm font-bold text-black bg-yellow-400 hover:bg-yellow-500 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5">
+                        Create Command
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('createModal');
+    const backdrop = document.getElementById('modalBackdrop');
+    const content = document.getElementById('modalContent');
+    const body = document.body;
+
+    function openModal() {
+        modal.classList.remove('hidden');
+        body.style.overflow = 'hidden'; // Prevent scrolling
+
+        // precise animation timing
+        requestAnimationFrame(() => {
+            backdrop.classList.remove('opacity-0');
+            content.classList.remove('scale-95', 'opacity-0');
+        });
+    }
+
+    function closeModal() {
+        backdrop.classList.add('opacity-0');
+        content.classList.add('scale-95', 'opacity-0');
+        body.style.overflow = '';
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // Auto-focus input
+    const input = document.querySelector('input[name="name"]');
+    if (input) {
+        input.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/\s/g, '').toLowerCase();
+        });
+    }
+</script>
+{% endblock %}

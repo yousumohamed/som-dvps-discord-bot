@@ -637,6 +637,116 @@ async def server_reaction_roles(request: Request, guild_id: int, session_token: 
         raise HTTPException(status_code=500, detail="Failed to load page")
 
 
+@app.get("/server/{guild_id}/custom-commands", response_class=HTMLResponse)
+async def server_custom_commands(request: Request, guild_id: int, session_token: str = Cookie(None)):
+    """Custom Commands management page."""
+    try:
+        user = require_auth(session_token)
+        guild = await fetch_guild_info(guild_id)
+        
+        # Verify access
+        if "admin_guilds" in user:
+             if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            if not any(int(g["id"]) == guild_id for g in guilds):
+                 raise HTTPException(status_code=403, detail="Access denied")
+
+        # Fetch commands
+        from bot.database import CustomCommand
+        session = db.get_session()
+        try:
+            commands = session.query(CustomCommand).filter_by(guild_id=guild_id).order_by(CustomCommand.created_at.desc()).all()
+        finally:
+            session.close()
+            
+        return templates.TemplateResponse(
+            "custom_commands.html",
+            {
+                "request": request,
+                "user": user,
+                "guild": guild,
+                "commands": commands,
+                "config": Config
+            }
+        )
+    except Exception as e:
+        logger.error(f"Custom Commands page error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load page")
+
+
+@app.post("/server/{guild_id}/custom-commands/create")
+async def create_custom_command(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    name: str = Form(...),
+    response: str = Form(...)
+):
+    """Create a custom command."""
+    user = require_auth(session_token)
+    
+    # Verify access logic (reused)
+    # in real app use a dependency inject for this check to DRY
+    if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
+         raise HTTPException(status_code=403, detail="Access denied")
+         
+    # Clean name
+    name = name.strip().lower().replace(" ", "")
+    response = response.strip()
+    
+    from bot.database import CustomCommand
+    session = db.get_session()
+    try:
+        # Check limit (e.g. 50 commands)
+        count = session.query(CustomCommand).filter_by(guild_id=guild_id).count()
+        if count >= 50:
+            raise HTTPException(status_code=400, detail="Command limit reached (50)")
+        
+        # Check overwrite
+        existing = session.query(CustomCommand).filter_by(guild_id=guild_id, name=name).first()
+        if existing:
+            existing.response = response
+        else:
+            cmd = CustomCommand(guild_id=guild_id, name=name, response=response)
+            session.add(cmd)
+            
+        session.commit()
+    except Exception as e:
+        logger.error(f"Create command error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create command")
+    finally:
+        session.close()
+        
+    return RedirectResponse(f"/server/{guild_id}/custom-commands", status_code=303)
+
+
+@app.post("/server/{guild_id}/custom-commands/delete")
+async def delete_custom_command(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    command_id: int = Form(...)
+):
+    """Delete a custom command."""
+    user = require_auth(session_token)
+    
+    # Access Check
+    if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
+         raise HTTPException(status_code=403, detail="Access denied")
+         
+    from bot.database import CustomCommand
+    session = db.get_session()
+    try:
+        cmd = session.query(CustomCommand).filter_by(guild_id=guild_id, id=command_id).first()
+        if cmd:
+            session.delete(cmd)
+            session.commit()
+    finally:
+        session.close()
+        
+    return RedirectResponse(f"/server/{guild_id}/custom-commands", status_code=303)
+
+
 @app.get("/server/{guild_id}/autorole", response_class=HTMLResponse)
 async def server_autorole(request: Request, guild_id: int, session_token: str = Cookie(None)):
     """Auto Role configuration page."""

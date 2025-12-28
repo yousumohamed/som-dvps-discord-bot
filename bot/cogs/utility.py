@@ -367,6 +367,7 @@ class Utility(commands.Cog):
         )
         
         await interaction.response.send_message(embed=embed)
+        
 
     @app_commands.command(name="active-dev-badge", description="Go through the simplified process of claiming the Active Developer Badge")
     async def active_dev_badge(self, interaction: discord.Interaction):
@@ -389,3 +390,5 @@ class Utility(commands.Cog):
 async def setup(bot):
     """Load the cog."""
     await bot.add_cog(Utility(bot))
+
+    

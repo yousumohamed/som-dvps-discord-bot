@@ -1,0 +1,284 @@
+2025-12-22 18:41:02,487 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 18:41:02,488 - __main__ - INFO - Starting bot...
+2025-12-22 18:41:02,491 - discord.client - INFO - logging in using static token
+2025-12-22 18:41:03,593 - __main__ - INFO - Setting up bot...
+2025-12-22 18:41:03,603 - __main__ - INFO - Database tables created/verified
+2025-12-22 18:41:03,672 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 18:41:03,680 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 18:41:03,692 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 18:41:03,705 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 18:41:04,334 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 18:41:05,415 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 2de2032a9f906d82f42ef2507cf61641).
+2025-12-22 18:41:07,440 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 18:41:07,440 - __main__ - INFO - Connected to 2 guild(s)
+2025-12-22 18:41:07,441 - __main__ - INFO - Bot is ready!
+2025-12-22 18:43:03,705 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 18:43:03,706 - __main__ - INFO - Starting bot...
+2025-12-22 18:43:03,709 - discord.client - INFO - logging in using static token
+2025-12-22 18:43:04,922 - __main__ - INFO - Setting up bot...
+2025-12-22 18:43:04,928 - __main__ - INFO - Database tables created/verified
+2025-12-22 18:43:04,947 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 18:43:04,954 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 18:43:04,958 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 18:43:04,963 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 18:43:04,972 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 18:43:05,382 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 18:43:06,222 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: f3142e70b9d0e9a38e3d1ef6f8cde156).
+2025-12-22 18:43:08,251 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 18:43:08,252 - __main__ - INFO - Connected to 2 guild(s)
+2025-12-22 18:43:08,253 - __main__ - INFO - Bot is ready!
+2025-12-22 18:54:05,865 - bot.cogs.admin - INFO - Welcome channel set to 1450420865912012841 in guild 1450420864171639008
+2025-12-22 19:02:04,395 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:02:04,396 - __main__ - INFO - Starting bot...
+2025-12-22 19:02:04,398 - discord.client - INFO - logging in using static token
+2025-12-22 19:02:05,425 - __main__ - INFO - Setting up bot...
+2025-12-22 19:02:05,438 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:02:05,469 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:02:05,472 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:02:05,478 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:02:05,482 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:02:05,484 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:02:06,124 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:02:07,249 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: a33312c7a2926fb89afbc67fbb62f05e).
+2025-12-22 19:02:09,262 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:02:09,262 - __main__ - INFO - Connected to 2 guild(s)
+2025-12-22 19:02:09,263 - __main__ - INFO - Bot is ready!
+2025-12-22 19:09:14,167 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:09:14,168 - __main__ - INFO - Starting bot...
+2025-12-22 19:09:14,171 - discord.client - INFO - logging in using static token
+2025-12-22 19:09:15,238 - __main__ - INFO - Setting up bot...
+2025-12-22 19:09:15,243 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:09:15,268 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:09:15,278 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:09:15,284 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:09:15,288 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:09:15,292 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:09:15,678 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:09:16,615 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 1286c1a6449008dfac4ef23b77509c76).
+2025-12-22 19:09:18,640 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:09:18,640 - __main__ - INFO - Connected to 2 guild(s)
+2025-12-22 19:09:18,641 - __main__ - INFO - Bot is ready!
+2025-12-22 19:14:02,175 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:14:02,176 - __main__ - INFO - Starting bot...
+2025-12-22 19:14:02,178 - discord.client - INFO - logging in using static token
+2025-12-22 19:14:03,340 - __main__ - INFO - Setting up bot...
+2025-12-22 19:14:03,351 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:14:03,382 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:14:03,387 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:14:03,392 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:14:03,396 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:14:03,399 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:14:03,854 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:14:04,783 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: fa0587d2a3204d1756cf457df08eaf54).
+2025-12-22 19:14:06,815 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:14:06,816 - __main__ - INFO - Connected to 2 guild(s)
+2025-12-22 19:14:06,818 - __main__ - INFO - Bot is ready!
+2025-12-22 19:14:39,718 - __main__ - INFO - Joined new guild: Otaku Universe (ID: 1327607744173178951)
+2025-12-22 19:14:39,764 - discord.client - ERROR - Ignoring exception in on_guild_join
+Traceback (most recent call last):
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: guild_settings.welcome_image_url
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\code\discord-bot\venv\Lib\site-packages\discord\client.py", line 504, in _run_event
+    await coro(*args, **kwargs)
+  File "C:\code\discord-bot\bot\main.py", line 102, in on_guild_join
+    self.db.get_guild_settings(guild.id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\code\discord-bot\bot\database.py", line 107, in get_guild_settings
+    settings = session.query(GuildSettings).filter_by(guild_id=guild_id).first()
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\orm\query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2351, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2249, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\orm\context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 527, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2363, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\code\discord-bot\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such column: guild_settings.welcome_image_url
+[SQL: SELECT guild_settings.guild_id AS guild_settings_guild_id, guild_settings.prefix AS guild_settings_prefix, guild_settings.log_channel_id AS guild_settings_log_channel_id, guild_settings.welcome_channel_id AS guild_settings_welcome_channel_id, guild_settings.welcome_message AS guild_settings_welcome_message, guild_settings.welcome_image_url AS guild_settings_welcome_image_url, guild_settings.welcome_enabled AS guild_settings_welcome_enabled, guild_settings.auto_role_id AS guild_settings_auto_role_id, guild_settings.anti_spam_enabled AS guild_settings_anti_spam_enabled, guild_settings.anti_link_enabled AS guild_settings_anti_link_enabled, guild_settings.embed_color AS guild_settings_embed_color, guild_settings.created_at AS guild_settings_created_at, guild_settings.updated_at AS guild_settings_updated_at 
+FROM guild_settings 
+WHERE guild_settings.guild_id = ?
+ LIMIT ? OFFSET ?]
+[parameters: (1327607744173178951, 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-12-22 19:18:06,757 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:18:06,758 - __main__ - INFO - Starting bot...
+2025-12-22 19:18:06,761 - discord.client - INFO - logging in using static token
+2025-12-22 19:18:07,844 - __main__ - INFO - Setting up bot...
+2025-12-22 19:18:07,859 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:18:07,890 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:18:07,896 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:18:07,905 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:18:07,910 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:18:07,913 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:18:08,487 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:18:09,507 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: b095d47bb0949fa6876eadc9c0430c62).
+2025-12-22 19:18:11,552 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:18:11,553 - __main__ - INFO - Connected to 3 guild(s)
+2025-12-22 19:18:11,555 - __main__ - INFO - Bot is ready!
+2025-12-22 19:28:16,522 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:28:16,523 - __main__ - INFO - Starting bot...
+2025-12-22 19:28:16,526 - discord.client - INFO - logging in using static token
+2025-12-22 19:28:17,566 - __main__ - INFO - Setting up bot...
+2025-12-22 19:28:17,575 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:28:17,591 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:28:17,593 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:28:17,598 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:28:17,603 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:28:17,606 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:28:18,079 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:28:18,972 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 38c6cb28a4bf61d20638cfcda5d8e814).
+2025-12-22 19:28:21,028 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:28:21,028 - __main__ - INFO - Connected to 3 guild(s)
+2025-12-22 19:28:21,029 - __main__ - INFO - Bot is ready!
+2025-12-22 19:35:49,568 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-22 19:35:49,570 - __main__ - INFO - Starting bot...
+2025-12-22 19:35:49,574 - discord.client - INFO - logging in using static token
+2025-12-22 19:35:50,741 - __main__ - INFO - Setting up bot...
+2025-12-22 19:35:50,751 - __main__ - INFO - Database tables created/verified
+2025-12-22 19:35:50,781 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-22 19:35:50,792 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-22 19:35:50,798 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-22 19:35:50,803 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-22 19:35:50,806 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-22 19:35:51,222 - __main__ - INFO - Synced 24 command(s)
+2025-12-22 19:35:52,222 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7c18ee4c6c83694ef0b1bf209732fe25).
+2025-12-22 19:35:54,253 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-22 19:35:54,254 - __main__ - INFO - Connected to 3 guild(s)
+2025-12-22 19:35:54,256 - __main__ - INFO - Bot is ready!
+2025-12-23 14:00:20,869 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-23 14:00:20,870 - __main__ - INFO - Starting bot...
+2025-12-23 14:00:20,874 - discord.client - INFO - logging in using static token
+2025-12-23 14:00:22,041 - __main__ - INFO - Setting up bot...
+2025-12-23 14:00:22,050 - __main__ - INFO - Database tables created/verified
+2025-12-23 14:00:22,108 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-23 14:00:22,118 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-23 14:00:22,124 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-23 14:00:22,129 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-23 14:00:22,134 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-23 14:00:22,661 - __main__ - INFO - Synced 24 command(s)
+2025-12-23 14:00:23,842 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 932f40b4a974c615d31479b22d22d5d3).
+2025-12-23 14:00:25,877 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-23 14:00:25,878 - __main__ - INFO - Connected to 4 guild(s)
+2025-12-23 14:00:25,880 - __main__ - INFO - Bot is ready!
+2025-12-23 14:07:41,817 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-23 14:07:41,817 - __main__ - INFO - Starting bot...
+2025-12-23 14:07:41,820 - discord.client - INFO - logging in using static token
+2025-12-23 14:07:42,815 - __main__ - INFO - Setting up bot...
+2025-12-23 14:07:42,827 - __main__ - INFO - Database tables created/verified
+2025-12-23 14:07:42,851 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-23 14:07:42,855 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-23 14:07:42,863 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-23 14:07:42,869 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-23 14:07:42,872 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-23 14:07:43,446 - __main__ - INFO - Synced 24 command(s)
+2025-12-23 14:07:44,477 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 8a90895ebbae5e16cd8adf1fa0542a8a).
+2025-12-23 14:07:46,524 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-23 14:07:46,525 - __main__ - INFO - Connected to 4 guild(s)
+2025-12-23 14:07:46,526 - __main__ - INFO - Bot is ready!
+2025-12-24 11:39:17,232 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-24 11:39:17,234 - __main__ - INFO - Starting bot...
+2025-12-24 11:39:17,245 - discord.client - INFO - logging in using static token
+2025-12-24 11:39:18,547 - __main__ - INFO - Setting up bot...
+2025-12-24 11:39:18,572 - __main__ - INFO - Database tables created/verified
+2025-12-24 11:39:18,599 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-24 11:39:18,611 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-24 11:39:18,618 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-24 11:39:18,624 - __main__ - ERROR - Failed to load cog bot.cogs.utility: Extension 'bot.cogs.utility' raised an error: SyntaxError: invalid syntax (utility.py, line 1)
+2025-12-24 11:39:18,629 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-24 11:39:18,639 - __main__ - ERROR - Failed to load cog bot.cogs.giveaways: Extension 'bot.cogs.giveaways' raised an error: SyntaxError: duplicate argument 'prize' in function definition (giveaways.py, line 124)
+2025-12-24 11:39:18,646 - __main__ - ERROR - Failed to load cog bot.cogs.webhooks: Extension 'bot.cogs.webhooks' raised an error: ImportError: cannot import name 'create_error_embed' from 'bot.utils.embeds' (C:\code\discord-bot\bot\utils\embeds.py)
+2025-12-24 11:39:18,654 - __main__ - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-24 11:39:18,662 - __main__ - INFO - Loaded cog: bot.cogs.announcements
+2025-12-24 11:39:19,120 - __main__ - INFO - Synced 19 command(s)
+2025-12-24 11:39:20,093 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 38496962189c5fc803c8e677beadc526).
+2025-12-24 11:39:22,850 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-24 11:39:22,851 - __main__ - INFO - Connected to 6 guild(s)
+2025-12-24 11:39:22,852 - __main__ - INFO - Bot is ready!

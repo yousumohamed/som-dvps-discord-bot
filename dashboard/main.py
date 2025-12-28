@@ -61,13 +61,6 @@ def require_auth(session_token: str = Cookie(None)):
     user = get_current_user(session_token)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    
-    # Check for owner restriction
-    if Config.OWNER_ID:
-        # Convert both to string to be safe
-        if str(user.get("id")) != str(Config.OWNER_ID):
-             raise HTTPException(status_code=403, detail="Dashboard is restricted to the bot owner only.")
-
     return user
 
 
@@ -642,6 +635,11 @@ async def server_custom_commands(request: Request, guild_id: int, session_token:
     """Custom Commands management page."""
     try:
         user = require_auth(session_token)
+        
+        # OWNER RESTRICTION
+        if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
+
         guild = await fetch_guild_info(guild_id)
         
         # Verify access
@@ -687,6 +685,10 @@ async def create_custom_command(
 ):
     """Create a custom command."""
     user = require_auth(session_token)
+    
+    # OWNER RESTRICTION
+    if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
     
     # Verify access logic (reused)
     if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
@@ -739,6 +741,10 @@ async def delete_custom_command(
     """Delete a custom command."""
     user = require_auth(session_token)
     
+    # OWNER RESTRICTION
+    if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
+
     # Access Check
     if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
          raise HTTPException(status_code=403, detail="Access denied")
@@ -1230,9 +1236,26 @@ async def startup_event():
                     session.commit()
                     logger.info("[MIGRATION] ✓ Successfully added auto_bot_role_id column.")
                 except Exception as e:
+                except Exception as e:
                     logger.error(f"[MIGRATION] Failed to add auto_bot_role_id column: {e}")
                     session.rollback()
             
+            # Check for Custom Commands schema updates
+            try:
+                session.execute(text("SELECT image_url FROM custom_commands LIMIT 1"))
+                logger.info("[MIGRATION] ✓ custom_commands.image_url column already exists.")
+            except Exception:
+                session.rollback()
+                logger.info("[MIGRATION] Adding image_url and send_as_embed to custom_commands...")
+                try:
+                    session.execute(text("ALTER TABLE custom_commands ADD COLUMN image_url TEXT"))
+                    session.execute(text("ALTER TABLE custom_commands ADD COLUMN send_as_embed BOOLEAN DEFAULT FALSE"))
+                    session.commit()
+                    logger.info("[MIGRATION] ✓ Successfully updated custom_commands schema.")
+                except Exception as e:
+                    logger.error(f"[MIGRATION] Failed to update custom_commands schema: {e}")
+                    session.rollback()
+
         finally:
             session.close()
     except Exception as e:

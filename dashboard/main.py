@@ -501,7 +501,6 @@ async def update_server_settings(
             welcome_thumbnail_url=welcome_thumbnail_url if welcome_thumbnail_url else None,
             welcome_embed_color=welcome_embed_color if welcome_embed_color else "#fef08a",
             anti_spam_enabled=anti_spam_enabled,
-            anti_spam_enabled=anti_spam_enabled,
             anti_link_enabled=anti_link_enabled
         )
         

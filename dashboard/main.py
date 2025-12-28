@@ -61,6 +61,13 @@ def require_auth(session_token: str = Cookie(None)):
     user = get_current_user(session_token)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Check for owner restriction
+    if Config.OWNER_ID:
+        # Convert both to string to be safe
+        if str(user.get("id")) != str(Config.OWNER_ID):
+             raise HTTPException(status_code=403, detail="Dashboard is restricted to the bot owner only.")
+
     return user
 
 

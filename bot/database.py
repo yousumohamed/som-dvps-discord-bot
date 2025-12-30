@@ -32,6 +32,13 @@ class GuildSettings(Base):
     anti_spam_enabled = Column(Boolean, default=False)
     anti_link_enabled = Column(Boolean, default=False)
     embed_color = Column(String(10), default=hex(Config.EMBED_COLOR))
+    # Uptime/Status Monitor
+    monitor_enabled = Column(Boolean, default=False)
+    monitor_url = Column(String, nullable=True)     # URL to check (e.g. https://google.com)
+    monitor_channel_id = Column(BigInteger, nullable=True) # Channel for alerts
+    monitor_role_id = Column(BigInteger, nullable=True)    # Role to ping
+    monitor_last_status = Column(Boolean, default=True)    # True = Up, False = Down
+    
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -170,6 +177,54 @@ class Database:
     def create_tables(self):
         """Create all database tables."""
         Base.metadata.create_all(bind=self.engine)
+        self._check_and_migrate()
+    
+    def _check_and_migrate(self):
+        """Check for missing columns and add them if necessary (SQLite/Postgres)."""
+        # Simple migration for added columns
+        # This is a bit hacky but avoids full Alembic setup for this small project
+        from sqlalchemy import text
+        
+        session = self.get_session()
+        try:
+            # Check guild_settings columns
+            # We try to select the new columns. If it fails, we add them.
+            try:
+                session.execute(text("SELECT monitor_url FROM guild_settings LIMIT 1"))
+            except Exception:
+                session.rollback()
+                # Add columns
+                try:
+                    is_sqlite = self.database_url.startswith("sqlite")
+                    bool_default = "0" if is_sqlite else "FALSE"
+                    bool_true = "1" if is_sqlite else "TRUE"
+                    
+                    alter_stmts = [
+                         f"ALTER TABLE guild_settings ADD COLUMN monitor_enabled BOOLEAN DEFAULT {bool_default}",
+                         "ALTER TABLE guild_settings ADD COLUMN monitor_url VARCHAR",
+                         "ALTER TABLE guild_settings ADD COLUMN monitor_channel_id BIGINT",
+                         "ALTER TABLE guild_settings ADD COLUMN monitor_role_id BIGINT",
+                         f"ALTER TABLE guild_settings ADD COLUMN monitor_last_status BOOLEAN DEFAULT {bool_true}",
+                        "ALTER TABLE guild_settings ADD COLUMN welcome_embed_color VARCHAR(10) DEFAULT '#fef08a'"
+                    ]
+                    
+                    for stmt in alter_stmts:
+                        # SQLite doesn't support adding multiple columns in one statement easily or IF NOT EXISTS
+                        # So we do them one by one.
+                        try:
+                            session.execute(text(stmt))
+                        except Exception as e:
+                            # Postgres might throw error if column exists, SQLite might too.
+                            # We can ignore "duplicate column" errors.
+                            print(f"Column add failed (might exist): {e}")
+
+                    session.commit()
+                    print("Migrated database: Added Monitor columns.")
+                except Exception as e:
+                    print(f"Migration failed: {e}")
+                    session.rollback()
+        finally:
+            session.close()
     
     def get_session(self):
         """Get a new database session."""

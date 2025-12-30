@@ -613,3 +613,23 @@ client_session: <aiohttp.client.ClientSession object at 0x0000021985D2F610>
 2025-12-30 15:52:43,952 - dashboard.main - INFO - [STARTUP] Bot task created.
 2025-12-30 15:52:43,953 - dashboard.main - INFO - [MIGRATION] Checking database schema...
 2025-12-30 15:52:44,039 - discord.client - INFO - logging in using static token
+2025-12-30 15:52:44,902 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 59df85d8d6ae95884c77c1bd117ba013).
+2025-12-30 15:52:44,907 - bot.main - INFO - Setting up bot...
+2025-12-30 15:52:44,912 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:52:44,916 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:52:44,918 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:52:44,923 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:52:44,927 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:52:44,930 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:52:44,934 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:52:44,936 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:52:44,939 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:52:44,943 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:52:50,179 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-30 15:52:50,180 - bot.main - INFO - Connected to 11 guild(s)
+2025-12-30 15:52:50,182 - bot.main - INFO - Bot is ready!
+2025-12-30 15:53:43,809 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:53:44,656 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 26d89243855e013bf9f995719e18c2ba).
+2025-12-30 15:53:49,899 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-30 15:53:49,900 - bot.main - INFO - Connected to 11 guild(s)
+2025-12-30 15:53:49,901 - bot.main - INFO - Bot is ready!

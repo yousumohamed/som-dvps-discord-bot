@@ -488,6 +488,8 @@ async def toggle_feature(
             updates["anti_spam_enabled"] = is_enabled
             updates["anti_link_enabled"] = is_enabled # Link them for now as per UI
 
+        elif feature == "monitor_enabled":
+            updates["monitor_enabled"] = is_enabled
         else:
             return JSONResponse({"status": "error", "message": "Invalid feature"}, status_code=400)
             

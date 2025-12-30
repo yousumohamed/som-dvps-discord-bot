@@ -213,6 +213,38 @@
     </div>
 
 
+
+    <!-- Status Monitor Card -->
+    <div
+        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-blue-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-blue-500/10 rounded-lg text-blue-500">
+                    <i class="fas fa-heartbeat text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Service Monitor</h3>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-500/10 text-blue-500">New</span>
+                </div>
+            </div>
+            <!-- Toggle -->
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" onchange="toggleFeature(this, 'monitor_enabled')" {% if
+                    settings.monitor_enabled %}checked{% endif %}>
+                <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500">
+                </div>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Monitor websites and get alerts when they go down.
+        </p>
+        <a href="/server/{{ guild.id }}/monitor"
+            class="w-full py-2 px-4 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Configure
+        </a>
+    </div>
+
 </div>
 
 <!-- Detailed Settings Forms -->

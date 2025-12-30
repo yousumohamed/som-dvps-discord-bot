@@ -85,6 +85,310 @@ async def fetch_guild_info(guild_id: int, with_counts: bool = False):
     return None
 
 
+async def fetch_guild_channels(guild_id: str):
+    """Fetch text channels for a guild using Bot Token."""
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/channels"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                channels = response.json()
+                # Filter for text channels (type 0) and news channels (type 5)
+                return [c for c in channels if c["type"] in (0, 5)]
+        except Exception as e:
+            logger.error(f"Failed to fetch channels: {e}")
+            
+    return []
+
+
+async def fetch_bot_guilds():
+    """Fetch all guilds the bot is currently in."""
+    url = "https://discord.com/api/v10/users/@me/guilds"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                guilds = response.json()
+                return {int(g["id"]) for g in guilds}
+        except Exception as e:
+            logger.error(f"Failed to fetch bot guilds: {e}")
+            
+    return set()
+
+
+async def fetch_guild_roles(guild_id: str):
+    """Fetch roles for a guild."""
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/roles"
+    headers = {
+        "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    async with httpx.AsyncClient() as client:
+        try:
+            response = await client.get(url, headers=headers)
+            if response.status_code == 200:
+                roles = response.json()
+                return sorted(roles, key=lambda r: r.get("position", 0), reverse=True)
+        except Exception as e:
+            logger.error(f"Failed to fetch roles: {e}")
+            
+    return []
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request, session_token: str = Cookie(None)):
+    """Home page."""
+    user = get_current_user(session_token)
+    
+    return templates.TemplateResponse(
+        "index.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_page(request: Request, session_token: str = Cookie(None)):
+    """Terms of Service page."""
+    user = get_current_user(session_token)
+    return templates.TemplateResponse(
+        "terms.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_page(request: Request, session_token: str = Cookie(None)):
+    """Privacy Policy page."""
+    user = get_current_user(session_token)
+    return templates.TemplateResponse(
+        "privacy.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
+@app.get("/login")
+async def login(popup: bool = False, redirect: str = None):
+    """Redirect to Discord OAuth."""
+    state = "popup" if popup else ""
+    if redirect:
+        state += f"|{redirect}"
+    return RedirectResponse(oauth.get_oauth_url(state=state))
+
+
+@app.get("/callback")
+async def callback(code: str = None, state: str = None, guild_id: str = None):
+    """OAuth callback."""
+    if not code:
+        return RedirectResponse("/")
+    
+    try:
+        # Exchange code for token
+        token_data = await oauth.exchange_code(code)
+        access_token = token_data["access_token"]
+        
+        # Get user info
+        user_info = await oauth.get_user_info(access_token)
+        
+        # Store access token in user data
+        # We DO NOT store admin_guilds here to avoid exceeding 4KB cookie limit
+        user_data = {
+            "id": user_info["id"],
+            "username": user_info["username"],
+            "discriminator": user_info.get("discriminator", "0"),
+            "avatar": user_info.get("avatar"),
+            "access_token": access_token
+        }
+        
+        # Create session token
+        session_token = oauth.create_session_token(user_data)
+        
+        # Redirect logic
+        redirect_url = "/dashboard"
+        is_popup = False
+        
+        # Handle state (popup or custom redirect)
+        if state:
+            if "popup" in state:
+                is_popup = True
+            if "|" in state:
+                _, custom_url = state.split("|", 1)
+                # Basic validation to prevent open redirects
+                if custom_url.startswith("/"):
+                    redirect_url = custom_url
+
+        # Check for guild_id (Redirect after Bot Invite)
+        if guild_id:
+            redirect_url = f"/server/{guild_id}"
+
+        # If it's a popup, return a script to close it and refresh opener
+        if is_popup:
+            content = """
+            <html>
+                <script>
+                    if (window.opener) {
+                        window.opener.location.href = '""" + redirect_url + """';
+                        window.close();
+                    } else {
+                        window.location.href = '""" + redirect_url + """';
+                    }
+                </script>
+            </html>
+            """
+            response = HTMLResponse(content=content)
+        else:
+            response = RedirectResponse(redirect_url)
+            
+        response.set_cookie(
+            key="session_token",
+            value=session_token,
+            httponly=True,
+            secure=True, 
+            samesite='Lax',
+            max_age=86400  # 24 hours
+        )
+        
+        return response
+        
+    except Exception as e:
+        logger.error(f"OAuth callback error: {e}")
+        return RedirectResponse("/")
+
+
+@app.get("/logout")
+async def logout():
+    """Logout user."""
+    response = RedirectResponse("/")
+    response.delete_cookie("session_token")
+    return response
+
+
+@app.get("/invite-bot")
+async def invite_bot(guild_id: str = None):
+    """Redirect to Bot Invite URL."""
+    return RedirectResponse(oauth.get_bot_invite_url(guild_id=guild_id))
+
+
+# Documentation Routes
+@app.get("/docs/introduction", response_class=HTMLResponse)
+async def docs_introduction(request: Request):
+    """Documentation - Introduction page."""
+    return templates.TemplateResponse(
+        "docs_introduction.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "introduction"
+        }
+    )
+
+
+@app.get("/docs/setup", response_class=HTMLResponse)
+async def docs_setup(request: Request):
+    """Documentation - Setup page."""
+    return templates.TemplateResponse(
+        "docs_setup.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "setup"
+        }
+    )
+
+
+@app.get("/docs/moderation", response_class=HTMLResponse)
+async def docs_moderation(request: Request):
+    """Documentation - Moderation page."""
+    return templates.TemplateResponse(
+        "docs_moderation.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "moderation"
+        }
+    )
+
+
+@app.get("/docs/welcome", response_class=HTMLResponse)
+async def docs_welcome(request: Request):
+    """Documentation - Welcome Messages page."""
+    return templates.TemplateResponse(
+        "docs_welcome.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "welcome"
+        }
+    )
+
+
+@app.get("/docs/giveaways", response_class=HTMLResponse)
+async def docs_giveaways(request: Request):
+    """Documentation - Giveaways page."""
+    return templates.TemplateResponse(
+        "docs_giveaways.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "giveaways"
+        }
+    )
+
+
+@app.get("/docs/roles", response_class=HTMLResponse)
+async def docs_roles(request: Request):
+    """Documentation - Reaction Roles page."""
+    return templates.TemplateResponse(
+        "docs_roles.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "roles"
+        }
+    )
+
+
+@app.get("/docs/webhooks", response_class=HTMLResponse)
+async def docs_webhooks(request: Request):
+    """Documentation - Webhooks page."""
+    return templates.TemplateResponse(
+        "docs_webhooks.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "webhooks"
+        }
+    )
+
+
+@app.get("/docs", response_class=HTMLResponse)
+async def docs_redirect():
+    """Redirect /docs to /docs/introduction."""
+    return RedirectResponse("/docs/introduction")
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, session_token: str = Cookie(None)):
     """Dashboard page - shows user's servers."""

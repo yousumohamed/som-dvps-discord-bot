@@ -96,6 +96,46 @@
             </div>
         </div>
 
+        <!-- Admin Stats (Owner Only) -->
+        {% if admin_stats %}
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white flex items-center">
+                <i class="fas fa-chart-line text-yellow-btn mr-3"></i>Global Statistics (Admin)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Total Servers -->
+                <div
+                    class="bg-white dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-3 bg-blue-500/10 rounded-lg text-blue-500">
+                            <i class="fas fa-server text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Total Servers</p>
+                            <h3 class="text-3xl font-bold text-black dark:text-white">{{ admin_stats.total_guilds }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Users -->
+                <div
+                    class="bg-white dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-3 bg-green-500/10 rounded-lg text-green-500">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Total Users</p>
+                            <h3 class="text-3xl font-bold text-black dark:text-white">{{
+                                "{:,}".format(admin_stats.total_users) }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Servers Grid -->
         <div>
             <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Your Servers</h2>

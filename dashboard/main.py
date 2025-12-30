@@ -406,6 +406,21 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
         # Get IDs of guilds the bot is actually in (from Discord API)
         bot_guilds = await fetch_bot_guilds()
         
+        # Admin Stats (Global) - Only for Owner
+        admin_stats = None
+        if str(user["id"]) == str(Config.OWNER_ID):
+            try:
+                # Assuming app.state.bot is accessible and populating guilds
+                if hasattr(app.state, "bot"):
+                    total_guilds = len(app.state.bot.guilds)
+                    total_users = sum(g.member_count for g in app.state.bot.guilds)
+                    admin_stats = {
+                        "total_guilds": total_guilds,
+                        "total_users": total_users
+                    }
+            except Exception as e:
+                logger.error(f"Failed to calculate admin stats: {e}")
+
         return templates.TemplateResponse(
             "dashboard.html",
             {
@@ -413,6 +428,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
                 "user": user,
                 "guilds": admin_guilds,
                 "bot_guilds": bot_guilds,
+                "admin_stats": admin_stats,
                 "config": Config
             }
         )

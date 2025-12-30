@@ -197,18 +197,27 @@ class Database:
                 # Add columns
                 try:
                     is_sqlite = self.database_url.startswith("sqlite")
+                    bool_default = "0" if is_sqlite else "FALSE"
+                    
                     alter_stmts = [
                         "ALTER TABLE guild_settings ADD COLUMN fivem_config VARCHAR(20) DEFAULT 'cfx_code'",
                         "ALTER TABLE guild_settings ADD COLUMN fivem_endpoint VARCHAR(100)",
                         "ALTER TABLE guild_settings ADD COLUMN fivem_message_id BIGINT",
                         "ALTER TABLE guild_settings ADD COLUMN fivem_channel_id BIGINT",
-                        "ALTER TABLE guild_settings ADD COLUMN fivem_live_stats_enabled BOOLEAN DEFAULT 0" 
+                        f"ALTER TABLE guild_settings ADD COLUMN fivem_live_stats_enabled BOOLEAN DEFAULT {bool_default}",
+                        "ALTER TABLE guild_settings ADD COLUMN welcome_embed_color VARCHAR(10) DEFAULT '#fef08a'"
                     ]
                     
                     for stmt in alter_stmts:
                         # SQLite doesn't support adding multiple columns in one statement easily or IF NOT EXISTS
                         # So we do them one by one.
-                        session.execute(text(stmt))
+                        try:
+                            session.execute(text(stmt))
+                        except Exception as e:
+                            # Postgres might throw error if column exists, SQLite might too.
+                            # We can ignore "duplicate column" errors.
+                            print(f"Column add failed (might exist): {e}")
+
                     session.commit()
                     print("Migrated database: Added FiveM columns.")
                 except Exception as e:

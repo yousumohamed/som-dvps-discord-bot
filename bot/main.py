@@ -56,6 +56,7 @@ class ModBot(commands.Bot):
         self.db.create_tables()
         logger.info("Database tables created/verified")
         
+        
         # Load cogs
         cogs = [
             'bot.cogs.moderation',
@@ -63,7 +64,6 @@ class ModBot(commands.Bot):
             'bot.cogs.admin',
             'bot.cogs.utility',
             'bot.cogs.automod',
-            'bot.cogs.giveaways',
             'bot.cogs.webhooks',
             'bot.cogs.reaction_roles',
             'bot.cogs.announcements',
@@ -98,17 +98,6 @@ class ModBot(commands.Bot):
         """Called when bot is ready."""
         logger.info(f"Logged in as {self.user} (ID: {self.user.id})")
         logger.info(f"Connected to {len(self.guilds)} guild(s)")
-        
-        # Register persistent views for buttons
-        try:
-            from bot.cogs.giveaways import GiveawayView
-            
-            view = GiveawayView(self)
-            self.add_view(view)
-            logger.info(f"✓ Registered persistent giveaway view with custom_id: giveaway_join")
-            logger.info(f"✓ View timeout: {view.timeout}")
-        except Exception as e:
-            logger.error(f"✗ Failed to register persistent views: {e}", exc_info=True)
         
         # Set bot status
         await self.change_presence(

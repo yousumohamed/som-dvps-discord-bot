@@ -84,24 +84,6 @@ class Webhook(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
-class Giveaway(Base):
-    """Active and past giveaways."""
-    __tablename__ = "giveaways"
-    
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    guild_id = Column(BigInteger, nullable=False)
-    channel_id = Column(BigInteger, nullable=False)
-    message_id = Column(BigInteger, nullable=True)
-    prize = Column(String(200), nullable=False)
-    image_url = Column(String, nullable=True)
-    color = Column(String(10), default="#fef08a") # Added color
-    winner_count = Column(Integer, default=1)
-    end_time = Column(DateTime, nullable=False)
-    ended = Column(Boolean, default=False)
-    winners = Column(Text, nullable=True)  # JSON string of winner IDs
-    entrants = Column(Text, default="[]") # JSON list of user IDs
-    created_by = Column(BigInteger, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class Announcement(Base):

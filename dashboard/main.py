@@ -604,41 +604,6 @@ async def server_webhooks(request: Request, guild_id: int, session_token: str = 
         logger.error(f"Webhooks page error: {e}")
         raise HTTPException(status_code=500, detail="Failed to load page")
 
-
-@app.get("/server/{guild_id}/giveaways", response_class=HTMLResponse)
-async def server_giveaways(request: Request, guild_id: int, session_token: str = Cookie(None)):
-    """Giveaway management page."""
-    try:
-        user = require_auth(session_token)
-        guild = await fetch_guild_info(guild_id)
-        
-        if "admin_guilds" in user:
-            if guild_id not in user["admin_guilds"]:
-                raise HTTPException(status_code=403, detail="Access denied")
-        else:
-            guilds = await oauth.get_user_guilds(user["access_token"])
-            if not any(int(g["id"]) == guild_id for g in guilds):
-                 raise HTTPException(status_code=403, detail="Access denied")
-        
-        channels = await fetch_guild_channels(guild_id)
-        roles = await fetch_guild_roles(guild_id)
-        
-        return templates.TemplateResponse(
-            "giveaways.html",
-            {
-                "request": request,
-                "user": user,
-                "guild": guild,
-                "channels": channels,
-                "roles": roles,
-                "config": Config
-            }
-        )
-    except Exception as e:
-        logger.error(f"Giveaways page error: {e}")
-        raise HTTPException(status_code=500, detail="Failed to load page")
-
-
 @app.get("/server/{guild_id}/reaction-roles", response_class=HTMLResponse)
 async def server_reaction_roles(request: Request, guild_id: int, session_token: str = Cookie(None)):
     """Reaction Roles management page."""
@@ -1158,96 +1123,6 @@ async def send_announcement(
     return RedirectResponse(f"/server/{guild_id}", status_code=303)
 
 
-@app.post("/server/{guild_id}/giveaways/create")
-async def create_giveaway_dash(
-    guild_id: int,
-    session_token: str = Cookie(None),
-    channel_id: int = Form(...),
-    prize: str = Form(...),
-    duration: str = Form(...),
-    winners: int = Form(1),
-    image_url: str = Form(None),
-    color: str = Form("#fef08a"),
-    mention: str = Form("none")
-):
-    """Create giveaway via Dashboard."""
-    from datetime import datetime
-    from bot.utils.helpers import parse_duration
-    
-    user = require_auth(session_token)
-    
-    delta = parse_duration(duration)
-    if not delta:
-         raise HTTPException(status_code=400, detail="Invalid duration")
-         
-    end_time = datetime.utcnow() + delta
-    
-    # Get the bot instance
-    bot = app.state.bot
-    if not bot or not bot.is_ready():
-        raise HTTPException(status_code=503, detail="Bot is not ready yet. Please wait a moment and try again.")
-    
-    # Get the channel
-    channel = bot.get_channel(channel_id)
-    if not channel:
-        raise HTTPException(status_code=404, detail="Channel not found")
-    
-    # Create embed
-    try:
-        embed_color = int(color.lstrip('#'), 16)
-    except:
-        embed_color = Config.EMBED_COLOR
-
-    from bot.utils.embeds import create_base_embed
-    from bot.cogs.giveaways import GiveawayView
-    
-    embed = create_base_embed(
-        title="🎉 GIVEAWAY 🎉",
-        description=f"**Prize:** {prize}\n**Click the button below to enter!**\n\n**Winners:** {winners}\n**Ends:** <t:{int(end_time.timestamp())}:R>",
-        color=embed_color
-    )
-    if image_url:
-        embed.set_image(url=image_url)
-    embed.set_footer(text=f"Hosted by Dashboard")
-    
-    # Prepare content with mention
-    content = None
-    if mention and mention != "none":
-        content = mention
-    
-    # Send message with view using the bot
-    try:
-        view = GiveawayView(bot)
-        msg = await channel.send(content=content, embed=embed, view=view)
-        
-        # DB Insert
-        from bot.database import Giveaway
-        session = db.get_session()
-        try:
-            new_g = Giveaway(
-                guild_id=guild_id,
-                channel_id=channel_id,
-                message_id=int(msg.id),
-                prize=prize,
-                winner_count=winners,
-                image_url=image_url if image_url else None,
-                color=color,
-                end_time=end_time,
-                entrants="[]",
-                created_by=int(user["id"])
-            )
-            session.add(new_g)
-            session.commit()
-        finally:
-            session.close()
-            
-    except Exception as e:
-        logger.error(f"Failed to create giveaway: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to create giveaway: {str(e)}")
-
-    return RedirectResponse(f"/server/{guild_id}/giveaways", status_code=303)
-
-
 import asyncio
 from bot.main import ModBot
 
@@ -1274,21 +1149,6 @@ async def startup_event():
         from sqlalchemy import text
         session = db.get_session()
         try:
-            # Check for image_url column in giveaways
-            try:
-                session.execute(text("SELECT image_url FROM giveaways LIMIT 1"))
-                logger.info("[MIGRATION] ✓ image_url column already exists.")
-            except Exception:
-                session.rollback()
-                logger.info("[MIGRATION] Adding image_url column to giveaways...")
-                try:
-                    session.execute(text("ALTER TABLE giveaways ADD COLUMN image_url TEXT"))
-                    session.commit()
-                    logger.info("[MIGRATION] ✓ Successfully added image_url column.")
-                except Exception as e:
-                    logger.error(f"[MIGRATION] Failed to add column: {e}")
-                    session.rollback()
-            
             # Check for auto_bot_role_id in guild_settings (if we ever decide to add it back)
             # preventing future errors with existing code
             try:
@@ -1305,36 +1165,6 @@ async def startup_event():
                     logger.error(f"[MIGRATION] Failed to add auto_bot_role_id column: {e}")
                     session.rollback()
             
-
-            # Check for Color in Giveaways
-            try:
-                session.execute(text("SELECT color FROM giveaways LIMIT 1"))
-                logger.info("[MIGRATION] ✓ giveaways.color column already exists.")
-            except Exception:
-                session.rollback()
-                logger.info("[MIGRATION] Adding color column to giveaways...")
-                try:
-                    session.execute(text("ALTER TABLE giveaways ADD COLUMN color VARCHAR(10) DEFAULT '#fef08a'"))
-                    session.commit()
-                    logger.info("[MIGRATION] ✓ Successfully added color column to giveaways.")
-                except Exception as e:
-                    logger.error(f"[MIGRATION] Failed to add color column: {e}")
-                    session.rollback()
-
-            # Check for Entrants in Giveaways
-            try:
-                session.execute(text("SELECT entrants FROM giveaways LIMIT 1"))
-                logger.info("[MIGRATION] ✓ giveaways.entrants column already exists.")
-            except Exception:
-                session.rollback()
-                logger.info("[MIGRATION] Adding entrants column to giveaways...")
-                try:
-                    session.execute(text("ALTER TABLE giveaways ADD COLUMN entrants TEXT DEFAULT '[]'"))
-                    session.commit()
-                    logger.info("[MIGRATION] ✓ Successfully added entrants column to giveaways.")
-                except Exception as e:
-                    logger.error(f"[MIGRATION] Failed to add entrants column: {e}")
-                    session.rollback()
 
             # Check for Welcome Embed Color in GuildSettings
             try:

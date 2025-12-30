@@ -159,6 +159,34 @@ async def index(request: Request, session_token: str = Cookie(None)):
     )
 
 
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_page(request: Request, session_token: str = Cookie(None)):
+    """Terms of Service page."""
+    user = get_current_user(session_token)
+    return templates.TemplateResponse(
+        "terms.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_page(request: Request, session_token: str = Cookie(None)):
+    """Privacy Policy page."""
+    user = get_current_user(session_token)
+    return templates.TemplateResponse(
+        "privacy.html",
+        {
+            "request": request,
+            "user": user,
+            "config": Config
+        }
+    )
+
+
 @app.get("/login")
 async def login(popup: bool = False, redirect: str = None):
     """Redirect to Discord OAuth."""

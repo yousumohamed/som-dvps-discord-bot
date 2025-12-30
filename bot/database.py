@@ -32,6 +32,14 @@ class GuildSettings(Base):
     anti_spam_enabled = Column(Boolean, default=False)
     anti_link_enabled = Column(Boolean, default=False)
     embed_color = Column(String(10), default=hex(Config.EMBED_COLOR))
+    
+    # FiveM Server Status
+    fivem_config = Column(String(20), default="cfx_code") # cfx_code or direct_ip
+    fivem_endpoint = Column(String(100), nullable=True) # The code or IP:Port
+    fivem_message_id = Column(BigInteger, nullable=True) # ID of the live status message
+    fivem_channel_id = Column(BigInteger, nullable=True) # Channel ID
+    fivem_live_stats_enabled = Column(Boolean, default=False)
+    
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

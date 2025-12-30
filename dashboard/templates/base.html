@@ -145,7 +145,11 @@
         const themeToggle = document.getElementById('theme-toggle');
         const html = document.documentElement;
 
-        const currentTheme = localStorage.getItem('theme') || 'dark';
+        // Check local storage or system preference
+        const savedTheme = localStorage.getItem('theme');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+        const currentTheme = savedTheme || systemTheme;
         html.classList.toggle('dark', currentTheme === 'dark');
 
         if (themeToggle) {

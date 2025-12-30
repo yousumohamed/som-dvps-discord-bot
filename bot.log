@@ -282,3 +282,23 @@ WHERE guild_settings.guild_id = ?
 2025-12-24 11:39:22,850 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
 2025-12-24 11:39:22,851 - __main__ - INFO - Connected to 6 guild(s)
 2025-12-24 11:39:22,852 - __main__ - INFO - Bot is ready!
+2025-12-30 14:25:49,669 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 14:25:49,670 - __main__ - INFO - Starting bot...
+2025-12-30 14:25:49,674 - discord.client - INFO - logging in using static token
+2025-12-30 14:25:51,244 - __main__ - INFO - Setting up bot...
+2025-12-30 14:25:51,319 - __main__ - INFO - Database tables created/verified
+2025-12-30 14:25:51,355 - __main__ - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 14:25:51,366 - __main__ - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 14:25:51,373 - __main__ - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 14:25:51,393 - __main__ - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 14:25:51,398 - __main__ - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 14:25:51,421 - __main__ - ERROR - Failed to load cog bot.cogs.giveaways: Extension 'bot.cogs.giveaways' raised an error: ImportError: cannot import name 'create_error_embed' from 'bot.utils.embeds' (C:\code\discord-bot\bot\utils\embeds.py)
+2025-12-30 14:25:51,425 - __main__ - ERROR - Failed to load cog bot.cogs.webhooks: Extension 'bot.cogs.webhooks' raised an error: ImportError: cannot import name 'create_error_embed' from 'bot.utils.embeds' (C:\code\discord-bot\bot\utils\embeds.py)
+2025-12-30 14:25:51,429 - __main__ - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 14:25:51,434 - __main__ - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 14:25:51,442 - __main__ - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 14:25:51,848 - __main__ - INFO - Synced 27 command(s) to guild 1450420864171639008
+2025-12-30 14:25:52,990 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: c0f2665dc4daaf48795c99a388f68175).
+2025-12-30 14:25:58,243 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-30 14:25:58,244 - __main__ - INFO - Connected to 11 guild(s)
+2025-12-30 14:25:58,498 - __main__ - INFO - Bot is ready!

@@ -7,6 +7,7 @@ from datetime import datetime
 from bot.config import Config
 
 
+
 def create_base_embed(title: str = None, description: str = None, color: int = None) -> discord.Embed:
     """
     Create a base embed with consistent styling.
@@ -26,6 +27,28 @@ def create_base_embed(title: str = None, description: str = None, color: int = N
         timestamp=datetime.utcnow()
     )
     return embed
+
+
+def create_error_embed(description: str, title: str = "❌ Error") -> discord.Embed:
+    """
+    Create a standardized error embed.
+    """
+    return create_base_embed(
+        title=title,
+        description=description,
+        color=discord.Color.red()
+    )
+
+
+def create_success_embed(description: str = None, title: str = "✅ Success") -> discord.Embed:
+    """
+    Create a standardized success embed.
+    """
+    return create_base_embed(
+        title=title,
+        description=description,
+        color=discord.Color.green()
+    )
 
 
 def create_moderation_log_embed(

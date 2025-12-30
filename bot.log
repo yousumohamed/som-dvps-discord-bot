@@ -469,3 +469,65 @@ Traceback (most recent call last):
 SystemExit: 1
 2025-12-30 15:38:40,938 - asyncio - ERROR - Unclosed client session
 client_session: <aiohttp.client.ClientSession object at 0x000001D8EB97C910>
+2025-12-30 15:40:06,200 - runner - INFO - Starting Bot + Dashboard...
+2025-12-30 15:40:06,202 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 15:40:06,205 - discord.client - INFO - logging in using static token
+2025-12-30 15:40:07,576 - bot.main - INFO - Setting up bot...
+2025-12-30 15:40:07,597 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:40:07,650 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:40:07,653 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:40:07,666 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:40:07,671 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:40:07,685 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:40:07,697 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:40:07,700 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:40:07,703 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:40:07,706 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:40:07,715 - bot.main - INFO - Loaded cog: bot.cogs.fivem
+2025-12-30 15:40:08,110 - discord.http - WARNING - We are being rate limited. PUT https://discord.com/api/v10/applications/1452676168049229958/guilds/1450420864171639008/commands responded with 429. Retrying in 1.12 seconds.
+2025-12-30 15:41:09,223 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:41:09,224 - runner - INFO - Dashboard task created
+2025-12-30 15:41:09,225 - runner - INFO - Starting dashboard on port 8000
+2025-12-30 15:41:09,352 - dashboard.main - INFO - Application starting up...
+2025-12-30 15:41:09,353 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2025-12-30 15:41:09,355 - dashboard.main - INFO - [STARTUP] Bot task created.
+2025-12-30 15:41:09,355 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2025-12-30 15:41:09,402 - discord.client - INFO - logging in using static token
+2025-12-30 15:41:09,408 - runner - INFO - Shutting down bot and dashboard...
+2025-12-30 15:41:09,643 - asyncio - ERROR - Task exception was never retrieved
+future: <Task finished name='Task-6' coro=<BotWithDashboard.start_dashboard() done, defined at C:\code\discord-bot\run.py:35> exception=SystemExit(1)>
+Traceback (most recent call last):
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 164, in startup
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 1630, in create_server
+    raise OSError(err.errno, msg) from None
+OSError: [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8000): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\code\discord-bot\run.py", line 95, in <module>
+    bot.run(Config.DISCORD_TOKEN, reconnect=True)
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\discord\client.py", line 929, in run
+    asyncio.run(runner())
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\code\discord-bot\run.py", line 52, in start_dashboard
+    await self.server.serve()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 71, in serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 86, in _serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 174, in startup
+SystemExit: 1
+2025-12-30 15:41:09,648 - asyncio - ERROR - Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x00000219965B8A50>

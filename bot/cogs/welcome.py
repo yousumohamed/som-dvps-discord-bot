@@ -17,10 +17,18 @@ class Welcome(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.db = bot.db
-    
+        self.processing = set() # Debounce set
+
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
         """Handle member join event."""
+        if member.id in self.processing:
+            return
+        self.processing.add(member.id)
+        
+        # Remove from set after 5 seconds
+        self.bot.loop.call_later(5, lambda: self.processing.discard(member.id))
+
         guild = member.guild
         
         # Get guild settings

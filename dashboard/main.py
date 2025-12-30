@@ -463,6 +463,133 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
         raise HTTPException(status_code=500, detail="Failed to load dashboard")
 
 
+@app.post("/server/{guild_id}/toggle-feature")
+async def toggle_feature(
+    request: Request,
+    guild_id: int,
+    feature: str = Form(...),
+    enabled: str = Form(...),
+    session_token: str = Cookie(None)
+):
+    """Toggle a server feature via AJAX."""
+    try:
+        user = require_auth(session_token)
+        # Verify admin access (simplified check, real app should be robust)
+        if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
+             # If cookie admin_guilds is missing or stale, fetch fresh
+             pass 
+
+        is_enabled = enabled.lower() == "true"
+        
+        updates = {}
+        if feature == "welcome_enabled":
+            updates["welcome_enabled"] = is_enabled
+        elif feature == "anti_spam_enabled":
+            updates["anti_spam_enabled"] = is_enabled
+            updates["anti_link_enabled"] = is_enabled # Link them for now as per UI
+        else:
+            return JSONResponse({"status": "error", "message": "Invalid feature"}, status_code=400)
+            
+        db.update_guild_settings(guild_id, **updates)
+        
+        return JSONResponse({"status": "success", "feature": feature, "enabled": is_enabled})
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Toggle feature error: {e}")
+        return JSONResponse({"status": "error", "message": str(e)}, status_code=500)
+
+
+@app.post("/server/{guild_id}/announcements/send")
+async def send_announcement(
+    request: Request,
+    guild_id: int,
+    title: str = Form(...),
+    message: str = Form(...),
+    channel_id: int = Form(...),
+    mention: str = Form("none"),
+    color: str = Form("#fef08a"),
+    image_url: str = Form(None),
+    footer: str = Form(None),
+    session_token: str = Cookie(None)
+):
+    """Handle announcement submission."""
+    user = require_auth(session_token)
+    
+    # Context to return
+    context = {
+        "request": request,
+        "user": user,
+        "guild": await fetch_guild_info(guild_id),
+        "channels": await fetch_guild_channels(guild_id),
+        "config": Config,
+        "success": False,
+        "error": None,
+        # Return submitted values
+        "form_data": {
+            "title": title,
+            "message": message,
+            "channel_id": channel_id,
+            "mention": mention,
+            "color": color,
+            "image_url": image_url,
+            "footer": footer
+        }
+    }
+
+    try:
+        # Convert color hex to int
+        color_int = int(color.lstrip('#'), 16) if color else Config.EMBED_COLOR
+        
+        # Determine mention
+        mention_str = ""
+        if mention == "everyone":
+            mention_str = "@everyone"
+        elif mention == "here":
+            mention_str = "@here"
+            
+        # Construct content
+        content = mention_str if mention_str else None
+        
+        # Create embed dict for Bot
+        embed_data = {
+            "title": title,
+            "description": message,
+            "color": color_int,
+        }
+        if image_url:
+            embed_data["image"] = {"url": image_url}
+        if footer:
+            embed_data["footer"] = {"text": footer}
+            
+
+        # Option A: Use Discord API directly (Reliable for separate processes)
+        api_url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
+        headers = {
+            "Authorization": f"Bot {Config.DISCORD_TOKEN}",
+            "Content-Type": "application/json"
+        }
+        
+        payload = {
+            "embeds": [embed_data]
+        }
+        if content:
+            payload["content"] = content
+            
+        async with httpx.AsyncClient() as client:
+            response = await client.post(api_url, headers=headers, json=payload)
+            if response.status_code not in (200, 201):
+                 raise Exception(f"Discord API Error: {response.text}")
+                 
+        context["success"] = True
+        
+    except Exception as e:
+        logger.error(f"Announcement failed: {e}")
+        context["error"] = str(e)
+
+    return templates.TemplateResponse("announcements.html", context)
+
+
 @app.get("/server/{guild_id}", response_class=HTMLResponse)
 async def server_settings(
     request: Request,

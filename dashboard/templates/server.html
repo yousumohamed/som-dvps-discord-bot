@@ -43,10 +43,10 @@
                     <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-500/10 text-green-500">Standard</span>
                 </div>
             </div>
-            <!-- Toggle (Visual, disabled) -->
+            <!-- Toggle -->
             <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer" {% if settings.welcome_enabled %}checked{% endif %}
-                    disabled>
+                <input type="checkbox" class="sr-only peer" onchange="toggleFeature(this, 'welcome_enabled')" {% if
+                    settings.welcome_enabled %}checked{% endif %}>
                 <div
                     class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
                 </div>
@@ -74,12 +74,7 @@
                     <span class="text-xs font-medium px-2 py-0.5 rounded bg-red-500/10 text-red-500">New</span>
                 </div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer">
-                <div
-                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-500">
-                </div>
-            </label>
+            <!-- No toggle for webhooks as it is just a tool -->
         </div>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Allow users to send webhooks using channel links. Bridge communities easily.
@@ -104,12 +99,7 @@
                     <h3 class="font-bold text-lg text-black dark:text-white">Reaction Roles</h3>
                 </div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer">
-                <div
-                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500">
-                </div>
-            </label>
+            <!-- No toggle -->
         </div>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Allow members to self-assign roles by reacting to messages.
@@ -134,12 +124,7 @@
                     <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-500/10 text-green-500">New</span>
                 </div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer">
-                <div
-                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500">
-                </div>
-            </label>
+            <!-- No Toggle -->
         </div>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Create simple text triggers and responses for your server.
@@ -163,12 +148,7 @@
                     <h3 class="font-bold text-lg text-black dark:text-white">Announcements</h3>
                 </div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer">
-                <div
-                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500">
-                </div>
-            </label>
+            <!-- No Toggle -->
         </div>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Send beautiful announcements with embeds to your updates channel.
@@ -191,12 +171,7 @@
                     <h3 class="font-bold text-lg text-black dark:text-white">Auto Role</h3>
                 </div>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer" {% if settings.auto_role_id %}checked{% endif %} disabled>
-                <div
-                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500">
-                </div>
-            </label>
+            <!-- Toggle for Auto Role (if ID is set, we assume enabled, if cleared disabled) - simplifying for now to just settings link -->
         </div>
         <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
             Automatically assign roles to new members when they join.
@@ -220,8 +195,8 @@
                 </div>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" class="sr-only peer" {% if settings.anti_spam_enabled or
-                    settings.anti_link_enabled %}checked{% endif %} disabled>
+                <input type="checkbox" class="sr-only peer" onchange="toggleFeature(this, 'anti_spam_enabled')" {% if
+                    settings.anti_spam_enabled %}checked{% endif %}>
                 <div
                     class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
                 </div>
@@ -513,14 +488,48 @@
                 throw new Error('Network response was not ok');
             }
 
-            // Optional: Show a toast notification
             console.log(`Command ${commandName} toggled to ${enabled}`);
 
         } catch (error) {
             console.error('Error:', error);
             alert('Failed to toggle command. Please try again.');
-            // Revert the checkbox state
             event.target.checked = !enabled;
+        }
+    }
+
+    async function toggleFeature(checkbox, featureName) {
+        const enabled = checkbox.checked;
+        const formData = new FormData();
+        formData.append('feature', featureName);
+        formData.append('enabled', enabled);
+
+        try {
+            // We'll reuse the update endpoint or a specific toggle one. 
+            // Since /update uses form fields, let's make a dedicated toggle endpoint for features too 
+            // OR reuse the existing logic if possible. A dedicated endpoint is cleaner.
+            const response = await fetch('/server/{{ guild.id }}/toggle-feature', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            console.log(`Feature ${featureName} toggled to ${enabled}`);
+
+            // If we toggled welcome, we might want to visually update the other checkbox down below if it exists
+            if (featureName === 'welcome_enabled') {
+                const detailCheckbox = document.querySelector('input[name="welcome_enabled"]');
+                if (detailCheckbox && detailCheckbox !== checkbox) {
+                    detailCheckbox.checked = enabled;
+                }
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to update setting. Please try again.');
+            checkbox.checked = !enabled;
         }
     }
 </script>

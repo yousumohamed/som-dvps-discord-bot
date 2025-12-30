@@ -302,3 +302,43 @@ WHERE guild_settings.guild_id = ?
 2025-12-30 14:25:58,243 - __main__ - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
 2025-12-30 14:25:58,244 - __main__ - INFO - Connected to 11 guild(s)
 2025-12-30 14:25:58,498 - __main__ - INFO - Bot is ready!
+2025-12-30 15:32:05,033 - runner - INFO - Starting Bot + Dashboard...
+2025-12-30 15:32:05,035 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 15:32:05,037 - discord.client - INFO - logging in using static token
+2025-12-30 15:32:06,870 - bot.main - INFO - Setting up bot...
+2025-12-30 15:32:06,981 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:32:07,005 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:32:07,012 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:32:07,017 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:32:07,020 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:32:07,022 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:32:07,025 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:32:07,028 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:32:07,031 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:32:07,035 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:32:07,053 - bot.main - INFO - Loaded cog: bot.cogs.fivem
+2025-12-30 15:32:07,485 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:32:07,486 - runner - INFO - Dashboard task created
+2025-12-30 15:32:07,489 - runner - INFO - Starting dashboard on port 8000
+2025-12-30 15:32:07,794 - dashboard.main - INFO - Application starting up...
+2025-12-30 15:32:07,795 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2025-12-30 15:32:07,797 - dashboard.main - INFO - [STARTUP] Bot task created.
+2025-12-30 15:32:07,798 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2025-12-30 15:32:08,151 - dashboard.main - INFO - [MIGRATION] Adding welcome_embed_color column to guild_settings...
+2025-12-30 15:32:08,394 - discord.client - INFO - logging in using static token
+2025-12-30 15:32:09,153 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 7fef863e3d15fdd1594a03a9f6b39534).
+2025-12-30 15:32:09,924 - bot.main - INFO - Setting up bot...
+2025-12-30 15:32:09,930 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:32:09,938 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:32:09,941 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:32:09,946 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:32:09,951 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:32:09,955 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:32:09,959 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:32:09,961 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:32:09,964 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:32:09,967 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:32:09,971 - bot.main - INFO - Loaded cog: bot.cogs.fivem
+2025-12-30 15:32:14,429 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-30 15:32:14,430 - bot.main - INFO - Connected to 11 guild(s)
+2025-12-30 15:32:14,431 - bot.main - INFO - Bot is ready!

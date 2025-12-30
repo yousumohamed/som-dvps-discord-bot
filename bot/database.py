@@ -178,7 +178,45 @@ class Database:
     def create_tables(self):
         """Create all database tables."""
         Base.metadata.create_all(bind=self.engine)
-    
+        self._check_and_migrate()
+
+    def _check_and_migrate(self):
+        """Check for missing columns and add them if necessary (SQLite/Postgres)."""
+        # Simple migration for added columns
+        # This is a bit hacky but avoids full Alembic setup for this small project
+        from sqlalchemy import text
+        
+        session = self.get_session()
+        try:
+            # Check guild_settings columns
+            # We try to select the new columns. If it fails, we add them.
+            try:
+                session.execute(text("SELECT fivem_config FROM guild_settings LIMIT 1"))
+            except Exception:
+                session.rollback()
+                # Add columns
+                try:
+                    is_sqlite = self.database_url.startswith("sqlite")
+                    alter_stmts = [
+                        "ALTER TABLE guild_settings ADD COLUMN fivem_config VARCHAR(20) DEFAULT 'cfx_code'",
+                        "ALTER TABLE guild_settings ADD COLUMN fivem_endpoint VARCHAR(100)",
+                        "ALTER TABLE guild_settings ADD COLUMN fivem_message_id BIGINT",
+                        "ALTER TABLE guild_settings ADD COLUMN fivem_channel_id BIGINT",
+                        "ALTER TABLE guild_settings ADD COLUMN fivem_live_stats_enabled BOOLEAN DEFAULT 0" 
+                    ]
+                    
+                    for stmt in alter_stmts:
+                        # SQLite doesn't support adding multiple columns in one statement easily or IF NOT EXISTS
+                        # So we do them one by one.
+                        session.execute(text(stmt))
+                    session.commit()
+                    print("Migrated database: Added FiveM columns.")
+                except Exception as e:
+                    print(f"Migration failed: {e}")
+                    session.rollback()
+        finally:
+            session.close()
+
     def get_session(self):
         """Get a new database session."""
         return self.SessionLocal()

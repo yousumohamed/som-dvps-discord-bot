@@ -342,3 +342,130 @@ WHERE guild_settings.guild_id = ?
 2025-12-30 15:32:14,429 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
 2025-12-30 15:32:14,430 - bot.main - INFO - Connected to 11 guild(s)
 2025-12-30 15:32:14,431 - bot.main - INFO - Bot is ready!
+2025-12-30 15:33:07,512 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:33:08,426 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 44826e4bbf3a9b61c035c6e0b20c567c).
+2025-12-30 15:33:13,732 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2025-12-30 15:33:13,732 - bot.main - INFO - Connected to 11 guild(s)
+2025-12-30 15:33:13,733 - bot.main - INFO - Bot is ready!
+2025-12-30 15:37:25,159 - runner - INFO - Starting Bot + Dashboard...
+2025-12-30 15:37:25,160 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 15:37:25,162 - discord.client - INFO - logging in using static token
+2025-12-30 15:37:26,678 - bot.main - INFO - Setting up bot...
+2025-12-30 15:37:26,696 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:37:26,731 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:37:26,740 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:37:26,755 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:37:26,768 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:37:26,777 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:37:26,786 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:37:26,792 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:37:26,797 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:37:26,802 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:37:26,810 - bot.main - INFO - Loaded cog: bot.cogs.fivem
+2025-12-30 15:37:27,139 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:37:27,141 - runner - INFO - Dashboard task created
+2025-12-30 15:37:27,144 - runner - INFO - Starting dashboard on port 8000
+2025-12-30 15:37:27,339 - dashboard.main - INFO - Application starting up...
+2025-12-30 15:37:27,340 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2025-12-30 15:37:27,341 - dashboard.main - INFO - [STARTUP] Bot task created.
+2025-12-30 15:37:27,341 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2025-12-30 15:37:27,391 - discord.client - INFO - logging in using static token
+2025-12-30 15:37:27,396 - runner - INFO - Shutting down bot and dashboard...
+2025-12-30 15:37:27,530 - asyncio - ERROR - Task exception was never retrieved
+future: <Task finished name='Task-5' coro=<BotWithDashboard.start_dashboard() done, defined at C:\code\discord-bot\run.py:35> exception=SystemExit(1)>
+Traceback (most recent call last):
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 164, in startup
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 1630, in create_server
+    raise OSError(err.errno, msg) from None
+OSError: [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8000): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\code\discord-bot\run.py", line 95, in <module>
+    bot.run(Config.DISCORD_TOKEN, reconnect=True)
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\discord\client.py", line 929, in run
+    asyncio.run(runner())
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\code\discord-bot\run.py", line 52, in start_dashboard
+    await self.server.serve()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 71, in serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 86, in _serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 174, in startup
+SystemExit: 1
+2025-12-30 15:37:27,535 - asyncio - ERROR - Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x00000212BC3E8910>
+2025-12-30 15:38:38,683 - runner - INFO - Starting Bot + Dashboard...
+2025-12-30 15:38:38,684 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 15:38:38,687 - discord.client - INFO - logging in using static token
+2025-12-30 15:38:40,098 - bot.main - INFO - Setting up bot...
+2025-12-30 15:38:40,114 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:38:40,151 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:38:40,157 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:38:40,169 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:38:40,180 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:38:40,186 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:38:40,193 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:38:40,198 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:38:40,201 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:38:40,206 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:38:40,212 - bot.main - INFO - Loaded cog: bot.cogs.fivem
+2025-12-30 15:38:40,528 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:38:40,529 - runner - INFO - Dashboard task created
+2025-12-30 15:38:40,532 - runner - INFO - Starting dashboard on port 8000
+2025-12-30 15:38:40,733 - dashboard.main - INFO - Application starting up...
+2025-12-30 15:38:40,734 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2025-12-30 15:38:40,736 - dashboard.main - INFO - [STARTUP] Bot task created.
+2025-12-30 15:38:40,736 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2025-12-30 15:38:40,788 - discord.client - INFO - logging in using static token
+2025-12-30 15:38:40,794 - runner - INFO - Shutting down bot and dashboard...
+2025-12-30 15:38:40,933 - asyncio - ERROR - Task exception was never retrieved
+future: <Task finished name='Task-5' coro=<BotWithDashboard.start_dashboard() done, defined at C:\code\discord-bot\run.py:35> exception=SystemExit(1)>
+Traceback (most recent call last):
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 164, in startup
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 1630, in create_server
+    raise OSError(err.errno, msg) from None
+OSError: [Errno 10048] error while attempting to bind on address ('0.0.0.0', 8000): [winerror 10048] only one usage of each socket address (protocol/network address/port) is normally permitted
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\code\discord-bot\run.py", line 95, in <module>
+    bot.run(Config.DISCORD_TOKEN, reconnect=True)
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\discord\client.py", line 929, in run
+    asyncio.run(runner())
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 712, in run_until_complete
+    self.run_forever()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 683, in run_forever
+    self._run_once()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 2050, in _run_once
+    handle._run()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\code\discord-bot\run.py", line 52, in start_dashboard
+    await self.server.serve()
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 71, in serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 86, in _serve
+  File "C:\Users\yousu\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\server.py", line 174, in startup
+SystemExit: 1
+2025-12-30 15:38:40,938 - asyncio - ERROR - Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x000001D8EB97C910>

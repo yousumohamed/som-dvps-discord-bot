@@ -19,7 +19,9 @@ class Config:
     DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
     
     # Database Settings
-    DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///bot.db")
+    _default_db_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bot.db")).replace("\\", "/")
+    DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_default_db_path}")
+    print(f"Loaded DATABASE_URL: {DATABASE_URL}")
     
     # Dashboard Settings
     DASHBOARD_SECRET_KEY = os.getenv("DASHBOARD_SECRET_KEY", "change-this-secret-key")

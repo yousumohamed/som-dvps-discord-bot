@@ -591,3 +591,25 @@ Traceback (most recent call last):
 SystemExit: 1
 2025-12-30 15:51:39,000 - asyncio - ERROR - Unclosed client session
 client_session: <aiohttp.client.ClientSession object at 0x0000021985D2F610>
+2025-12-30 15:52:41,998 - runner - INFO - Starting Bot + Dashboard...
+2025-12-30 15:52:41,999 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2025-12-30 15:52:42,002 - discord.client - INFO - logging in using static token
+2025-12-30 15:52:43,323 - bot.main - INFO - Setting up bot...
+2025-12-30 15:52:43,332 - bot.main - INFO - Database tables created/verified
+2025-12-30 15:52:43,349 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2025-12-30 15:52:43,352 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2025-12-30 15:52:43,359 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2025-12-30 15:52:43,366 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2025-12-30 15:52:43,371 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2025-12-30 15:52:43,379 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2025-12-30 15:52:43,382 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2025-12-30 15:52:43,387 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2025-12-30 15:52:43,394 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2025-12-30 15:52:43,816 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2025-12-30 15:52:43,816 - runner - INFO - Dashboard task created
+2025-12-30 15:52:43,817 - runner - INFO - Starting dashboard on port 8000
+2025-12-30 15:52:43,949 - dashboard.main - INFO - Application starting up...
+2025-12-30 15:52:43,950 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2025-12-30 15:52:43,952 - dashboard.main - INFO - [STARTUP] Bot task created.
+2025-12-30 15:52:43,953 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2025-12-30 15:52:44,039 - discord.client - INFO - logging in using static token

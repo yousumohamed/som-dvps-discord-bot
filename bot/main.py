@@ -67,8 +67,7 @@ class ModBot(commands.Bot):
             'bot.cogs.webhooks',
             'bot.cogs.reaction_roles',
             'bot.cogs.announcements',
-            'bot.cogs.custom',
-            'bot.cogs.monitor'
+            'bot.cogs.custom'
         ]
 
         

@@ -1,6 +1,8 @@
-# Discord Moderation Bot 🤖
+# Som DVPS Discord Bot 🤖
 
-A professional, production-ready Discord moderation bot with a web dashboard built using Python and discord.py.
+A professional, production-ready Discord moderation bot with a modern web dashboard built using Python, discord.py, FastAPI, and deployed on Vercel with Supabase.
+
+![Website Preview](public/readme%20images/website.png)
 
 ## Features ✨
 
@@ -20,39 +22,70 @@ A professional, production-ready Discord moderation bot with a web dashboard bui
 
 ### Welcome System 👋
 - Automatic welcome messages with rich embeds
-- Customizable welcome text
-- Auto-role assignment
+- Customizable welcome text with placeholders
+- Custom images and thumbnails
+- Auto-role assignment for members and bots
 - Server-specific configuration
 - Dashboard management
 
+### Reaction Roles & Button Roles 🎭
+- Self-assignable roles via reactions
+- Button-based role assignment
+- Custom emoji support
+- Multiple role panels per server
+
+### Announcements 📢
+- Beautiful embed announcements
+- Custom colors and images
+- @everyone and @here mentions
+- Dashboard-based creation
+
+### Webhooks 🔗
+- Custom webhook management
+- Send messages via webhooks
+- Full embed support
+
 ### Web Dashboard 🌐
+![Dashboard Preview](public/readme%20images/Dashboard.png)
+
 - Discord OAuth2 authentication
 - Server management interface
 - Enable/disable commands per server
 - Configure welcome messages
 - Manage moderation settings
 - View server statistics
-- Modern, responsive UI
+- Modern, responsive UI with dark mode
+- Real-time configuration updates
+
+![Admin Dashboard](public/readme%20images/Admin%20Dashboard.png)
+
+### Documentation 📚
+![Documentation](public/readme%20images/bot%20docs.png)
+
+- Comprehensive built-in documentation
+- Interactive guides for all features
+- Setup tutorials
+- Command reference
 
 ### Additional Features
 - Slash commands (Application Commands)
 - Modular cog system
-- Database persistence (SQLite/PostgreSQL)
+- Database persistence (Supabase PostgreSQL)
 - Comprehensive logging
 - Error handling and reconnection
 - 24/7 hosting ready
-- Docker support
+- Vercel serverless deployment
 
 ## Tech Stack 🛠️
 
-- **Python 3.10+**
+- **Python 3.12+**
 - **discord.py** - Discord API wrapper
 - **FastAPI** - Web dashboard backend
 - **SQLAlchemy** - Database ORM
-- **PostgreSQL/SQLite** - Database
+- **Supabase (PostgreSQL)** - Cloud database
+- **Vercel** - Serverless hosting
 - **Jinja2** - Template engine
-- **TailwindCSS** - Styling
-- **Docker** - Containerization
+- **TailwindCSS** - Modern styling
 
 ## Project Structure 📁
 
@@ -68,7 +101,12 @@ discord-bot/
 │   │   ├── moderation.py       # Moderation commands
 │   │   ├── welcome.py          # Welcome system
 │   │   ├── admin.py            # Admin commands
-│   │   └── utility.py          # Utility commands
+│   │   ├── utility.py          # Utility commands
+│   │   ├── automod.py          # Auto-moderation
+│   │   ├── webhooks.py         # Webhook management
+│   │   ├── reaction_roles.py   # Reaction roles
+│   │   ├── announcements.py    # Announcements
+│   │   └── custom.py           # Custom commands
 │   └── utils/
 │       ├── __init__.py
 │       ├── checks.py           # Permission checks
@@ -78,33 +116,35 @@ discord-bot/
 │   ├── __init__.py
 │   ├── main.py                 # Dashboard entry point
 │   ├── auth.py                 # OAuth2 authentication
-│   ├── routes.py               # Web routes
 │   ├── static/
-│   │   ├── css/
-│   │   └── js/
+│   │   ├── app_icon.jpeg
+│   │   ├── screenshot.png
+│   │   └── default_icons/
 │   └── templates/
-│       ├── base.html
 │       ├── index.html
-│       ├── login.html
 │       ├── dashboard.html
 │       ├── server.html
-│       └── settings.html
+│       ├── docs_*.html
+│       └── ...
+├── public/                     # Static assets for Vercel
+│   ├── static/
+│   └── readme images/
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
-├── Dockerfile
-├── docker-compose.yml
-├── railway.json
+├── vercel.json                 # Vercel configuration
+├── migrate.py                  # Database migration script
 └── README.md
 ```
 
 ## Installation 🚀
 
 ### Prerequisites
-- Python 3.10 or higher
-- PostgreSQL (optional, SQLite works too)
+- Python 3.12 or higher
+- Supabase account (free tier available)
 - Discord Bot Token
 - Discord OAuth2 Application
+- Vercel account (for dashboard hosting)
 
 ### Step 1: Clone the Repository
 ```bash
@@ -128,7 +168,19 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Step 4: Configure Environment Variables
+### Step 4: Set Up Supabase Database
+
+1. Go to [Supabase](https://supabase.com) and create a new project
+2. Wait for the database to initialize
+3. Go to **Project Settings** → **Database**
+4. Copy the **Connection String** (Session Pooler recommended for IPv4 compatibility)
+5. The URL format should be:
+   ```
+   postgresql://postgres.<project-ref>:<password>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
+   ```
+
+### Step 5: Configure Environment Variables
+
 Copy `.env.example` to `.env` and fill in your credentials:
 
 ```env
@@ -137,34 +189,56 @@ DISCORD_TOKEN=your_bot_token_here
 DISCORD_CLIENT_ID=your_client_id
 DISCORD_CLIENT_SECRET=your_client_secret
 
-# Database
-DATABASE_URL=sqlite:///bot.db
-# For PostgreSQL: postgresql://user:password@localhost/dbname
+# Database (Supabase)
+DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
 
 # Dashboard
 DASHBOARD_SECRET_KEY=your_secret_key_here
-DASHBOARD_URL=http://localhost:8000
-REDIRECT_URI=http://localhost:8000/callback
+DASHBOARD_URL=https://your-project.vercel.app
+REDIRECT_URI=https://your-project.vercel.app/callback
 
 # Bot Settings
 BOT_PREFIX=!
 EMBED_COLOR=0x5865F2
+GUILD_ID=your_test_guild_id  # Optional: for faster command sync during development
+OWNER_ID=your_discord_user_id
 ```
 
-### Step 5: Set Up Discord Application
+### Step 6: Set Up Discord Application
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications)
 2. Create a new application
-3. Go to "Bot" section and create a bot
+3. Go to **Bot** section and create a bot
 4. Copy the token to `.env`
-5. Enable these Privileged Gateway Intents:
+5. Enable these **Privileged Gateway Intents**:
    - Server Members Intent
    - Message Content Intent
-6. Go to "OAuth2" section
-7. Add redirect URL: `http://localhost:8000/callback`
+6. Go to **OAuth2** section
+7. Add redirect URLs:
+   - `http://localhost:8000/callback` (for local development)
+   - `https://your-project.vercel.app/callback` (for production)
 8. Copy Client ID and Client Secret to `.env`
 
-### Step 6: Invite Bot to Server
+### Step 7: Initialize Database
+
+Run the migration script to create all necessary tables:
+
+```bash
+python migrate.py
+```
+
+You should see: `INFO:__main__:Migration complete.`
+
+### Step 8: Run the Bot Locally
+
+```bash
+# Run both bot and dashboard together
+python run.py
+```
+
+The bot will start and the dashboard will be available at `http://localhost:8000`
+
+### Step 9: Invite Bot to Server
 
 Generate invite URL with these scopes:
 - `bot`
@@ -182,143 +256,112 @@ And these permissions:
 - Embed Links
 - Attach Files
 - Read Message History
+- Manage Webhooks
 
 URL format:
 ```
 https://discord.com/api/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=1099511627782&scope=bot%20applications.commands
 ```
 
-### Step 7: Run the Bot
+## Deployment 🌐
 
+### Dashboard Deployment (Vercel)
+
+1. **Push to GitHub:**
+   ```bash
+   git add .
+   git commit -m "Initial commit"
+   git push origin main
+   ```
+
+2. **Deploy to Vercel:**
+   - Go to [Vercel](https://vercel.com)
+   - Click **"Add New..."** → **"Project"**
+   - Import your GitHub repository
+   - **Configure Environment Variables** (add all from your `.env` file):
+     - `DISCORD_TOKEN`
+     - `DISCORD_CLIENT_ID`
+     - `DISCORD_CLIENT_SECRET`
+     - `DATABASE_URL`
+     - `DASHBOARD_SECRET_KEY`
+     - `DASHBOARD_URL` (use your Vercel URL: `https://your-project.vercel.app`)
+     - `REDIRECT_URI` (use: `https://your-project.vercel.app/callback`)
+     - `OWNER_ID`
+     - `GUILD_ID` (optional)
+   - Click **Deploy**
+
+3. **Update Discord OAuth2:**
+   - Go back to Discord Developer Portal
+   - Add your Vercel URL to OAuth2 redirects: `https://your-project.vercel.app/callback`
+
+4. **Redeploy Vercel** (to apply environment variable changes):
+   - Go to **Deployments** tab
+   - Click the three dots on the latest deployment
+   - Click **Redeploy**
+
+### Bot Hosting (Run Locally or VPS)
+
+The bot needs to run 24/7 to stay online. Options:
+
+**Option 1: Run Locally**
 ```bash
-# Run bot only
-python bot/main.py
-
-# Run dashboard only
-python dashboard/main.py
-
-# Run both (use separate terminals)
-python bot/main.py
-python dashboard/main.py
+python run.py
 ```
+Keep this terminal open. The bot will stay online as long as your computer is on.
 
-## Hosting 🌐
+**Option 2: VPS Deployment (Ubuntu)**
 
-### Railway Deployment
+1. Set up a VPS (DigitalOcean, Linode, etc.)
+2. Install Python:
+   ```bash
+   sudo apt update && sudo apt upgrade -y
+   sudo apt install python3.12 python3-pip python3-venv -y
+   ```
 
-1. Install Railway CLI:
-```bash
-npm i -g @railway/cli
-```
+3. Clone and setup:
+   ```bash
+   git clone <repository-url>
+   cd discord-bot
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-2. Login to Railway:
-```bash
-railway login
-```
+4. Configure `.env` file:
+   ```bash
+   nano .env
+   # Paste your configuration
+   ```
 
-3. Initialize project:
-```bash
-railway init
-```
+5. Create systemd service:
+   ```bash
+   sudo nano /etc/systemd/system/discord-bot.service
+   ```
 
-4. Add environment variables in Railway dashboard
+   Add:
+   ```ini
+   [Unit]
+   Description=Som DVPS Discord Bot
+   After=network.target
 
-5. Deploy:
-```bash
-railway up
-```
+   [Service]
+   Type=simple
+   User=your_user
+   WorkingDirectory=/path/to/discord-bot
+   Environment="PATH=/path/to/discord-bot/venv/bin"
+   ExecStart=/path/to/discord-bot/venv/bin/python run.py
+   Restart=always
 
-### VPS Deployment (Ubuntu)
+   [Install]
+   WantedBy=multi-user.target
+   ```
 
-1. Update system:
-```bash
-sudo apt update && sudo apt upgrade -y
-```
-
-2. Install Python and dependencies:
-```bash
-sudo apt install python3.10 python3-pip python3-venv postgresql -y
-```
-
-3. Clone repository:
-```bash
-git clone <repository-url>
-cd discord-bot
-```
-
-4. Set up virtual environment:
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-5. Configure environment variables:
-```bash
-nano .env
-# Add your configuration
-```
-
-6. Set up systemd service:
-```bash
-sudo nano /etc/systemd/system/discord-bot.service
-```
-
-Add:
-```ini
-[Unit]
-Description=Discord Bot
-After=network.target
-
-[Service]
-Type=simple
-User=your_user
-WorkingDirectory=/path/to/discord-bot
-Environment="PATH=/path/to/discord-bot/venv/bin"
-ExecStart=/path/to/discord-bot/venv/bin/python bot/main.py
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-7. Create dashboard service:
-```bash
-sudo nano /etc/systemd/system/discord-dashboard.service
-```
-
-Add similar configuration with `dashboard/main.py`
-
-8. Enable and start services:
-```bash
-sudo systemctl enable discord-bot
-sudo systemctl enable discord-dashboard
-sudo systemctl start discord-bot
-sudo systemctl start discord-dashboard
-```
-
-9. Check status:
-```bash
-sudo systemctl status discord-bot
-sudo systemctl status discord-dashboard
-```
-
-### Docker Deployment
-
-1. Build and run with Docker Compose:
-```bash
-docker-compose up -d
-```
-
-2. View logs:
-```bash
-docker-compose logs -f
-```
-
-3. Stop services:
-```bash
-docker-compose down
-```
+6. Enable and start:
+   ```bash
+   sudo systemctl enable discord-bot
+   sudo systemctl start discord-bot
+   sudo systemctl status discord-bot
+   ```
 
 ## Usage 📖
 
@@ -339,23 +382,39 @@ docker-compose down
 - `/ping` - Check bot latency
 - `/help` - Show help menu
 - `/stats` - Server statistics
+- `/userinfo @user` - User information
 
 **Admin:**
 - `/setup` - Initial server setup
 - `/setlogchannel #channel` - Set moderation log channel
 - `/setwelcomechannel #channel` - Set welcome channel
 
+**Reaction Roles:**
+- `/reactionrole create` - Create reaction role panel
+- `/reactionrole add` - Add role to existing panel
+- `/reactionrole remove` - Remove role from panel
+
+**Announcements:**
+- Use the web dashboard for easy announcement creation
+
+**Webhooks:**
+- `/webhook create <name> #channel` - Create webhook
+- `/webhook send <name> <message>` - Send via webhook
+- `/webhook list` - List all webhooks
+
 ### Dashboard
 
-1. Navigate to `http://localhost:8000`
-2. Click "Login with Discord"
+1. Navigate to your Vercel URL (e.g., `https://som-dvps.vercel.app`)
+2. Click **"Login"**
 3. Authorize the application
 4. Select a server to manage
 5. Configure settings:
    - Enable/disable commands
-   - Set welcome messages
+   - Set welcome messages and images
    - Configure auto-roles
    - Manage moderation settings
+   - Send announcements
+   - Create webhooks
 
 ## Database Schema 📊
 
@@ -367,9 +426,14 @@ docker-compose down
 - log_channel_id
 - welcome_channel_id
 - welcome_message
+- welcome_image_url
+- welcome_thumbnail_url
+- welcome_embed_color
 - auto_role_id
+- auto_bot_role_id
 - anti_spam_enabled
 - anti_link_enabled
+- embed_color
 
 **warnings**
 - id (Primary Key)
@@ -386,17 +450,86 @@ docker-compose down
 - moderator_id
 - action_type
 - reason
+- duration
 - created_at
+
+**reaction_roles**
+- id (Primary Key)
+- guild_id
+- message_id
+- channel_id
+- emoji
+- role_id
+
+**button_roles**
+- id (Primary Key)
+- guild_id
+- channel_id
+- message_id
+- role_id
+- label
+- emoji
+- style
+
+**webhooks**
+- id (Primary Key)
+- guild_id
+- name
+- webhook_url
+- created_at
+
+**announcements**
+- id (Primary Key)
+- guild_id
+- channel_id
+- title
+- description
+- color
+- image_url
+- thumbnail_url
+- footer_text
+- sent_by
+- created_at
+
+**custom_commands**
+- id (Primary Key)
+- guild_id
+- name
+- response
+- image_url
+- send_as_embed
 
 ## Security 🔒
 
 - Never commit `.env` file
 - Use environment variables for all secrets
-- Implement rate limiting on dashboard
 - Validate all user inputs
 - Use parameterized database queries
 - Implement proper permission checks
-- Secure OAuth2 flow
+- Secure OAuth2 flow with HTTPS
+- Supabase provides SSL encryption by default
+
+## Troubleshooting 🔧
+
+### Bot won't start
+- Check that `DISCORD_TOKEN` is correct
+- Verify all intents are enabled in Discord Developer Portal
+- Check database connection string
+
+### Dashboard shows 500 error
+- Check Vercel logs for detailed error messages
+- Verify all environment variables are set correctly
+- Ensure `DATABASE_URL` uses the Session Pooler endpoint
+
+### Commands not showing
+- Wait a few minutes for Discord to sync commands
+- Try kicking and re-inviting the bot
+- Check that bot has `applications.commands` scope
+
+### Database connection fails
+- Verify Supabase project is active
+- Check that you're using the Session Pooler URL (port 5432)
+- Ensure password is correct and URL-encoded if it contains special characters
 
 ## Contributing 🤝
 
@@ -411,7 +544,7 @@ Contributions are welcome! Please:
 
 For issues and questions:
 - Open an issue on GitHub
-- Join our Discord server
+- Join our [Discord server](https://discord.gg/6ERE4XFwW9)
 
 ## License 📄
 
@@ -421,8 +554,12 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 - discord.py community
 - FastAPI team
+- Supabase team
+- Vercel team
 - All contributors
 
 ---
 
-Made with ❤️ by [Your Name]
+Made with ❤️ by Som DVPS Team
+
+**Live Demo:** [https://som-dvps.vercel.app](https://som-dvps.vercel.app)

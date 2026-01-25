@@ -201,7 +201,18 @@ class Database:
     
     def get_session(self):
         """Get a new database session."""
-        return self.SessionLocal()
+        session = self.SessionLocal()
+        # Monkey patch commit to log
+        original_commit = session.commit
+        def commit_with_log():
+            try:
+                original_commit()
+                print("✅ Database commit successful (Data saved!)")
+            except Exception as e:
+                print(f"❌ Database commit failed: {e}")
+                raise e
+        session.commit = commit_with_log
+        return session
     
     def get_guild_settings(self, guild_id: int):
         """Get or create guild settings."""

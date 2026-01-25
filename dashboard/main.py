@@ -43,6 +43,11 @@ static_path = Path(__file__).parent / "static"
 static_path.mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
 
+# Mount public directory for Vercel emulation (favicons)
+public_path = Path(__file__).parent.parent / "public"
+if public_path.exists():
+    app.mount("/", StaticFiles(directory=str(public_path), html=True), name="public")
+
 
 def get_current_user(session_token: str = Cookie(None)):
     """Get current user from session token."""

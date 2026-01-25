@@ -3,7 +3,7 @@ Main dashboard application using FastAPI.
 """
 
 from fastapi import FastAPI, Request, HTTPException, Form, Cookie
-from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import uvicorn

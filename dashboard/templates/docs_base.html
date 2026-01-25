@@ -18,8 +18,10 @@
                     colors: {
                         dark: '#1f1f1f',
                         'dark-lighter': '#2a2a2a',
-                        'yellow-btn': '#fef08a',
-                        'red-icon': '#fca5a5'
+                        'yellow-btn': '#FDD20E', // New Vibrant Yellow
+                        'red-icon': '#fca5a5',
+                        'white-bg': '#FAEBEF',   // New Warm Background
+                        'white-card': '#FCF6F5'  // New Card Background
                     }
                 }
             }
@@ -35,9 +37,9 @@
         }
 
         .sidebar-link.active {
-            background: rgba(254, 240, 138, 0.1);
-            border-left: 3px solid #fef08a;
-            color: #fef08a;
+            background: rgba(253, 210, 14, 0.1);
+            border-left: 3px solid #FDD20E;
+            color: #FDD20E;
         }
 
         /* Custom scrollbar for sidebars */
@@ -57,7 +59,7 @@
     {% block extra_head %}{% endblock %}
 </head>
 
-<body class="dark:bg-dark bg-gray-50 dark:text-white text-black transition-colors duration-300">
+<body class="dark:bg-dark bg-white-bg dark:text-white text-black transition-colors duration-300">
     <!-- Top Navigation -->
     <nav
         class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10">

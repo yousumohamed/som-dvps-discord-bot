@@ -17,8 +17,10 @@
                 extend: {
                     colors: {
                         dark: '#1f1f1f',
-                        'yellow-btn': '#fef08a',
-                        'red-icon': '#fca5a5'
+                        'yellow-btn': '#FDD20E', // New Vibrant Yellow
+                        'red-icon': '#fca5a5',
+                        'white-bg': '#FAEBEF',   // New Warm Background
+                        'white-card': '#FCF6F5'  // New Card Background
                     }
                 }
             }
@@ -31,7 +33,7 @@
 
         /* Light Mode Gradient (Default) */
         .hero-gradient {
-            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            background: linear-gradient(135deg, #FAEBEF 0%, #FCF6F5 100%);
         }
 
         /* Dark Mode Gradient */
@@ -40,15 +42,15 @@
         }
 
         .btn-primary {
-            background: #fef08a;
+            background: #FDD20E;
             color: #1f1f1f;
             transition: all 0.3s ease;
         }
 
         .btn-primary:hover {
-            background: #fde047;
+            background: #e6be00;
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(254, 240, 138, 0.3);
+            box-shadow: 0 10px 20px rgba(253, 210, 14, 0.3);
         }
 
         .feature-card {
@@ -73,7 +75,7 @@
 </head>
 
 <body
-    class="dark:bg-dark bg-white dark:text-white text-black transition-colors duration-300 flex flex-col min-h-screen">
+    class="dark:bg-dark bg-white-bg dark:text-white text-black transition-colors duration-300 flex flex-col min-h-screen">
     <!-- Header -->
     <header
         class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">

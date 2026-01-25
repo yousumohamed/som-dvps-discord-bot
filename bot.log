@@ -634,3 +634,206 @@ client_session: <aiohttp.client.ClientSession object at 0x0000021985D2F610>
 2025-12-30 15:53:49,900 - bot.main - INFO - Connected to 11 guild(s)
 2025-12-30 15:53:49,901 - bot.main - INFO - Bot is ready!
 2025-12-30 16:11:39,845 - discord.gateway - INFO - Shard ID None has successfully RESUMED session 26d89243855e013bf9f995719e18c2ba.
+2026-01-25 12:42:42,088 - runner - INFO - Starting Bot + Dashboard...
+2026-01-25 12:42:42,090 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2026-01-25 12:42:42,093 - discord.client - INFO - logging in using static token
+2026-01-25 12:42:43,615 - bot.main - INFO - Setting up bot...
+2026-01-25 12:42:44,423 - runner - INFO - Shutting down bot and dashboard...
+2026-01-25 12:42:44,427 - runner - ERROR - Fatal error: (psycopg2.OperationalError) connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 143, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 3309, in raw_connection
+    return self.pool.connect()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 447, in connect
+    return _ConnectionFairy._checkout(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 1264, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 711, in checkout
+    rec = pool._do_get()
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\impl.py", line 175, in _do_get
+    return self._create_connection()
+           ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 388, in _create_connection
+    return _ConnectionRecord(self)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 673, in __init__
+    self.__connect()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 899, in __connect
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 895, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\create.py", line 661, in connect
+    return dialect.connect(*cargs, **cparams)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 630, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+psycopg2.OperationalError: connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\code\discord-bot\run.py", line 95, in <module>
+    bot.run(Config.DISCORD_TOKEN, reconnect=True)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\discord\client.py", line 929, in run
+    asyncio.run(runner())
+    ~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\discord\client.py", line 918, in runner
+    await self.start(token, reconnect=reconnect)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\discord\client.py", line 846, in start
+    await self.login(token)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\discord\client.py", line 689, in login
+    await self.setup_hook()
+  File "C:\code\discord-bot\run.py", line 29, in setup_hook
+    await super().setup_hook()
+  File "C:\code\discord-bot\bot\main.py", line 56, in setup_hook
+    self.db.create_tables()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\code\discord-bot\bot\database.py", line 175, in create_tables
+    Base.metadata.create_all(bind=self.engine)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\sql\schema.py", line 5928, in create_all
+    bind._run_ddl_visitor(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        ddl.SchemaGenerator, self, checkfirst=checkfirst, tables=tables
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 3259, in _run_ddl_visitor
+    with self.begin() as conn:
+         ~~~~~~~~~~^^
+  File "C:\Python314\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 3249, in begin
+    with self.connect() as conn:
+         ~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 3285, in connect
+    return self._connection_cls(self)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 145, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        err, dialect, engine
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 2448, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 143, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\base.py", line 3309, in raw_connection
+    return self.pool.connect()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 447, in connect
+    return _ConnectionFairy._checkout(self)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 1264, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 711, in checkout
+    rec = pool._do_get()
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\impl.py", line 177, in _do_get
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\impl.py", line 175, in _do_get
+    return self._create_connection()
+           ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 388, in _create_connection
+    return _ConnectionRecord(self)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 673, in __init__
+    self.__connect()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 899, in __connect
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\util\langhelpers.py", line 224, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\pool\base.py", line 895, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\create.py", line 661, in connect
+    return dialect.connect(*cargs, **cparams)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\sqlalchemy\engine\default.py", line 630, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\yousu\AppData\Roaming\Python\Python314\site-packages\psycopg2\__init__.py", line 135, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+connection to server at "aws-0-eu-west-1.pooler.supabase.com" (108.128.216.176), port 6543 failed: FATAL:  Tenant or user not found
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-01-25 12:51:26,518 - runner - INFO - Starting Bot + Dashboard...
+2026-01-25 12:51:26,520 - discord.client - WARNING - PyNaCl is not installed, voice will NOT be supported
+2026-01-25 12:51:26,522 - discord.client - INFO - logging in using static token
+2026-01-25 12:51:28,150 - bot.main - INFO - Setting up bot...
+2026-01-25 12:51:32,326 - bot.main - INFO - Database tables created/verified
+2026-01-25 12:51:32,387 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2026-01-25 12:51:32,392 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2026-01-25 12:51:32,397 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2026-01-25 12:51:32,406 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2026-01-25 12:51:32,414 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2026-01-25 12:51:32,434 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2026-01-25 12:51:32,440 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2026-01-25 12:51:32,445 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2026-01-25 12:51:32,451 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2026-01-25 12:51:32,868 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2026-01-25 12:51:32,869 - runner - INFO - Dashboard task created
+2026-01-25 12:51:32,870 - runner - INFO - Starting dashboard on port 8000
+2026-01-25 12:51:35,300 - dashboard.main - INFO - Application starting up...
+2026-01-25 12:51:35,301 - dashboard.main - INFO - [STARTUP] Initializing Discord Bot...
+2026-01-25 12:51:35,302 - dashboard.main - INFO - [STARTUP] Bot task created.
+2026-01-25 12:51:35,302 - dashboard.main - INFO - [MIGRATION] Checking database schema...
+2026-01-25 12:51:38,608 - discord.client - INFO - logging in using static token
+2026-01-25 12:51:39,438 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: 4ed2853e9fc0002c88a12eb8c2c1f8c8).
+2026-01-25 12:51:40,098 - bot.main - INFO - Setting up bot...
+2026-01-25 12:51:41,930 - bot.main - INFO - Database tables created/verified
+2026-01-25 12:51:41,941 - bot.main - INFO - Loaded cog: bot.cogs.moderation
+2026-01-25 12:51:41,944 - bot.main - INFO - Loaded cog: bot.cogs.welcome
+2026-01-25 12:51:41,951 - bot.main - INFO - Loaded cog: bot.cogs.admin
+2026-01-25 12:51:41,985 - bot.main - INFO - Loaded cog: bot.cogs.utility
+2026-01-25 12:51:41,986 - bot.main - INFO - Loaded cog: bot.cogs.automod
+2026-01-25 12:51:41,988 - bot.main - INFO - Loaded cog: bot.cogs.webhooks
+2026-01-25 12:51:41,988 - bot.main - INFO - Loaded cog: bot.cogs.reaction_roles
+2026-01-25 12:51:41,990 - bot.main - INFO - Loaded cog: bot.cogs.announcements
+2026-01-25 12:51:41,991 - bot.main - INFO - Loaded cog: bot.cogs.custom
+2026-01-25 12:51:45,028 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2026-01-25 12:51:45,029 - bot.main - INFO - Connected to 11 guild(s)
+2026-01-25 12:51:45,030 - bot.main - INFO - Bot is ready!
+2026-01-25 12:52:32,852 - bot.main - INFO - Synced 30 command(s) to guild 1450420864171639008
+2026-01-25 12:52:34,000 - discord.gateway - INFO - Shard ID None has connected to Gateway (Session ID: e47c485fbc7f6eaff4487f690e49241c).
+2026-01-25 12:52:39,267 - bot.main - INFO - Logged in as Som Dvps#7102 (ID: 1452676168049229958)
+2026-01-25 12:52:39,268 - bot.main - INFO - Connected to 11 guild(s)
+2026-01-25 12:52:39,269 - bot.main - INFO - Bot is ready!

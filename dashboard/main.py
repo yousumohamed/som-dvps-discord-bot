@@ -3,7 +3,7 @@ Main dashboard application using FastAPI.
 """
 
 from fastapi import FastAPI, Request, HTTPException, Form, Cookie
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import uvicorn
@@ -45,8 +45,18 @@ app.mount("/static", StaticFiles(directory=str(static_path)), name="static")
 
 # Mount public directory for Vercel emulation (favicons)
 public_path = Path(__file__).parent.parent / "public"
-if public_path.exists():
-    app.mount("/", StaticFiles(directory=str(public_path), html=True), name="public")
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_ico():
+    return FileResponse(public_path / "favicon.ico")
+
+@app.get("/favicon.jpeg", include_in_schema=False)
+async def favicon_jpeg():
+    return FileResponse(public_path / "favicon.jpeg")
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+async def apple_touch_icon():
+    return FileResponse(public_path / "apple-touch-icon.png")
 
 
 def get_current_user(session_token: str = Cookie(None)):

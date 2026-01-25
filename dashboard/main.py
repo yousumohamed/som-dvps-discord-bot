@@ -76,6 +76,18 @@ def require_auth(session_token: str = Cookie(None)):
     user = get_current_user(session_token)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Update last visit time (fire and forget / async-ish)
+    try:
+        db.update_dashboard_user(
+            user_id=int(user["id"]),
+            username=user["username"],
+            avatar=user.get("avatar", "")
+        )
+    except Exception:
+        # Don't fail request if tracking fails
+        pass
+        
     return user
 
 

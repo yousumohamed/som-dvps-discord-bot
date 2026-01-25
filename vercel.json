@@ -11,6 +11,18 @@
       "handle": "filesystem"
     },
     {
+      "src": "/favicon.ico",
+      "dest": "/public/favicon.ico"
+    },
+    {
+      "src": "/favicon.jpeg",
+      "dest": "/public/favicon.jpeg"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "dest": "/public/apple-touch-icon.png"
+    },
+    {
       "src": "/(.*)",
       "dest": "dashboard/main.py"
     }

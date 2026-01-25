@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Som DVPS{% endblock %}
+
+{% block content %}
+<!-- Admin Dashboard Container -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-10">
+        <div>
+            <h1 class="text-4xl font-bold text-black dark:text-white mb-2">Admin Dashboard</h1>
+            <p class="text-gray-500 dark:text-gray-400">Complete system overview and management</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="/dashboard"
+                class="px-4 py-2 border border-gray-300 dark:border-white/10 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-white-bg dark:hover:bg-white/5 transition-colors">
+                Back to User Dashboard
+            </a>
+            <button onclick="location.reload()" class="btn-primary px-4 py-2 rounded-lg font-bold text-black shadow-lg">
+                <i class="fas fa-sync-alt mr-2"></i>Refresh Data
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <!-- Total Servers -->
+        <div
+            class="bg-white-card dark:bg-white/5 p-6 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm flex items-center">
+            <div class="p-4 bg-blue-500/10 text-blue-500 rounded-lg mr-4">
+                <i class="fas fa-server text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Total Servers</p>
+                <h3 class="text-3xl font-bold text-black dark:text-white">{{ global_stats.total_guilds }}</h3>
+            </div>
+        </div>
+
+        <!-- Total Users -->
+        <div
+            class="bg-white-card dark:bg-white/5 p-6 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm flex items-center">
+            <div class="p-4 bg-green-500/10 text-green-500 rounded-lg mr-4">
+                <i class="fas fa-users text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Total Users</p>
+                <h3 class="text-3xl font-bold text-black dark:text-white">{{ "{:,}".format(global_stats.total_users) }}
+                </h3>
+            </div>
+        </div>
+
+        <!-- DB Entries -->
+        <div
+            class="bg-white-card dark:bg-white/5 p-6 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm flex items-center">
+            <div class="p-4 bg-purple-500/10 text-purple-500 rounded-lg mr-4">
+                <i class="fas fa-database text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Configured Guilds</p>
+                <h3 class="text-3xl font-bold text-black dark:text-white">{{ global_stats.db_guilds }}</h3>
+            </div>
+        </div>
+
+        <!-- Uptime / Status -->
+        <div
+            class="bg-white-card dark:bg-white/5 p-6 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm flex items-center">
+            <div class="p-4 bg-orange-500/10 text-orange-500 rounded-lg mr-4">
+                <i class="fas fa-heartbeat text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">System Status</p>
+                <h3 class="text-3xl font-bold text-emerald-500">Online</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server List Table -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden mb-12">
+        <div
+            class="px-6 py-4 border-b border-gray-200 dark:border-white/10 flex justify-between items-center bg-gray-50/50 dark:bg-white/5">
+            <h2 class="text-xl font-bold text-black dark:text-white">Active Servers</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                Sorted by Member Count
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr
+                        class="text-xs uppercase text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5">
+                        <th class="px-6 py-4 font-semibold">Server</th>
+                        <th class="px-6 py-4 font-semibold">ID</th>
+                        <th class="px-6 py-4 font-semibold text-center">Members</th>
+                        <th class="px-6 py-4 font-semibold text-center">Owner</th>
+                        <th class="px-6 py-4 font-semibold text-center">Status</th>
+                        <th class="px-6 py-4 font-semibold text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-white/5">
+                    {% for guild in detailed_guilds %}
+                    <tr class="group hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center space-x-3">
+                                {% if guild.icon %}
+                                <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png"
+                                    class="w-10 h-10 rounded-lg shadow-sm">
+                                {% else %}
+                                <div
+                                    class="w-10 h-10 rounded-lg bg-gray-700 flex items-center justify-center text-white font-bold">
+                                    {{ guild.name[0] }}
+                                </div>
+                                {% endif %}
+                                <span class="font-medium text-black dark:text-white">{{ guild.name }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <code
+                                class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-white/10 px-2 py-1 rounded select-all">{{ guild.id }}</code>
+                        </td>
+                        <td class="px-6 py-4 text-center text-black dark:text-white font-medium">
+                            {{ "{:,}".format(guild.member_count or 0) }}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if guild.owner_id %}
+                            <div class="text-sm text-black dark:text-white" title="ID: {{ guild.owner_id }}">
+                                <i class="fas fa-crown text-yellow-500 mr-1"></i> ID: {{ guild.owner_id }}
+                            </div>
+                            {% else %}
+                            <span class="text-gray-400">Unknown</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if guild.id|string in db_guild_ids %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-500/10 dark:text-green-400">
+                                <span class="w-2 h-2 mr-1 bg-green-500 rounded-full"></span> Configured
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                New / Passive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="/server/{{ guild.id }}"
+                                class="text-yellow-btn hover:text-yellow-400 font-medium text-sm transition-colors">
+                                Manage <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if detailed_guilds|length > 50 %}
+        <div
+            class="px-6 py-3 bg-gray-50 dark:bg-white/5 border-t border-gray-200 dark:border-white/10 text-center text-sm text-gray-500">
+            Showing top 50 guilds. Pagination coming soon.
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

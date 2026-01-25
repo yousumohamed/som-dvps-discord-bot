@@ -103,8 +103,14 @@
         <!-- Admin Stats (Owner Only) -->
         {% if admin_stats %}
         <div class="mb-12">
-            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white flex items-center">
-                <i class="fas fa-chart-line text-yellow-btn mr-3"></i>Global Statistics (Admin)
+            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-yellow-btn mr-3"></i>Global Statistics (Admin)
+                </div>
+                <a href="/admin"
+                    class="text-sm bg-yellow-btn text-black px-4 py-2 rounded-lg font-bold hover:opacity-90 transition-opacity">
+                    <i class="fas fa-tools mr-2"></i>Admin Panel
+                </a>
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Total Servers -->

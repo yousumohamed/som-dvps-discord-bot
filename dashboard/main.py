@@ -404,6 +404,92 @@ async def docs_redirect():
     return RedirectResponse("/docs/introduction")
 
 
+@app.get("/admin", response_class=HTMLResponse)
+async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
+    """Super Admin Dashboard (Owner Only)."""
+    try:
+        user = require_auth(session_token)
+        
+        # Verify Owner
+        if str(user["id"]) != str(Config.OWNER_ID):
+            raise HTTPException(status_code=403, detail="Admin access restricted to Bot Owner")
+            
+        # 1. Fetch live bot guilds
+        bot_guilds_ids = await fetch_bot_guilds()
+        
+        # 2. Fetch DB known guilds
+        db_guild_ids = set()
+        settings_list = []
+        try:
+            # We can't use db.session directly here easily due to my previous monkeypatching 
+            # let's rely on standard calls or minimal session
+            # Actually, `fetch_bot_guilds` is async and light.
+            # Getting IDs from DB:
+            session = db.get_session()
+            results = session.query(GuildSettings.guild_id).all()
+            db_guild_ids = {str(r[0]) for r in results}
+            session.close()
+        except Exception as e:
+            logger.error(f"DB Error in admin: {e}")
+
+        # 3. Fetch Details for Top 50 Guilds (by ID for now, or just list)
+        # In a real app with sharding, this is complex. Here we brute force.
+        detailed_guilds = []
+        
+        import asyncio
+        tasks = []
+        # Prioritize guilds we are in
+        target_ids = list(bot_guilds_ids)[:50] 
+        
+        for gid in target_ids:
+            tasks.append(fetch_guild_info(gid, with_counts=True))
+            
+        if tasks:
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            for res in results:
+                if isinstance(res, dict):
+                    detailed_guilds.append({
+                        "id": res.get("id"),
+                        "name": res.get("name"),
+                        "icon": res.get("icon"),
+                        "owner_id": res.get("owner_id"),
+                        "member_count": res.get("approximate_member_count", 0)
+                    })
+        
+        # Sort by member count desc
+        detailed_guilds.sort(key=lambda x: x["member_count"], reverse=True)
+        
+        # 4. Compile Stats
+        global_stats = {
+            "total_guilds": len(bot_guilds_ids),
+            "total_users": sum(g["member_count"] for g in detailed_guilds), # Approximation
+            "db_guilds": len(db_guild_ids)
+        }
+
+        return templates.TemplateResponse(
+            "admin_dashboard.html",
+            {
+                "request": request,
+                "user": user,
+                "config": Config,
+                "detailed_guilds": detailed_guilds,
+                "global_stats": global_stats,
+                "db_guild_ids": db_guild_ids
+            }
+        )
+
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
+        raise e
+    except Exception as e:
+        logger.error(f"Admin Dashboard Error: {e}")
+        # Show traceback in dev
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Admin Dashboard Failed")
+
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard(request: Request, session_token: str = Cookie(None)):
     """Dashboard page - shows user's servers."""

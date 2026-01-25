@@ -4,7 +4,7 @@
 
 {% block content %}
 <!-- Server Header -->
-<div class="bg-white dark:bg-white/5 rounded-xl p-6 mb-8 border border-gray-200 dark:border-white/10 shadow-sm">
+<div class="bg-white-card dark:bg-white/5 rounded-xl p-6 mb-8 border border-gray-200 dark:border-white/10 shadow-sm">
     <div class="flex items-center space-x-4">
         {% if guild.icon %}
         <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png" alt="{{ guild.name }}"
@@ -32,7 +32,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
     <!-- Welcome System Card -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
@@ -63,7 +63,7 @@
 
     <!-- Webhooks Card (New) -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-red-500/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-red-500/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-red-500/10 rounded-lg text-red-500">
@@ -89,7 +89,7 @@
 
     <!-- Reaction Roles Card (New) -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-blue-500/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-blue-500/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-blue-500/10 rounded-lg text-blue-500">
@@ -113,7 +113,7 @@
     {% if config.OWNER_ID and user.id|string == config.OWNER_ID %}
     <!-- Custom Commands Card (New) -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-green-500/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-green-500/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-green-500/10 rounded-lg text-green-500">
@@ -138,7 +138,7 @@
 
     <!-- Announcements Card (New) -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-orange-500/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-orange-500/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-orange-500/10 rounded-lg text-orange-500">
@@ -161,7 +161,7 @@
 
     <!-- Auto Role Card -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-indigo-500/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-indigo-500/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-500">
@@ -184,7 +184,7 @@
 
     <!-- Security System Card (Existing) -->
     <div
-        class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
         <div class="flex justify-between items-start mb-4">
             <div class="flex items-center space-x-3">
                 <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
@@ -222,7 +222,7 @@
 
         <!-- Welcome System Detailed Settings -->
         <div id="welcome-settings"
-            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
+            class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
             <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
                 <i class="fas fa-hand-sparkles mr-3 text-yellow-btn"></i>Welcome System Configuration
             </h2>
@@ -328,7 +328,7 @@
 
         <!-- Security Settings Detailed -->
         <div id="security-settings"
-            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
+            class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
             <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
                 <i class="fas fa-shield-alt mr-3 text-yellow-btn"></i>Security Configuration
             </h2>
@@ -369,7 +369,7 @@
         </div>
 
         <!-- Moderation Settings (Info) -->
-        <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8">
+        <div class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8">
             <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
                 <i class="fas fa-gavel mr-3 text-yellow-btn"></i>Moderation Settings
             </h2>
@@ -421,7 +421,8 @@
     </form>
 
     <!-- Command Management -->
-    <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 mt-8">
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 mt-8">
         <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
             <i class="fas fa-terminal mr-3 text-yellow-btn"></i>Command Management
         </h2>
@@ -435,7 +436,8 @@
                     %}
                     <div class="flex items-center justify-between">
                         <div>
-                            <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
+                            <code
+                                class="bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-yellow-btn font-bold">/{{ cmd }}</code>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
@@ -456,7 +458,8 @@
                     {% for cmd in ['ping', 'stats', 'userinfo', 'serverinfo', 'uptime'] %}
                     <div class="flex items-center justify-between">
                         <div>
-                            <code class="bg-gray-100 px-2 py-1 rounded text-yellow-btn">/{{ cmd }}</code>
+                            <code
+                                class="bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-yellow-btn font-bold">/{{ cmd }}</code>
                         </div>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"

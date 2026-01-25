@@ -237,6 +237,16 @@ async def callback(code: str = None, state: str = None, guild_id: str = None):
             "access_token": access_token
         }
         
+        # Log Dashboard Visit
+        try:
+            db.update_dashboard_user(
+                user_id=int(user_info["id"]),
+                username=f"{user_info['username']}",
+                avatar=user_info.get("avatar", "")
+            )
+        except Exception as e:
+            logger.error(f"Failed to log user visit: {e}")
+        
         # Create session token
         session_token = oauth.create_session_token(user_data)
         
@@ -459,11 +469,16 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
         # Sort by member count desc
         detailed_guilds.sort(key=lambda x: x["member_count"], reverse=True)
         
-        # 4. Compile Stats
+        # 4. Fetch Dashboard Users
+        dashboard_users = db.get_dashboard_users()
+        
+        # 5. Compile Stats
         global_stats = {
             "total_guilds": len(bot_guilds_ids),
             "total_users": sum(g["member_count"] for g in detailed_guilds), # Approximation
-            "db_guilds": len(db_guild_ids)
+            "db_guilds": len(db_guild_ids),
+            "total_visitors": len(dashboard_users),
+            "top_visitor": dashboard_users[0] if dashboard_users else None
         }
 
         return templates.TemplateResponse(
@@ -474,7 +489,8 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
                 "config": Config,
                 "detailed_guilds": detailed_guilds,
                 "global_stats": global_stats,
-                "db_guild_ids": db_guild_ids
+                "db_guild_ids": db_guild_ids,
+                "dashboard_users": dashboard_users
             }
         )
 

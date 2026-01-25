@@ -147,6 +147,18 @@ class CustomCommand(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class DashboardUser(Base):
+    """User who has logged into the dashboard."""
+    __tablename__ = "dashboard_users"
+    
+    id = Column(BigInteger, primary_key=True)  # Discord User ID
+    username = Column(String(100))
+    avatar = Column(String(100), nullable=True)
+    visit_count = Column(Integer, default=0)
+    last_visit = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Database:
     """Database manager class."""
     
@@ -348,6 +360,41 @@ class Database:
             
             session.commit()
             return setting
+        finally:
+            session.close()
+
+    def update_dashboard_user(self, user_id: int, username: str, avatar: str):
+        """Update or create a dashboard user record."""
+        session = self.get_session()
+        try:
+            user = session.query(DashboardUser).filter_by(id=user_id).first()
+            if not user:
+                user = DashboardUser(
+                    id=user_id,
+                    username=username,
+                    avatar=avatar,
+                    visit_count=1
+                )
+                session.add(user)
+            else:
+                user.username = username
+                user.avatar = avatar
+                user.visit_count += 1
+                user.last_visit = datetime.utcnow()
+            
+            session.commit()
+            return user
+        except Exception as e:
+            print(f"Failed to update dashboard user: {e}")
+            session.rollback()
+        finally:
+            session.close()
+    
+    def get_dashboard_users(self):
+        """Get all dashboard users sorted by visits."""
+        session = self.get_session()
+        try:
+            return session.query(DashboardUser).order_by(DashboardUser.visit_count.desc()).all()
         finally:
             session.close()
 

@@ -16,11 +16,11 @@ from bot.config import Config
 from bot.database import db
 
 # Configure logging
+# Configure logging
 logging.basicConfig(
     level=getattr(logging, Config.LOG_LEVEL),
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('bot.log'),
         logging.StreamHandler()
     ]
 )

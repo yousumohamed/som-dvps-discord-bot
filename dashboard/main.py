@@ -786,7 +786,7 @@ async def update_server_settings(
     guild_id: int,
     session_token: str = Cookie(None),
     welcome_enabled: bool = Form(False),
-    welcome_channel_id: int = Form(None),
+    welcome_channel_id: str = Form(None), # Changed to str to handle empty strings
     welcome_message: str = Form(None),
     welcome_image_url: str = Form(None),
     welcome_thumbnail_url: str = Form(None),
@@ -798,6 +798,10 @@ async def update_server_settings(
     user = require_auth(session_token)
     
     try:
+        # Parse welcome_channel_id
+        welcome_channel_int = None
+        if welcome_channel_id and welcome_channel_id.isdigit():
+            welcome_channel_int = int(welcome_channel_id)
         # Verify access using cache
         if "admin_guilds" in user:
             if guild_id not in user["admin_guilds"]:
@@ -818,7 +822,7 @@ async def update_server_settings(
         db.update_guild_settings(
             guild_id=guild_id,
             welcome_enabled=welcome_enabled,
-            welcome_channel_id=welcome_channel_id,
+            welcome_channel_id=welcome_channel_int,
             welcome_message=welcome_message if welcome_message else None,
             welcome_image_url=welcome_image_url if welcome_image_url else None,
             welcome_thumbnail_url=welcome_thumbnail_url if welcome_thumbnail_url else None,

@@ -2,7 +2,9 @@
 
 A professional, production-ready Discord moderation bot with a modern web dashboard built using Python, discord.py, FastAPI, and deployed on Vercel with Supabase.
 
-![Website Preview](https://raw.githubusercontent.com/yousumohamed/Python-discord-bot/main/public/readme-images/website.png)
+<div align="center">
+  <img src="public/readme-images/website.png" alt="Website Preview" width="800">
+</div>
 
 ## Features ✨
 
@@ -46,7 +48,9 @@ A professional, production-ready Discord moderation bot with a modern web dashbo
 - Full embed support
 
 ### Web Dashboard 🌐
-![Dashboard Preview](https://raw.githubusercontent.com/yousumohamed/Python-discord-bot/main/public/readme-images/Dashboard.png)
+<div align="center">
+  <img src="public/readme-images/Dashboard.png" alt="Dashboard Preview" width="700">
+</div>
 
 - Discord OAuth2 authentication
 - Server management interface
@@ -57,10 +61,14 @@ A professional, production-ready Discord moderation bot with a modern web dashbo
 - Modern, responsive UI with dark mode
 - Real-time configuration updates
 
-![Admin Dashboard](https://raw.githubusercontent.com/yousumohamed/Python-discord-bot/main/public/readme-images/Admin%20Dashboard.png)
+<div align="center">
+  <img src="public/readme-images/Admin Dashboard.png" alt="Admin Dashboard" width="700">
+</div>
 
 ### Documentation 📚
-![Documentation](https://raw.githubusercontent.com/yousumohamed/Python-discord-bot/main/public/readme-images/bot%20docs.png)
+<div align="center">
+  <img src="public/readme-images/bot docs.png" alt="Documentation" width="700">
+</div>
 
 - Comprehensive built-in documentation
 - Interactive guides for all features

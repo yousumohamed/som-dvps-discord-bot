@@ -70,5 +70,9 @@ class Config:
         return True
 
 
-# Validate configuration on import
-Config.validate()
+# Soft validation on import — do NOT raise here so Vercel/dashboard can start
+# even when bot-only env vars (DISCORD_TOKEN) are not set in Vercel.
+import os as _os
+_missing = [k for k in ("DISCORD_TOKEN", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET") if not _os.getenv(k)]
+if _missing:
+    print(f"[WARNING] Missing environment variables: {', '.join(_missing)}")

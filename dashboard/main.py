@@ -855,6 +855,121 @@ async def update_server_settings(
         raise HTTPException(status_code=500, detail="Failed to update settings")
 
 
+@app.get("/server/{guild_id}/ai-settings", response_class=HTMLResponse)
+async def ai_settings(
+    request: Request,
+    guild_id: int,
+    session_token: str = Cookie(None)
+):
+    """AI Chatbot settings page."""
+    try:
+        user = require_auth(session_token)
+        
+        # Verify access using cache if available
+        if "admin_guilds" in user:
+            if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            # Fallback for old sessions
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+            
+            if not guild:
+                raise HTTPException(status_code=403, detail="Access denied")
+            
+            has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+            if not has_admin:
+                raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
+        # Fetch guild info for display
+        guild = await fetch_guild_info(guild_id)
+        if not guild:
+             raise HTTPException(status_code=404, detail="Guild not found or bot not in guild")
+        
+        # Get guild settings
+        settings = db.get_guild_settings(guild_id)
+        # Fetch text channels for select box
+        channels = await fetch_guild_channels(guild_id)
+        
+        return templates.TemplateResponse(
+            "ai_settings.html",
+            {
+                "request": request,
+                "user": user,
+                "guild": guild,
+                "settings": settings,
+                "channels": channels,
+                "config": Config
+            }
+        )
+        
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
+        raise
+    except Exception as e:
+        logger.error(f"AI settings error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load AI settings")
+
+
+@app.post("/server/{guild_id}/ai-settings/update")
+async def update_ai_settings(
+    guild_id: int,
+    session_token: str = Cookie(None),
+    ai_enabled: bool = Form(False),
+    ai_channel_id: str = Form(None),
+    ai_model: str = Form("mistralai/mistral-7b-instruct"),
+    ai_system_prompt: str = Form("You are a helpful and friendly AI assistant inside a Discord server."),
+    ai_memory_enabled: bool = Form(False),
+    ai_memory_limit: int = Form(10)
+):
+    """Update AI Chatbot settings."""
+    user = require_auth(session_token)
+    
+    try:
+        ai_channel_int = None
+        if ai_channel_id and ai_channel_id.isdigit():
+            ai_channel_int = int(ai_channel_id)
+
+        # Verify access
+        if "admin_guilds" in user:
+            if guild_id not in user["admin_guilds"]:
+                raise HTTPException(status_code=403, detail="Access denied")
+        else:
+            guilds = await oauth.get_user_guilds(user["access_token"])
+            guild = next((g for g in guilds if int(g["id"]) == guild_id), None)
+            if not guild:
+                raise HTTPException(status_code=403, detail="Access denied")
+            has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
+            if not has_admin:
+                raise HTTPException(status_code=403, detail="Insufficient permissions")
+        
+        # Memory Limits Check
+        ai_memory_limit = max(1, min(ai_memory_limit, 50))
+                
+        # Update settings
+        db.update_guild_settings(
+            guild_id=guild_id,
+            ai_enabled=ai_enabled,
+            ai_channel_id=ai_channel_int,
+            ai_model=ai_model,
+            ai_system_prompt=ai_system_prompt,
+            ai_memory_enabled=ai_memory_enabled,
+            ai_memory_limit=ai_memory_limit
+        )
+        
+        logger.info(f"AI Settings updated for guild {guild_id} by user {user['id']}")
+        return RedirectResponse(f"/server/{guild_id}/ai-settings", status_code=303)
+        
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
+        raise e
+    except Exception as e:
+        logger.error(f"Settings update error: {e}")
+        return RedirectResponse(f"/server/{guild_id}/ai-settings?error=update_failed", status_code=303)
+
+
 @app.post("/server/{guild_id}/toggle-command")
 async def toggle_command(
     guild_id: int,

@@ -4,7 +4,7 @@ Uses SQLAlchemy for ORM with support for both SQLite and PostgreSQL.
 """
 
 from datetime import datetime
-from sqlalchemy import create_engine, Column, BigInteger, String, Boolean, DateTime, Text, Integer
+from sqlalchemy import create_engine, Column, BigInteger, String, Boolean, DateTime, Text, Integer, JSON
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 from bot.config import Config
@@ -31,9 +31,15 @@ class GuildSettings(Base):
     anti_spam_enabled = Column(Boolean, default=False)
     anti_link_enabled = Column(Boolean, default=False)
     embed_color = Column(String(10), default=hex(Config.EMBED_COLOR))
-    # Monitor columns removed
-
     
+    # AI Chatbot Settings
+    ai_enabled = Column(Boolean, default=False)
+    ai_channel_id = Column(BigInteger, nullable=True)
+    ai_model = Column(String(100), default="mistralai/mistral-7b-instruct")
+    ai_system_prompt = Column(Text, default="You are a helpful and friendly AI assistant inside a Discord server.")
+    ai_memory_enabled = Column(Boolean, default=True)
+    ai_memory_limit = Column(Integer, default=10)
+
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -158,6 +164,18 @@ class DashboardUser(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class UserMemory(Base):
+    """Stores chat history for AI memory, per user per guild."""
+    __tablename__ = "user_memory"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    guild_id = Column(BigInteger, nullable=False, index=True)
+    user_id = Column(BigInteger, nullable=False, index=True)
+    messages = Column(JSON, default=list)  # List of message dicts
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class Database:
     """Database manager class."""
     
@@ -206,6 +224,43 @@ class Database:
                     print("Migration successful.")
                 except Exception as e:
                     print(f"Migration failed (might exist): {e}")
+                    session.rollback()
+
+            # Check if ai_enabled exists
+            try:
+                session.execute(text("SELECT ai_enabled FROM guild_settings LIMIT 1"))
+            except Exception:
+                session.rollback()
+                print("Adding missing columns: AI Chatbot settings")
+                try:
+                    # SQLite fallback check
+                    if self.database_url.startswith("sqlite"):
+                        stmts = [
+                            "ALTER TABLE guild_settings ADD COLUMN ai_enabled BOOLEAN DEFAULT FALSE",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_channel_id BIGINT",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_model VARCHAR(100) DEFAULT 'mistralai/mistral-7b-instruct'",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_system_prompt TEXT DEFAULT 'You are a helpful and friendly AI assistant inside a Discord server.'",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_memory_enabled BOOLEAN DEFAULT TRUE",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_memory_limit INTEGER DEFAULT 10"
+                        ]
+                        for s in stmts:
+                            session.execute(text(s))
+                    else:
+                        # Postgres can do it in one
+                        stmt = """
+                        ALTER TABLE guild_settings 
+                        ADD COLUMN ai_enabled BOOLEAN DEFAULT FALSE,
+                        ADD COLUMN ai_channel_id BIGINT,
+                        ADD COLUMN ai_model VARCHAR(100) DEFAULT 'mistralai/mistral-7b-instruct',
+                        ADD COLUMN ai_system_prompt TEXT DEFAULT 'You are a helpful and friendly AI assistant inside a Discord server.',
+                        ADD COLUMN ai_memory_enabled BOOLEAN DEFAULT TRUE,
+                        ADD COLUMN ai_memory_limit INTEGER DEFAULT 10
+                        """
+                        session.execute(text(stmt))
+                    session.commit()
+                    print("AI Migration successful.")
+                except Exception as e:
+                    print(f"AI Migration failed: {e}")
                     session.rollback()
         finally:
             session.close()
@@ -394,6 +449,38 @@ class Database:
         session = self.get_session()
         try:
             return session.query(DashboardUser).order_by(DashboardUser.visit_count.desc()).all()
+        finally:
+            session.close()
+
+    def get_user_memory(self, guild_id: int, user_id: int):
+        """Get the memory messages for a specific user in a guild."""
+        session = self.get_session()
+        try:
+            mem = session.query(UserMemory).filter_by(guild_id=guild_id, user_id=user_id).first()
+            return mem.messages if mem else []
+        finally:
+            session.close()
+
+    def update_user_memory(self, guild_id: int, user_id: int, messages: list):
+        """Update or create user memory."""
+        session = self.get_session()
+        try:
+            mem = session.query(UserMemory).filter_by(guild_id=guild_id, user_id=user_id).first()
+            if not mem:
+                mem = UserMemory(guild_id=guild_id, user_id=user_id, messages=messages)
+                session.add(mem)
+            else:
+                mem.messages = messages
+            session.commit()
+        finally:
+            session.close()
+
+    def clear_user_memory(self, guild_id: int, user_id: int):
+        """Clear memory for a specific user in a guild."""
+        session = self.get_session()
+        try:
+            session.query(UserMemory).filter_by(guild_id=guild_id, user_id=user_id).delete()
+            session.commit()
         finally:
             session.close()
 

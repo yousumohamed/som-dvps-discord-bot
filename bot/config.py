@@ -18,6 +18,9 @@ class Config:
     DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
     DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
     
+    # OpenRouter API
+    OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+    
     # Database Settings
     _default_db_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bot.db")).replace("\\", "/")
     DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_default_db_path}")

@@ -136,6 +136,35 @@
     </div>
     {% endif %}
 
+    <!-- AI Chatbot Card -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-violet-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-violet-500/10 rounded-lg text-violet-500">
+                    <i class="fas fa-robot text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">AI Chatbot</h3>
+                </div>
+            </div>
+            <!-- Toggle -->
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" {% if settings.ai_enabled %}checked{% endif %} disabled class="sr-only peer">
+                <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-500">
+                </div>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Configure the OpenRouter AI chat assistant.
+        </p>
+        <a href="/server/{{ guild.id }}/ai-settings"
+            class="w-full py-2 px-4 rounded-lg bg-violet-500 text-white hover:bg-violet-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Settings
+        </a>
+    </div>
+
     <!-- Announcements Card (New) -->
     <div
         class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-orange-500/50">

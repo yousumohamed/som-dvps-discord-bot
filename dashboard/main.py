@@ -1576,25 +1576,10 @@ async def send_announcement(
     return RedirectResponse(f"/server/{guild_id}", status_code=303)
 
 
-import asyncio
-from bot.main import ModBot
-
 @app.on_event("startup")
 async def startup_event():
     """Run tasks on application startup."""
-    logger.info("Application starting up...")
-    
-    # Start Discord Bot in the same loop
-    logger.info("[STARTUP] Initializing Discord Bot...")
-    try:
-        bot = ModBot()
-        # Store bot instance on app state if needed later
-        app.state.bot = bot
-        # Run bot in background task
-        asyncio.create_task(bot.start(Config.DISCORD_TOKEN))
-        logger.info("[STARTUP] Bot task created.")
-    except Exception as e:
-        logger.error(f"[STARTUP] Failed to start bot: {e}")
+    logger.info("Dashboard application starting up...")
 
     # Run database migration
     try:

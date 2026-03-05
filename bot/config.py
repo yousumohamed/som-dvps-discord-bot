@@ -25,8 +25,8 @@ class Config:
     
     # Dashboard Settings
     DASHBOARD_SECRET_KEY = os.getenv("DASHBOARD_SECRET_KEY", "change-this-secret-key")
-    DASHBOARD_URL = os.getenv("DASHBOARD_URL", "http://localhost:8000")
-    REDIRECT_URI = os.getenv("REDIRECT_URI", "http://localhost:8000/callback")
+    DASHBOARD_URL = os.getenv("DASHBOARD_URL", "https://som-dvps.vercel.app/")
+    REDIRECT_URI = os.getenv("REDIRECT_URI", "https://som-dvps.vercel.app/callback")
     
     # Bot Settings
     BOT_PREFIX = os.getenv("BOT_PREFIX", "!")

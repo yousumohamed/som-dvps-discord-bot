@@ -71,5 +71,7 @@ If you want inputs (like `/say message:Hello`):
 ## 🔄 Updating Commands
 After adding code:
 1.  **Restart the bot**.
-2.  The commands will sync automatically. If you have `GUILD_ID` set in your `.env`, it will be instant. If not, it may take up to 1 hour globally.
+2.  The commands will sync automatically. If you have `GUILD_ID` set in your `.env`, it will be instant. If not, it may take up to 1 hour global
 
+
+```Hey its me jose.bot```

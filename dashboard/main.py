@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import uvicorn
 import sys
+import time
 from pathlib import Path
 import logging
 import httpx
@@ -133,8 +134,16 @@ async def fetch_guild_channels(guild_id: str):
     return []
 
 
+# Simple in-memory cache for bot guilds list (60-second TTL)
+# Avoids hammering Discord API on every /dashboard page load
+_bot_guilds_cache: dict = {"data": set(), "ts": 0.0}
+
 async def fetch_bot_guilds():
-    """Fetch all guilds the bot is currently in."""
+    """Fetch all guilds the bot is currently in (cached for 60s)."""
+    global _bot_guilds_cache
+    if time.time() - _bot_guilds_cache["ts"] < 60:
+        return _bot_guilds_cache["data"]
+
     url = "https://discord.com/api/v10/users/@me/guilds"
     headers = {
         "Authorization": f"Bot {Config.DISCORD_TOKEN}",
@@ -146,7 +155,9 @@ async def fetch_bot_guilds():
             response = await client.get(url, headers=headers)
             if response.status_code == 200:
                 guilds = response.json()
-                return {int(g["id"]) for g in guilds}
+                result = {int(g["id"]) for g in guilds}
+                _bot_guilds_cache = {"data": result, "ts": time.time()}
+                return result
         except Exception as e:
             logger.error(f"Failed to fetch bot guilds: {e}")
             

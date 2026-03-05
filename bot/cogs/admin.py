@@ -41,7 +41,10 @@ class Admin(commands.Cog):
                 "• `/toggleantispam` - Enable/disable anti-spam\n"
                 "• `/toggleantilink` - Enable/disable anti-link\n\n"
                 "**Dashboard:**\n"
-                f"Visit the web dashboard at {Config.DASHBOARD_URL} for more options!"
+                'Please visit "https://som-dvps.vercel.app/" for more options!'
+                "**Created by som-dvps**\n"
+                "• `/Created by som-dvps`"
+                "- Join our discord server https://discord.gg/wpgrKAQpmj"
             ),
             color=Config.EMBED_COLOR
         )

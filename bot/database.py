@@ -24,7 +24,6 @@ class GuildSettings(Base):
     welcome_message = Column(Text, nullable=True)
     welcome_image_url = Column(String, nullable=True)
     welcome_thumbnail_url = Column(String, nullable=True)
-    welcome_thumbnail_url = Column(String, nullable=True)
     welcome_enabled = Column(Boolean, default=False)
     welcome_embed_color = Column(String(10), default="#fef08a") # Added welcome color
     auto_role_id = Column(BigInteger, nullable=True)

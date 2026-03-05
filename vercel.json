@@ -6,6 +6,11 @@
       "use": "@vercel/python"
     }
   ],
+  "functions": {
+    "dashboard/main.py": {
+      "maxDuration": 30
+    }
+  },
   "routes": [
     {
       "src": "/favicon.ico",

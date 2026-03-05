@@ -3,7 +3,10 @@
   "builds": [
     {
       "src": "dashboard/main.py",
-      "use": "@vercel/python"
+      "use": "@vercel/python",
+      "config": {
+        "requirementsFile": "dashboard/requirements.txt"
+      }
     }
   ],
   "functions": {

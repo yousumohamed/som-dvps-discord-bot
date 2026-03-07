@@ -35,7 +35,7 @@ class GuildSettings(Base):
     # AI Chatbot Settings
     ai_enabled = Column(Boolean, default=False)
     ai_channel_id = Column(BigInteger, nullable=True)
-    ai_model = Column(String(100), default="mistralai/mistral-7b-instruct:free")
+    ai_model = Column(String(100), default="google/gemma-3-27b-it:free")
     ai_system_prompt = Column(Text, default="You are a helpful and friendly AI assistant inside a Discord server.")
     ai_memory_enabled = Column(Boolean, default=True)
     ai_memory_limit = Column(Integer, default=10)
@@ -238,7 +238,7 @@ class Database:
                         stmts = [
                             "ALTER TABLE guild_settings ADD COLUMN ai_enabled BOOLEAN DEFAULT FALSE",
                             "ALTER TABLE guild_settings ADD COLUMN ai_channel_id BIGINT",
-                            "ALTER TABLE guild_settings ADD COLUMN ai_model VARCHAR(100) DEFAULT 'mistralai/mistral-7b-instruct:free'",
+                            "ALTER TABLE guild_settings ADD COLUMN ai_model VARCHAR(100) DEFAULT 'google/gemma-3-27b-it:free'",
                             "ALTER TABLE guild_settings ADD COLUMN ai_system_prompt TEXT DEFAULT 'You are a helpful and friendly AI assistant inside a Discord server.'",
                             "ALTER TABLE guild_settings ADD COLUMN ai_memory_enabled BOOLEAN DEFAULT TRUE",
                             "ALTER TABLE guild_settings ADD COLUMN ai_memory_limit INTEGER DEFAULT 10"

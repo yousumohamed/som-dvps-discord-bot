@@ -42,7 +42,7 @@ class AIChatbot(commands.Cog):
                     r = await client.post(
                         "https://openrouter.ai/api/v1/chat/completions",
                         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                        json={"model": "mistralai/mistral-7b-instruct:free",
+                        json={"model": "google/gemma-3-27b-it:free",
                               "messages": [{"role": "user", "content": "Say hi."}]}
                     )
                 if r.status_code == 200:
@@ -99,7 +99,7 @@ class AIChatbot(commands.Cog):
         if not api_key:
             return "❌ OPENROUTER_API_KEY missing on Discloud. Type `!aitest` to debug."
 
-        model = (settings.ai_model or "mistralai/mistral-7b-instruct:free").strip()
+        model = (settings.ai_model or "google/gemma-3-27b-it:free").strip()
         system_prompt = (settings.ai_system_prompt or "You are a helpful assistant.").strip()
         limit = max(1, int(settings.ai_memory_limit or 10))
 

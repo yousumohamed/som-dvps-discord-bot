@@ -3,7 +3,6 @@ from discord.ext import commands
 import httpx
 import logging
 import os
-from bot.database import db
 
 logger = logging.getLogger(__name__)
 
@@ -11,13 +10,73 @@ logger = logging.getLogger(__name__)
 class AIChatbot(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.db = db
-        # 1 message per 5 seconds per user cooldown
         self.cooldowns = commands.CooldownMapping.from_cooldown(1, 5.0, commands.BucketType.user)
 
+    # ─────────────────────────────────────────────────────────────────
+    # DEBUG COMMAND — type !aitest in any channel to diagnose problems
+    # ─────────────────────────────────────────────────────────────────
+    @commands.command(name="aitest")
+    @commands.is_owner()
+    async def ai_test(self, ctx):
+        """Owner-only debug command to test AI system end to end."""
+        lines = []
+
+        # 1. Check API key
+        api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+        if api_key:
+            lines.append(f"✅ OPENROUTER_API_KEY loaded: `{api_key[:12]}...{api_key[-6:]}`")
+        else:
+            lines.append("❌ OPENROUTER_API_KEY is **MISSING** from environment!")
+
+        # 2. Check DB settings
+        from bot.database import db
+        settings = db.get_guild_settings(ctx.guild.id)
+        lines.append(f"✅ DB ai_enabled: `{settings.ai_enabled}`")
+        lines.append(f"✅ DB ai_channel_id: `{settings.ai_channel_id}`")
+        lines.append(f"✅ DB ai_model: `{settings.ai_model}`")
+
+        # 3. Check channel
+        if settings.ai_channel_id:
+            ch = ctx.guild.get_channel(int(settings.ai_channel_id))
+            if ch:
+                lines.append(f"✅ AI channel found: `#{ch.name}` (ID: {ch.id})")
+            else:
+                lines.append(f"❌ Channel ID `{settings.ai_channel_id}` not found in this server!")
+        else:
+            lines.append("❌ No AI channel set in database!")
+
+        # 4. Test actual API call
+        if api_key:
+            try:
+                async with httpx.AsyncClient(timeout=20.0) as client:
+                    res = await client.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers={
+                            "Authorization": f"Bearer {api_key}",
+                            "Content-Type": "application/json"
+                        },
+                        json={
+                            "model": settings.ai_model or "mistralai/mistral-7b-instruct:free",
+                            "messages": [{"role": "user", "content": "Say hi in one word."}]
+                        }
+                    )
+                if res.status_code == 200:
+                    reply = res.json()["choices"][0]["message"]["content"]
+                    lines.append(f"✅ OpenRouter API works! Test reply: `{reply[:80]}`")
+                else:
+                    err = res.json().get("error", {}).get("message", res.text[:200])
+                    lines.append(f"❌ OpenRouter API Error `{res.status_code}`: {err}")
+            except Exception as e:
+                lines.append(f"❌ API call failed: `{e}`")
+
+        await ctx.send("\n".join(lines))
+
+    # ─────────────────────────────────────────────────────────────────
+    # AI MESSAGE LISTENER
+    # ─────────────────────────────────────────────────────────────────
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        # Ignore bot messages
+        # Ignore bots
         if message.author.bot:
             return
 
@@ -25,120 +84,111 @@ class AIChatbot(commands.Cog):
         if not message.guild:
             return
 
-        settings = self.db.get_guild_settings(message.guild.id)
+        from bot.database import db
+        settings = db.get_guild_settings(message.guild.id)
 
-        # Check if AI is enabled and channel matches
-        if not settings.ai_enabled or not settings.ai_channel_id:
+        # AI must be enabled
+        if not settings.ai_enabled:
             return
 
-        if message.channel.id != settings.ai_channel_id:
+        # Must have a channel configured
+        if not settings.ai_channel_id:
             return
 
-        # Check cooldown
+        # Must be the right channel
+        if message.channel.id != int(settings.ai_channel_id):
+            return
+
+        # Cooldown check
         bucket = self.cooldowns.get_bucket(message)
         retry_after = bucket.update_rate_limit()
         if retry_after:
             await message.reply(
-                f"⏳ Please wait {retry_after:.1f}s before talking to the AI again.",
+                f"⏳ Please wait `{retry_after:.1f}s` before talking to the AI again.",
                 delete_after=3.0
             )
             return
 
-        # Show typing indicator while processing
         async with message.channel.typing():
             try:
-                response = await self.generate_ai_response(message, settings)
-
-                # Discord has a 2000 character limit per message
+                response = await self._call_openrouter(message, settings)
                 if len(response) > 2000:
                     for i in range(0, len(response), 1990):
                         await message.reply(response[i:i+1990])
                 else:
                     await message.reply(response)
-
             except Exception as e:
-                logger.error(f"AI response error: {e}", exc_info=True)
-                await message.reply(f"❌ Internal error: `{type(e).__name__}: {e}`")
+                logger.error(f"[AI] Unexpected error: {e}", exc_info=True)
+                await message.reply(f"❌ Unexpected error: `{type(e).__name__}: {e}`")
 
-    async def generate_ai_response(self, message: discord.Message, settings) -> str:
-        # --- Always read API key fresh from environment (NOT from Config class variable) ---
+    async def _call_openrouter(self, message: discord.Message, settings) -> str:
+        from bot.database import db
+
+        # Always read key fresh from env — NOT from cached Config class variable
         api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+        logger.info(f"[AI] API key present: {bool(api_key)}")
+
         if not api_key:
             return (
-                "❌ **OPENROUTER_API_KEY is not set!**\n"
-                "Go to your **Discloud panel → Environment Variables** and add:\n"
-                "```\nOPENROUTER_API_KEY = sk-or-v1-your-key-here\n```\n"
-                "Then **restart the bot**."
+                "❌ **OPENROUTER_API_KEY is not set on Discloud!**\n"
+                "Run `!aitest` as the bot owner to debug, or check your Discloud `.env` file."
             )
 
-        # Sanitize model — ensure it's a string and not empty
         model = (settings.ai_model or "mistralai/mistral-7b-instruct:free").strip()
-        if not model:
-            model = "mistralai/mistral-7b-instruct:free"
+        system_prompt = (settings.ai_system_prompt or "You are a helpful assistant.").strip()
+        limit = max(1, int(settings.ai_memory_limit or 10))
 
-        # Build message history
+        # Build messages
         messages_to_send = []
         if settings.ai_memory_enabled:
-            history = self.db.get_user_memory(message.guild.id, message.author.id)
+            history = db.get_user_memory(message.guild.id, message.author.id)
             if isinstance(history, list):
                 messages_to_send.extend(history)
 
-        # Add current user message
         messages_to_send.append({"role": "user", "content": message.clean_content})
 
-        # Trim to memory limit
-        limit = max(1, int(settings.ai_memory_limit or 10))
         if len(messages_to_send) > limit:
             messages_to_send = messages_to_send[-limit:]
 
-        # Build final payload with system prompt at the top
-        system_prompt = (settings.ai_system_prompt or "You are a helpful assistant.").strip()
         api_messages = [{"role": "system", "content": system_prompt}] + messages_to_send
 
-        url = "https://openrouter.ai/api/v1/chat/completions"
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://som-dvps.vercel.app",
-            "X-Title": "Som DVPS Discord Bot"
-        }
-        payload = {
-            "model": model,
-            "messages": api_messages
-        }
-
-        logger.info(f"[AI] Sending to OpenRouter | Guild: {message.guild.id} | Model: {model} | Messages: {len(api_messages)}")
+        logger.info(f"[AI] Calling OpenRouter | model={model} | msgs={len(api_messages)} | guild={message.guild.id}")
 
         async with httpx.AsyncClient(timeout=40.0) as client:
-            res = await client.post(url, headers=headers, json=payload)
+            res = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://som-dvps.vercel.app",
+                    "X-Title": "Som DVPS Discord Bot"
+                },
+                json={"model": model, "messages": api_messages}
+            )
 
         logger.info(f"[AI] OpenRouter response: HTTP {res.status_code}")
 
         if res.status_code != 200:
             try:
-                error_data = res.json()
-                error_msg = error_data.get("error", {}).get("message", res.text[:300])
+                error_msg = res.json().get("error", {}).get("message", res.text[:300])
             except Exception:
                 error_msg = res.text[:300]
             return (
-                f"❌ **OpenRouter Error ({res.status_code}):** {error_msg}\n\n"
-                f"**Model used:** `{model}`\n"
-                f"💡 Make sure your model name is correct and includes `:free` if using a free model."
+                f"❌ **OpenRouter Error ({res.status_code}):** {error_msg}\n"
+                f"Model: `{model}` — make sure it ends with `:free` for free models."
             )
 
         try:
-            data = res.json()
-            response_text = data["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, Exception) as e:
-            logger.error(f"[AI] Failed to parse OpenRouter response: {e} | Body: {res.text[:500]}")
-            return f"❌ Unexpected response from OpenRouter: `{res.text[:300]}`"
+            response_text = res.json()["choices"][0]["message"]["content"]
+        except Exception as e:
+            return f"❌ Failed to parse response: `{e}` | Body: `{res.text[:200]}`"
 
-        # Save to memory
+        # Save memory
         if settings.ai_memory_enabled:
             messages_to_send.append({"role": "assistant", "content": response_text})
             if len(messages_to_send) > limit:
                 messages_to_send = messages_to_send[-limit:]
-            self.db.update_user_memory(message.guild.id, message.author.id, messages_to_send)
+            db.update_user_memory(message.guild.id, message.author.id, messages_to_send)
 
         return response_text
 

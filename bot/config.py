@@ -18,8 +18,13 @@ class Config:
     DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
     DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
     
-    # OpenRouter API
-    OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+    # OpenRouter API — read dynamically so Discloud env vars are always picked up
+    @classmethod
+    def get_openrouter_key(cls) -> str:
+        return os.getenv("OPENROUTER_API_KEY", "")
+    
+    # Keep the attribute for backwards compatibility  
+    OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
     
     # Database Settings
     _default_db_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bot.db")).replace("\\", "/")

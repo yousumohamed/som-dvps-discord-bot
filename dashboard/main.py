@@ -903,22 +903,36 @@ async def ai_settings(
 
 @app.post("/server/{guild_id}/ai-settings/update")
 async def update_ai_settings(
+    request: Request,
     guild_id: int,
-    session_token: str = Cookie(None),
-    ai_enabled: bool = Form(False),
-    ai_channel_id: str = Form(None),
-    ai_model: str = Form("mistralai/mistral-7b-instruct"),
-    ai_system_prompt: str = Form("You are a helpful and friendly AI assistant inside a Discord server."),
-    ai_memory_enabled: bool = Form(False),
-    ai_memory_limit: int = Form(10)
+    session_token: str = Cookie(None)
 ):
     """Update AI Chatbot settings."""
     user = require_auth(session_token)
     
     try:
-        ai_channel_int = None
-        if ai_channel_id and ai_channel_id.isdigit():
-            ai_channel_int = int(ai_channel_id)
+        # Read raw form — HTML checkboxes only POST when checked (no 'false' value)
+        form = await request.form()
+        
+        # Booleans: present in form = True, missing = False
+        ai_enabled = form.get("ai_enabled") == "true"
+        ai_memory_enabled = form.get("ai_memory_enabled") == "true"
+        
+        # Channel ID
+        ai_channel_id = form.get("ai_channel_id", "").strip()
+        ai_channel_int = int(ai_channel_id) if ai_channel_id and ai_channel_id.isdigit() else None
+        
+        # Model — fallback to safe free model if blank
+        ai_model = form.get("ai_model", "").strip() or "mistralai/mistral-7b-instruct:free"
+        
+        # System prompt
+        ai_system_prompt = form.get("ai_system_prompt", "You are a helpful and friendly AI assistant.").strip()
+        
+        # Memory limit
+        try:
+            ai_memory_limit = max(1, min(int(form.get("ai_memory_limit", 10)), 50))
+        except (ValueError, TypeError):
+            ai_memory_limit = 10
 
         # Verify access
         if "admin_guilds" in user:
@@ -932,9 +946,6 @@ async def update_ai_settings(
             has_admin = (int(guild.get("permissions", 0)) & 0x8) or guild.get("owner", False)
             if not has_admin:
                 raise HTTPException(status_code=403, detail="Insufficient permissions")
-        
-        # Memory Limits Check
-        ai_memory_limit = max(1, min(ai_memory_limit, 50))
                 
         # Update settings
         db.update_guild_settings(
@@ -947,7 +958,7 @@ async def update_ai_settings(
             ai_memory_limit=ai_memory_limit
         )
         
-        logger.info(f"AI Settings updated for guild {guild_id} by user {user['id']}")
+        logger.info(f"AI Settings updated for guild {guild_id} by user {user['id']} | enabled={ai_enabled} | model={ai_model} | channel={ai_channel_int}")
         return RedirectResponse(f"/server/{guild_id}/ai-settings", status_code=303)
         
     except HTTPException as e:

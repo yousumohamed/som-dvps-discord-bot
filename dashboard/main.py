@@ -431,6 +431,19 @@ async def docs_webhooks(request: Request):
     )
 
 
+@app.get("/docs/ai-chatbot", response_class=HTMLResponse)
+async def docs_ai_chatbot(request: Request):
+    """Documentation - AI Chatbot page."""
+    return templates.TemplateResponse(
+        "docs_ai_chatbot.html",
+        {
+            "request": request,
+            "config": Config,
+            "active_page": "ai-chatbot"
+        }
+    )
+
+
 @app.get("/docs", response_class=HTMLResponse)
 async def docs_redirect():
     """Redirect /docs to /docs/introduction."""

@@ -566,7 +566,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
                 
                 admin_stats = {
                     "total_guilds": total_guilds,
-                    "total_users": total_users
+                    "total_users": f"{total_users:,}" if isinstance(total_users, (int, float)) else total_users
                 }
             except Exception as e:
                 logger.error(f"Failed to calculate admin stats: {e}")

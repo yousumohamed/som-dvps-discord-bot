@@ -560,20 +560,9 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
                     # Fallback to API calls (if separate process)
                     import asyncio
                     total_guilds = len(bot_guilds)
-                    total_users = 0
-                    
-                    # Fetch counts in parallel (capped at first 50 to avoid crazy timeouts)
-                    # For larger bots, you really should store this in the DB
-                    tasks = []
-                    for gid in list(bot_guilds)[:50]: 
-                        tasks.append(fetch_guild_info(gid, with_counts=True))
-                    
-                    if tasks:
-                        results = await asyncio.gather(*tasks, return_exceptions=True)
-                        for res in results:
-                            if isinstance(res, dict):
-                                # approximate_member_count comes with with_counts=true
-                                total_users += res.get("approximate_member_count", 0)
+                    # We skip live-fetching member counts for 50 guilds here to avoid Vercel timeouts & rate limits.
+                    # It was causing the dashboard to hang or reload for the owner.
+                    total_users = "Check /admin" 
                 
                 admin_stats = {
                     "total_guilds": total_guilds,

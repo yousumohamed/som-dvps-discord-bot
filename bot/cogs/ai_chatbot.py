@@ -96,7 +96,14 @@ class AIChatbot(commands.Cog):
 
         async with httpx.AsyncClient() as client:
             res = await client.post(url, headers=headers, json=payload, timeout=30.0)
-            res.raise_for_status()
+            if res.status_code != 200:
+                try:
+                    error_data = res.json()
+                    error_msg = error_data.get("error", {}).get("message", res.text)
+                    return f"❌ **OpenRouter API Error ({res.status_code}):** {error_msg}"
+                except Exception:
+                    return f"❌ **OpenRouter API Error:** HTTP {res.status_code}"
+            
             data = res.json()
             response_text = data["choices"][0]["message"]["content"]
 

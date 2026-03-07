@@ -10,14 +10,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY . .
 
-# Create volume for database
-# VOLUME ["/app/data"]
-
-# Expose dashboard port
-EXPOSE 8000
-
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 
-# Default command (can be overridden in docker-compose)
-CMD ["python", "run.py"]
+# Run only the Discord bot (NOT run.py which also loads the dashboard)
+CMD ["python", "bot/main.py"]

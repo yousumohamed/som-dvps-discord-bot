@@ -578,7 +578,10 @@ async def toggle_dashboard_admin(
         success = db.set_user_admin(target_user_id, is_admin_bool)
         if success:
             action_verb = "Granted" if is_admin_bool else "Revoked"
-            track_dashboard_action(user, f"Toggled Admin Permission", f"{action_verb} admin privileges for user ID {target_user_id}")
+            # Try to get the target user's username for a friendly log message
+            target_db_user = db.get_dashboard_user(target_user_id)
+            target_label = target_db_user.username if target_db_user else f"User ID {target_user_id}"
+            track_dashboard_action(user, "Toggled Admin Permission", f"{action_verb} admin privileges for @{target_label} (ID: {target_user_id})")
             return JSONResponse({"status": "success", "user_id": target_user_id, "is_admin": is_admin})
         else:
             return JSONResponse({"status": "error", "message": "Failed to update user in DB"}, status_code=500)

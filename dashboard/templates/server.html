@@ -110,7 +110,7 @@
         </a>
     </div>
 
-    {% if config.OWNER_ID and user.id|string == config.OWNER_ID %}
+    {% if user.id|string in config.ADMIN_IDS %}
     <!-- Custom Commands Card (New) -->
     <div
         class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-green-500/50">

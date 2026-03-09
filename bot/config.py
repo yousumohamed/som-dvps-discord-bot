@@ -44,6 +44,11 @@ class Config:
     GUILD_ID = os.getenv("GUILD_ID")  # For instant command sync in dev
     OWNER_ID = os.getenv("OWNER_ID")  # Restrict dashboard to this user ID
     
+    # List of user IDs that have admin access to the dashboard
+    ADMIN_IDS = {"1277939197461925961"}
+    if OWNER_ID:
+        ADMIN_IDS.add(str(OWNER_ID))
+    
     # OAuth2 Settings
     OAUTH2_CLIENT_ID = DISCORD_CLIENT_ID
     OAUTH2_CLIENT_SECRET = DISCORD_CLIENT_SECRET

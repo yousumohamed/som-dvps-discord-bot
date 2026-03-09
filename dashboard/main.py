@@ -456,9 +456,9 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
     try:
         user = require_auth(session_token)
         
-        # Verify Owner
-        if str(user["id"]) != str(Config.OWNER_ID):
-            raise HTTPException(status_code=403, detail="Admin access restricted to Bot Owner")
+        # Verify Admin access
+        if str(user["id"]) not in Config.ADMIN_IDS:
+            raise HTTPException(status_code=403, detail="Admin access restricted to Bot Admins")
             
         # 1. Fetch live bot guilds
         bot_guilds_ids = await fetch_bot_guilds()
@@ -561,9 +561,9 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
         # Get IDs of guilds the bot is actually in (from Discord API)
         bot_guilds = await fetch_bot_guilds()
         
-        # Admin Stats (Global) - Only for Owner
+        # Admin Stats (Global) - Only for Admins
         admin_stats = None
-        if str(user["id"]) == str(Config.OWNER_ID):
+        if str(user["id"]) in Config.ADMIN_IDS:
             try:
                 # Try to use app.state.bot first (if shared process)
                 if hasattr(app.state, "bot") and app.state.bot.guilds:
@@ -1110,9 +1110,9 @@ async def server_custom_commands(request: Request, guild_id: int, session_token:
     try:
         user = require_auth(session_token)
         
-        # OWNER RESTRICTION
-        if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
-             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
+        # ADMIN RESTRICTION
+        if str(user["id"]) not in Config.ADMIN_IDS:
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
 
         guild = await fetch_guild_info(guild_id)
         
@@ -1160,9 +1160,9 @@ async def create_custom_command(
     """Create a custom command."""
     user = require_auth(session_token)
     
-    # OWNER RESTRICTION
-    if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
-             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
+    # ADMIN RESTRICTION
+    if str(user["id"]) not in Config.ADMIN_IDS:
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
     
     # Verify access logic (reused)
     if "admin_guilds" in user and guild_id not in user["admin_guilds"]:
@@ -1215,9 +1215,9 @@ async def delete_custom_command(
     """Delete a custom command."""
     user = require_auth(session_token)
     
-    # OWNER RESTRICTION
-    if Config.OWNER_ID and str(user["id"]) != str(Config.OWNER_ID):
-             raise HTTPException(status_code=403, detail="Custom Commands are restricted to the bot owner.")
+    # ADMIN RESTRICTION
+    if str(user["id"]) not in Config.ADMIN_IDS:
+             raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
 
     # Access Check
     if "admin_guilds" in user and guild_id not in user["admin_guilds"]:

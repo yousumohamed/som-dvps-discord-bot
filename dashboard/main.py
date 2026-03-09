@@ -546,18 +546,21 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
 @app.post("/admin/users/{target_user_id}/toggle-admin")
 async def toggle_dashboard_admin(
     target_user_id: int,
-    is_admin: bool = Form(...),
+    is_admin: str = Form(...),
     session_token: str = Cookie(None)
 ):
     """Toggle a dashboard user's admin status. Restricted to the absolute Owner."""
     try:
         user = require_auth(session_token)
         
+        # Handle string booleans perfectly
+        is_admin_bool = is_admin.lower() in ["true", "1", "yes", "on"]
+        
         # Verify access: ONLY the owner can give/remove admin permissions
         if str(user["id"]) != str(Config.OWNER_ID):
             return JSONResponse({"status": "error", "message": "Only the bot owner can assign admin permissions"}, status_code=403)
             
-        success = db.set_user_admin(target_user_id, is_admin)
+        success = db.set_user_admin(target_user_id, is_admin_bool)
         if success:
             return JSONResponse({"status": "success", "user_id": target_user_id, "is_admin": is_admin})
         else:

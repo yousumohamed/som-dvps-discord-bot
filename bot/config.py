@@ -45,7 +45,7 @@ class Config:
     OWNER_ID = os.getenv("OWNER_ID")  # Restrict dashboard to this user ID
     
     # List of user IDs that have admin access to the dashboard
-    ADMIN_IDS = {"1277939197461925961", "1201450011012104226"}
+    ADMIN_IDS = set()
     if OWNER_ID:
         ADMIN_IDS.add(str(OWNER_ID))
     

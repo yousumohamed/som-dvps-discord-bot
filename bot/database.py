@@ -159,6 +159,7 @@ class DashboardUser(Base):
     id = Column(BigInteger, primary_key=True)  # Discord User ID
     username = Column(String(100))
     avatar = Column(String(100), nullable=True)
+    is_admin = Column(Boolean, default=False)
     visit_count = Column(Integer, default=0)
     last_visit = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -261,6 +262,21 @@ class Database:
                     print("AI Migration successful.")
                 except Exception as e:
                     print(f"AI Migration failed: {e}")
+                    session.rollback()
+
+            # Check if is_admin exists in dashboard_users
+            try:
+                session.execute(text("SELECT is_admin FROM dashboard_users LIMIT 1"))
+            except Exception:
+                session.rollback()
+                print("Adding missing column: is_admin to dashboard_users")
+                try:
+                    stmt = "ALTER TABLE dashboard_users ADD COLUMN is_admin BOOLEAN DEFAULT FALSE"
+                    session.execute(text(stmt))
+                    session.commit()
+                    print("Admin Migration successful.")
+                except Exception as e:
+                    print(f"Admin Migration failed: {e}")
                     session.rollback()
         finally:
             session.close()
@@ -449,6 +465,31 @@ class Database:
         session = self.get_session()
         try:
             return session.query(DashboardUser).order_by(DashboardUser.visit_count.desc()).all()
+        finally:
+            session.close()
+
+    def get_dashboard_user(self, user_id: int):
+        """Get a specific dashboard user."""
+        session = self.get_session()
+        try:
+            return session.query(DashboardUser).filter_by(id=user_id).first()
+        finally:
+            session.close()
+
+    def set_user_admin(self, user_id: int, is_admin: bool):
+        """Update a user's admin status."""
+        session = self.get_session()
+        try:
+            user = session.query(DashboardUser).filter_by(id=user_id).first()
+            if user:
+                user.is_admin = is_admin
+                session.commit()
+                return True
+            return False
+        except Exception as e:
+            print(f"Failed to set user admin: {e}")
+            session.rollback()
+            return False
         finally:
             session.close()
 

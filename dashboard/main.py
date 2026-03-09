@@ -78,16 +78,17 @@ def require_auth(session_token: str = Cookie(None)):
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
     
-    # Update last visit time (fire and forget / async-ish)
+    # Update last visit time & check admin status
     try:
-        db.update_dashboard_user(
+        db_user = db.update_dashboard_user(
             user_id=int(user["id"]),
             username=user["username"],
             avatar=user.get("avatar", "")
         )
+        user["is_admin"] = bool(str(user["id"]) in Config.ADMIN_IDS) or bool(db_user and getattr(db_user, 'is_admin', False))
     except Exception:
         # Don't fail request if tracking fails
-        pass
+        user["is_admin"] = str(user["id"]) in Config.ADMIN_IDS
         
     return user
 
@@ -457,7 +458,7 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
         user = require_auth(session_token)
         
         # Verify Admin access
-        if str(user["id"]) not in Config.ADMIN_IDS:
+        if not user.get("is_admin"):
             raise HTTPException(status_code=403, detail="Admin access restricted to Bot Admins")
             
         # 1. Fetch live bot guilds
@@ -540,6 +541,30 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail="Admin Dashboard Failed")
+        
+
+@app.post("/admin/users/{target_user_id}/toggle-admin")
+async def toggle_dashboard_admin(
+    target_user_id: int,
+    is_admin: bool = Form(...),
+    session_token: str = Cookie(None)
+):
+    """Toggle a dashboard user's admin status. Restricted to the absolute Owner."""
+    try:
+        user = require_auth(session_token)
+        
+        # Verify access: ONLY the owner can give/remove admin permissions
+        if str(user["id"]) != str(Config.OWNER_ID):
+            return JSONResponse({"status": "error", "message": "Only the bot owner can assign admin permissions"}, status_code=403)
+            
+        success = db.set_user_admin(target_user_id, is_admin)
+        if success:
+            return JSONResponse({"status": "success", "user_id": target_user_id, "is_admin": is_admin})
+        else:
+            return JSONResponse({"status": "error", "message": "Failed to update user in DB"}, status_code=500)
+    except Exception as e:
+        logger.error(f"Failed to toggle admin: {e}")
+        return JSONResponse({"status": "error", "message": str(e)}, status_code=500)
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -563,7 +588,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
         
         # Admin Stats (Global) - Only for Admins
         admin_stats = None
-        if str(user["id"]) in Config.ADMIN_IDS:
+        if user.get("is_admin"):
             try:
                 # Try to use app.state.bot first (if shared process)
                 if hasattr(app.state, "bot") and app.state.bot.guilds:
@@ -1111,7 +1136,7 @@ async def server_custom_commands(request: Request, guild_id: int, session_token:
         user = require_auth(session_token)
         
         # ADMIN RESTRICTION
-        if str(user["id"]) not in Config.ADMIN_IDS:
+        if not user.get("is_admin"):
              raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
 
         guild = await fetch_guild_info(guild_id)
@@ -1161,7 +1186,7 @@ async def create_custom_command(
     user = require_auth(session_token)
     
     # ADMIN RESTRICTION
-    if str(user["id"]) not in Config.ADMIN_IDS:
+    if not user.get("is_admin"):
              raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
     
     # Verify access logic (reused)
@@ -1216,7 +1241,7 @@ async def delete_custom_command(
     user = require_auth(session_token)
     
     # ADMIN RESTRICTION
-    if str(user["id"]) not in Config.ADMIN_IDS:
+    if not user.get("is_admin"):
              raise HTTPException(status_code=403, detail="Custom Commands are restricted to bot admins.")
 
     # Access Check

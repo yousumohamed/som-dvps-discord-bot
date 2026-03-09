@@ -125,6 +125,7 @@
                             <th class="px-6 py-3 font-semibold">User</th>
                             <th class="px-6 py-3 font-semibold">ID</th>
                             <th class="px-6 py-3 font-semibold text-center">Visits</th>
+                            <th class="px-6 py-3 font-semibold text-center">Role</th>
                             <th class="px-6 py-3 font-semibold text-right">Last Visit</th>
                         </tr>
                     </thead>
@@ -146,6 +147,26 @@
                             </td>
                             <td class="px-6 py-3 text-xs text-gray-500">{{ u.id }}</td>
                             <td class="px-6 py-3 text-center font-bold text-black dark:text-white">{{ u.visit_count }}
+                            </td>
+                            <td class="px-6 py-3 text-center">
+                                {% if user.id|string == config.OWNER_ID and u.id|string != config.OWNER_ID %}
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" onchange="toggleAdmin('{{ u.id }}', this.checked)"
+                                        class="sr-only peer" {% if u.is_admin or u.id|string in config.ADMIN_IDS
+                                        %}checked{% endif %}>
+                                    <div
+                                        class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-green-500">
+                                    </div>
+                                </label>
+                                {% else %}
+                                {% if u.id|string == config.OWNER_ID or u.id|string in config.ADMIN_IDS or u.is_admin %}
+                                <span
+                                    class="text-xs font-bold text-yellow-btn bg-yellow-btn/10 px-2 py-1 rounded">Admin</span>
+                                {% else %}
+                                <span
+                                    class="text-xs font-bold text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">User</span>
+                                {% endif %}
+                                {% endif %}
                             </td>
                             <td class="px-6 py-3 text-right text-xs text-gray-500">{{ u.last_visit.strftime('%Y-%m-%d
                                 %H:%M') }}</td>
@@ -244,4 +265,32 @@
     </div>
 
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function toggleAdmin(userId, isAdmin) {
+        const formData = new FormData();
+        formData.append('is_admin', isAdmin);
+
+        try {
+            const response = await fetch(`/admin/users/${userId}/toggle-admin`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            if (response.ok && data.status === "success") {
+                console.log(`User ${userId} admin status set to ${isAdmin}`);
+            } else {
+                throw new Error(data.message || 'Unknown error occurred');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to update admin permissions: ' + error.message);
+            // Revert the checkbox visually if backend update failed
+            event.target.checked = !isAdmin;
+        }
+    }
+</script>
 {% endblock %}

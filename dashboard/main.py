@@ -592,13 +592,13 @@ async def toggle_dashboard_admin(
 
 @app.get("/admin/logs", response_class=HTMLResponse)
 async def admin_action_logs(request: Request, session_token: str = Cookie(None)):
-    """View the dashboard action audit logs (Owner/Admin Only)."""
+    """View the dashboard action audit logs (Owner ONLY)."""
     try:
         user = require_auth(session_token)
         
-        # Verify Admin access
-        if not user.get("is_admin"):
-            raise HTTPException(status_code=403, detail="Admin access restricted")
+        # OWNER ONLY — admins cannot see this
+        if str(user["id"]) != str(Config.OWNER_ID):
+            raise HTTPException(status_code=403, detail="Audit logs are restricted to the bot owner only")
             
         logs = db.get_dashboard_logs(limit=200)
 

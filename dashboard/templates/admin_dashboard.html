@@ -17,10 +17,12 @@
                 class="px-4 py-2 border border-gray-300 dark:border-white/10 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-white-bg dark:hover:bg-white/5 transition-colors">
                 Back to User Dashboard
             </a>
+            {% if user.id|string == config.OWNER_ID %}
             <a href="/admin/logs"
                 class="px-4 py-2 bg-blue-500/10 text-blue-500 font-bold rounded-lg hover:bg-blue-500/20 transition-colors flex items-center">
                 <i class="fas fa-clipboard-list mr-2"></i> Audit Logs
             </a>
+            {% endif %}
             <button onclick="location.reload()" class="btn-primary px-4 py-2 rounded-lg font-bold text-black shadow-lg">
                 <i class="fas fa-sync-alt mr-2"></i>Refresh Data
             </button>

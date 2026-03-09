@@ -177,6 +177,19 @@ class UserMemory(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class DashboardActionLog(Base):
+    """Audit logs for actions performed in the dashboard."""
+    __tablename__ = "dashboard_logs"
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(BigInteger, nullable=False, index=True)
+    username = Column(String(100), nullable=False)
+    action = Column(String(200), nullable=False)
+    details = Column(Text, nullable=True)
+    ip_address = Column(String(50), nullable=True) # Optional context
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Database:
     """Database manager class."""
     
@@ -526,6 +539,32 @@ class Database:
         finally:
             session.close()
 
+    def log_dashboard_action(self, user_id: int, username: str, action: str, details: str = None, ip_address: str = None):
+        """Log an action performed in the dashboard."""
+        session = self.get_session()
+        try:
+            log_entry = DashboardActionLog(
+                user_id=user_id,
+                username=username,
+                action=action,
+                details=details,
+                ip_address=ip_address
+            )
+            session.add(log_entry)
+            session.commit()
+        except Exception as e:
+            print(f"Failed to save dashboard log: {e}")
+            session.rollback()
+        finally:
+            session.close()
+
+    def get_dashboard_logs(self, limit: int = 100):
+        """Fetch the most recent dashboard action logs."""
+        session = self.get_session()
+        try:
+            return session.query(DashboardActionLog).order_by(DashboardActionLog.created_at.desc()).limit(limit).all()
+        finally:
+            session.close()
 
 # Create global database instance
 db = Database()

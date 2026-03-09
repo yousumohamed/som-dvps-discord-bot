@@ -93,6 +93,21 @@ def require_auth(session_token: str = Cookie(None)):
     return user
 
 
+def track_dashboard_action(user: dict, action: str, details: str = None, request: Request = None):
+    """Helper to quickly log user actions in the dashboard."""
+    try:
+        ip_address = request.client.host if request and request.client else None
+        db.log_dashboard_action(
+            user_id=int(user["id"]),
+            username=user["username"],
+            action=action,
+            details=details,
+            ip_address=ip_address
+        )
+    except Exception as e:
+        logger.error(f"Failed to track action {action}: {e}")
+
+
 
 async def fetch_guild_info(guild_id: int, with_counts: bool = False):
     """Fetch guild info using Bot Token."""
@@ -562,12 +577,44 @@ async def toggle_dashboard_admin(
             
         success = db.set_user_admin(target_user_id, is_admin_bool)
         if success:
+            action_verb = "Granted" if is_admin_bool else "Revoked"
+            track_dashboard_action(user, f"Toggled Admin Permission", f"{action_verb} admin privileges for user ID {target_user_id}")
             return JSONResponse({"status": "success", "user_id": target_user_id, "is_admin": is_admin})
         else:
             return JSONResponse({"status": "error", "message": "Failed to update user in DB"}, status_code=500)
     except Exception as e:
         logger.error(f"Failed to toggle admin: {e}")
         return JSONResponse({"status": "error", "message": str(e)}, status_code=500)
+
+
+@app.get("/admin/logs", response_class=HTMLResponse)
+async def admin_action_logs(request: Request, session_token: str = Cookie(None)):
+    """View the dashboard action audit logs (Owner/Admin Only)."""
+    try:
+        user = require_auth(session_token)
+        
+        # Verify Admin access
+        if not user.get("is_admin"):
+            raise HTTPException(status_code=403, detail="Admin access restricted")
+            
+        logs = db.get_dashboard_logs(limit=200)
+
+        return templates.TemplateResponse(
+            "admin_logs.html",
+            {
+                "request": request,
+                "user": user,
+                "config": Config,
+                "logs": logs
+            }
+        )
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout")
+        raise e
+    except Exception as e:
+        logger.error(f"Admin Logs Error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load logs")
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -873,6 +920,7 @@ async def update_server_settings(
         )
         
         logger.info(f"Settings updated for guild {guild_id} by user {user['id']}")
+        track_dashboard_action(user, "Updated Server Settings", f"Guild ID: {guild_id} | Welcome: {welcome_enabled} | AntiSpam: {anti_spam_enabled}")
         
         return RedirectResponse(f"/server/{guild_id}", status_code=303)
         
@@ -1000,6 +1048,7 @@ async def update_ai_settings(
         )
         
         logger.info(f"AI Settings updated for guild {guild_id} by user {user['id']} | enabled={ai_enabled} | model={ai_model} | channel={ai_channel_int}")
+        track_dashboard_action(user, "Updated AI Settings", f"Guild ID: {guild_id} | Enabled: {ai_enabled} | Model: {ai_model}")
         return RedirectResponse(f"/server/{guild_id}/ai-settings", status_code=303)
         
     except HTTPException as e:
@@ -1231,6 +1280,7 @@ async def create_custom_command(
     finally:
         session.close()
         
+    track_dashboard_action(user, "Saved Custom Command", f"Guild ID: {guild_id} | Command: {name}")
     return RedirectResponse(f"/server/{guild_id}/custom-commands", status_code=303)
 
 
@@ -1260,7 +1310,8 @@ async def delete_custom_command(
             session.commit()
     finally:
         session.close()
-        
+    
+    track_dashboard_action(user, "Deleted Custom Command", f"Guild ID: {guild_id} | Command ID: {command_id}")
     return RedirectResponse(f"/server/{guild_id}/custom-commands", status_code=303)
 
 

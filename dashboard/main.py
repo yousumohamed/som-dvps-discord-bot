@@ -60,6 +60,16 @@ async def apple_touch_icon():
     return FileResponse(public_path / "apple-touch-icon.png")
 
 
+@app.exception_handler(404)
+async def not_found_handler(request: Request, exc):
+    """Custom 404 page."""
+    return templates.TemplateResponse(
+        "404.html",
+        {"request": request, "user": get_current_user(request.cookies.get("session_token"))},
+        status_code=404
+    )
+
+
 def get_current_user(session_token: str = Cookie(None)):
     """Get current user from session token."""
     if not session_token:

@@ -20,8 +20,7 @@ async def server_webhooks(request: Request, guild_id: int, session_token: str = 
         # For now we'll just show the creation form
         
         return templates.TemplateResponse(
-            name="webhooks.html", context={
-                "request": request,
+            request, "webhooks.html", context={
                 "user": user,
                 "guild": guild,
                 "channels": channels,
@@ -47,8 +46,7 @@ async def server_reaction_roles(request: Request, guild_id: int, session_token: 
         # In a real app we'd fetchroles here using bot token to populate a dropdown
         
         return templates.TemplateResponse(
-            name="reaction_roles.html", context={
-                "request": request,
+            request, "reaction_roles.html", context={
                 "user": user,
                 "guild": guild,
                 "config": Config
@@ -72,8 +70,7 @@ async def server_announcements(request: Request, guild_id: int, session_token: s
         channels = await fetch_guild_channels(guild_id)
         
         return templates.TemplateResponse(
-            name="announcements.html", context={
-                "request": request,
+            request, "announcements.html", context={
                 "user": user,
                 "guild": guild,
                 "channels": channels,

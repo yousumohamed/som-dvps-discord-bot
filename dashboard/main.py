@@ -64,8 +64,7 @@ async def apple_touch_icon():
 async def not_found_handler(request: Request, exc):
     """Custom 404 page."""
     return templates.TemplateResponse(
-        "404.html",
-        {"request": request, "user": get_current_user(request.cookies.get("session_token"))},
+        name="404.html", context={"request": request, "user": get_current_user(request.cookies.get("session_token"))},
         status_code=404
     )
 
@@ -216,8 +215,7 @@ async def index(request: Request, session_token: str = Cookie(None)):
     user = get_current_user(session_token)
     
     return templates.TemplateResponse(
-        "index.html",
-        {
+        name="index.html", context={
             "request": request,
             "user": user,
             "config": Config
@@ -230,8 +228,7 @@ async def terms_page(request: Request, session_token: str = Cookie(None)):
     """Terms of Service page."""
     user = get_current_user(session_token)
     return templates.TemplateResponse(
-        "terms.html",
-        {
+        name="terms.html", context={
             "request": request,
             "user": user,
             "config": Config
@@ -244,8 +241,7 @@ async def privacy_page(request: Request, session_token: str = Cookie(None)):
     """Privacy Policy page."""
     user = get_current_user(session_token)
     return templates.TemplateResponse(
-        "privacy.html",
-        {
+        name="privacy.html", context={
             "request": request,
             "user": user,
             "config": Config
@@ -370,8 +366,7 @@ async def invite_bot(guild_id: str = None):
 async def docs_introduction(request: Request):
     """Documentation - Introduction page."""
     return templates.TemplateResponse(
-        "docs_introduction.html",
-        {
+        name="docs_introduction.html", context={
             "request": request,
             "config": Config,
             "active_page": "introduction"
@@ -383,8 +378,7 @@ async def docs_introduction(request: Request):
 async def docs_setup(request: Request):
     """Documentation - Setup page."""
     return templates.TemplateResponse(
-        "docs_setup.html",
-        {
+        name="docs_setup.html", context={
             "request": request,
             "config": Config,
             "active_page": "setup"
@@ -396,8 +390,7 @@ async def docs_setup(request: Request):
 async def docs_moderation(request: Request):
     """Documentation - Moderation page."""
     return templates.TemplateResponse(
-        "docs_moderation.html",
-        {
+        name="docs_moderation.html", context={
             "request": request,
             "config": Config,
             "active_page": "moderation"
@@ -409,8 +402,7 @@ async def docs_moderation(request: Request):
 async def docs_welcome(request: Request):
     """Documentation - Welcome Messages page."""
     return templates.TemplateResponse(
-        "docs_welcome.html",
-        {
+        name="docs_welcome.html", context={
             "request": request,
             "config": Config,
             "active_page": "welcome"
@@ -422,8 +414,7 @@ async def docs_welcome(request: Request):
 async def docs_giveaways(request: Request):
     """Documentation - Giveaways page."""
     return templates.TemplateResponse(
-        "docs_giveaways.html",
-        {
+        name="docs_giveaways.html", context={
             "request": request,
             "config": Config,
             "active_page": "giveaways"
@@ -435,8 +426,7 @@ async def docs_giveaways(request: Request):
 async def docs_roles(request: Request):
     """Documentation - Reaction Roles page."""
     return templates.TemplateResponse(
-        "docs_roles.html",
-        {
+        name="docs_roles.html", context={
             "request": request,
             "config": Config,
             "active_page": "roles"
@@ -448,8 +438,7 @@ async def docs_roles(request: Request):
 async def docs_webhooks(request: Request):
     """Documentation - Webhooks page."""
     return templates.TemplateResponse(
-        "docs_webhooks.html",
-        {
+        name="docs_webhooks.html", context={
             "request": request,
             "config": Config,
             "active_page": "webhooks"
@@ -461,8 +450,7 @@ async def docs_webhooks(request: Request):
 async def docs_ai_chatbot(request: Request):
     """Documentation - AI Chatbot page."""
     return templates.TemplateResponse(
-        "docs_ai_chatbot.html",
-        {
+        name="docs_ai_chatbot.html", context={
             "request": request,
             "config": Config,
             "active_page": "ai-chatbot"
@@ -544,8 +532,7 @@ async def admin_dashboard(request: Request, session_token: str = Cookie(None)):
         }
 
         return templates.TemplateResponse(
-            "admin_dashboard.html",
-            {
+            name="admin_dashboard.html", context={
                 "request": request,
                 "user": user,
                 "config": Config,
@@ -613,8 +600,7 @@ async def admin_action_logs(request: Request, session_token: str = Cookie(None))
         logs = db.get_dashboard_logs(limit=200)
 
         return templates.TemplateResponse(
-            "admin_logs.html",
-            {
+            name="admin_logs.html", context={
                 "request": request,
                 "user": user,
                 "config": Config,
@@ -673,8 +659,7 @@ async def dashboard(request: Request, session_token: str = Cookie(None)):
                 logger.error(f"Failed to calculate admin stats: {e}")
 
         return templates.TemplateResponse(
-            "dashboard.html",
-            {
+            name="dashboard.html", context={
                 "request": request,
                 "user": user,
                 "guilds": admin_guilds,
@@ -819,7 +804,7 @@ async def send_announcement(
         logger.error(f"Announcement failed: {e}")
         context["error"] = str(e)
 
-    return templates.TemplateResponse("announcements.html", context)
+    return templates.TemplateResponse(name="announcements.html", context=context)
 
 
 @app.get("/server/{guild_id}", response_class=HTMLResponse)
@@ -861,8 +846,7 @@ async def server_settings(
         channels = await fetch_guild_channels(guild_id)
         
         return templates.TemplateResponse(
-            "server.html",
-            {
+            name="server.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -983,8 +967,7 @@ async def ai_settings(
         channels = await fetch_guild_channels(guild_id)
         
         return templates.TemplateResponse(
-            "ai_settings.html",
-            {
+            name="ai_settings.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -1146,8 +1129,7 @@ async def server_webhooks(request: Request, guild_id: int, session_token: str = 
             session.close()
         
         return templates.TemplateResponse(
-            "webhooks.html",
-            {
+            name="webhooks.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -1179,8 +1161,7 @@ async def server_reaction_roles(request: Request, guild_id: int, session_token: 
         roles = await fetch_guild_roles(guild_id)
         
         return templates.TemplateResponse(
-            "reaction_roles.html",
-            {
+            name="reaction_roles.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -1224,8 +1205,7 @@ async def server_custom_commands(request: Request, guild_id: int, session_token:
             session.close()
             
         return templates.TemplateResponse(
-            "custom_commands.html",
-            {
+            name="custom_commands.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -1357,8 +1337,7 @@ async def server_autorole(request: Request, guild_id: int, session_token: str = 
              session.close()
 
         return templates.TemplateResponse(
-            "autorole.html",
-            {
+            name="autorole.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,
@@ -1541,8 +1520,7 @@ async def server_announcements(request: Request, guild_id: int, session_token: s
         channels = await fetch_guild_channels(guild_id)
         
         return templates.TemplateResponse(
-            "announcements.html",
-            {
+            name="announcements.html", context={
                 "request": request,
                 "user": user,
                 "guild": guild,

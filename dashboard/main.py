@@ -721,7 +721,6 @@ async def send_announcement(
     
     # Context to return
     context = {
-        "request": request,
         "user": user,
         "guild": await fetch_guild_info(guild_id),
         "channels": await fetch_guild_channels(guild_id),
@@ -790,7 +789,7 @@ async def send_announcement(
         logger.error(f"Announcement failed: {e}")
         context["error"] = str(e)
 
-    return templates.TemplateResponse(name="announcements.html", context=context)
+    return templates.TemplateResponse(request, "announcements.html", context=context)
 
 
 @app.get("/server/{guild_id}", response_class=HTMLResponse)

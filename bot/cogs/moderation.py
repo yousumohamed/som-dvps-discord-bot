@@ -397,6 +397,10 @@ class Moderation(commands.Cog):
         moderator = interaction.user
         channel = interaction.channel
         
+        # Defer immediately — purge can take > 3 seconds for large amounts,
+        # which causes the interaction to expire before we can respond.
+        await interaction.response.defer(ephemeral=True)
+
         try:
             # Delete messages
             deleted = await channel.purge(limit=amount)
@@ -410,8 +414,8 @@ class Moderation(commands.Cog):
                 reason=f"Cleared {len(deleted)} messages"
             )
             
-            # Send success message (will auto-delete)
-            await interaction.response.send_message(
+            # Send success message via followup (interaction was already deferred)
+            await interaction.followup.send(
                 f"✅ Successfully deleted {len(deleted)} message(s).",
                 ephemeral=True
             )
@@ -425,13 +429,19 @@ class Moderation(commands.Cog):
             )
             await send_log(guild, self.db, log_embed)
             
-            logger.info(f"{len(deleted)} messages cleared in {guild.id} by {moderator.id}")
+            logger.info(f"{len(deleted)} messages cleared in {channel.id} by {moderator.id}")
             
         except discord.Forbidden:
-            await send_error_embed(interaction, "I don't have permission to delete messages.")
+            try:
+                await interaction.followup.send("❌ I don't have permission to delete messages.", ephemeral=True)
+            except Exception:
+                pass
         except Exception as e:
             logger.error(f"Error clearing messages: {e}")
-            await send_error_embed(interaction, "An error occurred while deleting messages.")
+            try:
+                await interaction.followup.send("❌ An error occurred while deleting messages.", ephemeral=True)
+            except Exception:
+                pass
     
     @app_commands.command(name="lock", description="Lock a channel")
     @app_commands.describe(

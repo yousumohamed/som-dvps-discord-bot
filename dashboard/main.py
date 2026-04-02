@@ -852,26 +852,81 @@ async def server_settings(
 
 @app.post("/server/{guild_id}/update")
 async def update_server_settings(
+    request: Request,
     guild_id: int,
-    session_token: str = Cookie(None),
-    welcome_enabled: bool = Form(False),
-    welcome_channel_id: str = Form(None), # Changed to str to handle empty strings
-    welcome_message: str = Form(None),
-    welcome_image_url: str = Form(None),
-    welcome_thumbnail_url: str = Form(None),
-    welcome_embed_color: str = Form(None),
-    anti_spam_enabled: bool = Form(False),
-    anti_link_enabled: bool = Form(False)
+    session_token: str = Cookie(None)
 ):
     """Update server settings."""
     user = require_auth(session_token)
     
     try:
-        # Parse welcome_channel_id
-        welcome_channel_int = None
-        if welcome_channel_id and welcome_channel_id.isdigit():
-            welcome_channel_int = int(welcome_channel_id)
-        # Verify access using cache
+        form_data = await request.form()
+        current_settings = db.get_guild_settings(guild_id)
+        
+        # Determine if we are updating security or welcome based on an identifiable field in the form
+        # Security form has anti_spam_enabled/anti_link_enabled (but they might be missing if unchecked!)
+        # Provide a hidden field in forms: <input type="hidden" name="form_type" value="security">
+        form_type = form_data.get("form_type", "security")
+        
+        if form_type == "security":
+            updates = {
+                "anti_spam_enabled": form_data.get("anti_spam_enabled") is not None,
+                "anti_link_enabled": form_data.get("anti_link_enabled") is not None,
+                # Retain old welcome settings
+                "welcome_enabled": current_settings.welcome_enabled,
+                "welcome_channel_id": current_settings.welcome_channel_id,
+                "welcome_message": current_settings.welcome_message,
+                "welcome_image_url": current_settings.welcome_image_url,
+                "welcome_embed_color": current_settings.welcome_embed_color,
+            }
+        else:
+            w_channel_id = form_data.get("welcome_channel_id")
+            updates = {
+                "welcome_enabled": form_data.get("welcome_enabled") is not None,
+                "welcome_channel_id": int(w_channel_id) if w_channel_id and w_channel_id.isdigit() else None,
+                "welcome_message": form_data.get("welcome_message") or None,
+                "welcome_image_url": form_data.get("welcome_image_url") or None,
+                "welcome_embed_color": form_data.get("welcome_embed_color") or "#fef08a",
+                # Retain old security settings
+                "anti_spam_enabled": current_settings.anti_spam_enabled,
+                "anti_link_enabled": current_settings.anti_link_enabled,
+            }
+        
+        # Update settings
+        db.update_guild_settings(
+            guild_id=guild_id,
+            **updates
+        )
+        
+        logger.info(f"Settings updated for guild {guild_id} by user {user['id']}")
+        track_dashboard_action(user, "Updated Server Settings", f"Guild ID: {guild_id} | Type: {form_type}")
+        
+        # Redirect back to the requested form
+        if form_type == "welcome":
+            return RedirectResponse(f"/server/{guild_id}/welcome", status_code=303)
+        
+        return RedirectResponse(f"/server/{guild_id}", status_code=303)
+        
+    except HTTPException as e:
+        if e.status_code == 401:
+            return RedirectResponse("/logout", status_code=303)
+        raise e
+    except Exception as e:
+        logger.error(f"Update settings error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update settings")
+
+
+@app.get("/server/{guild_id}/welcome", response_class=HTMLResponse)
+async def welcome_settings(
+    request: Request,
+    guild_id: int,
+    session_token: str = Cookie(None)
+):
+    """Welcome messages settings page."""
+    try:
+        user = require_auth(session_token)
+        
+        # Verify access using cache if available
         if "admin_guilds" in user:
             if guild_id not in user["admin_guilds"]:
                 raise HTTPException(status_code=403, detail="Access denied")
@@ -887,31 +942,33 @@ async def update_server_settings(
             if not has_admin:
                 raise HTTPException(status_code=403, detail="Insufficient permissions")
         
-        # Update settings
-        db.update_guild_settings(
-            guild_id=guild_id,
-            welcome_enabled=welcome_enabled,
-            welcome_channel_id=welcome_channel_int,
-            welcome_message=welcome_message if welcome_message else None,
-            welcome_image_url=welcome_image_url if welcome_image_url else None,
-            welcome_thumbnail_url=welcome_thumbnail_url if welcome_thumbnail_url else None,
-            welcome_embed_color=welcome_embed_color if welcome_embed_color else "#fef08a",
-            anti_spam_enabled=anti_spam_enabled,
-            anti_link_enabled=anti_link_enabled
+        # Fetch guild info for display
+        guild = await fetch_guild_info(guild_id)
+        if not guild:
+             raise HTTPException(status_code=404, detail="Guild not found or bot not in guild")
+        
+        # Get guild settings
+        settings = db.get_guild_settings(guild_id)
+        # Fetch text channels for select box
+        channels = await fetch_guild_channels(guild_id)
+        
+        return templates.TemplateResponse(
+            request, "welcome.html", context={
+                "user": user,
+                "guild": guild,
+                "settings": settings,
+                "channels": channels,
+                "config": Config
+            }
         )
-        
-        logger.info(f"Settings updated for guild {guild_id} by user {user['id']}")
-        track_dashboard_action(user, "Updated Server Settings", f"Guild ID: {guild_id} | Welcome: {welcome_enabled} | AntiSpam: {anti_spam_enabled}")
-        
-        return RedirectResponse(f"/server/{guild_id}", status_code=303)
         
     except HTTPException as e:
         if e.status_code == 401:
-            return RedirectResponse("/logout", status_code=303)
+            return RedirectResponse("/logout")
         raise e
     except Exception as e:
-        logger.error(f"Update settings error: {e}")
-        raise HTTPException(status_code=500, detail="Failed to update settings")
+        logger.error(f"Welcome settings error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to load welcome settings")
 
 
 @app.get("/server/{guild_id}/ai-settings", response_class=HTMLResponse)

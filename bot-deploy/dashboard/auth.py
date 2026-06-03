@@ -21,16 +21,28 @@ class DiscordOAuth:
     API_ENDPOINT = "https://discord.com/api/v10"
     
     def __init__(self):
-        self.client_id = Config.OAUTH2_CLIENT_ID
-        self.client_secret = Config.OAUTH2_CLIENT_SECRET
-        self.redirect_uri = Config.OAUTH2_REDIRECT_URI
+        # NOTE: We intentionally do NOT cache these at init time.
+        # Config class vars are read once at module load, so use properties
+        # to always pick up the correct Vercel env var values.
         self.serializer = URLSafeTimedSerializer(Config.DASHBOARD_SECRET_KEY)
         
         # Debug logging (masked)
-        masked_secret = f"{self.client_secret[:4]}...{self.client_secret[-4:]}" if self.client_secret else "None"
-        print(f"OAuth Init: Client ID: {self.client_id}")
-        print(f"OAuth Init: Redirect URI: {self.redirect_uri}")
+        masked_secret = f"{Config.OAUTH2_CLIENT_SECRET[:4]}...{Config.OAUTH2_CLIENT_SECRET[-4:]}" if Config.OAUTH2_CLIENT_SECRET else "None"
+        print(f"OAuth Init: Client ID: {Config.OAUTH2_CLIENT_ID}")
+        print(f"OAuth Init: Redirect URI: {Config.OAUTH2_REDIRECT_URI}")
         print(f"OAuth Init: Client Secret: {masked_secret}")
+    
+    @property
+    def client_id(self):
+        return Config.OAUTH2_CLIENT_ID
+
+    @property
+    def client_secret(self):
+        return Config.OAUTH2_CLIENT_SECRET
+
+    @property
+    def redirect_uri(self):
+        return Config.OAUTH2_REDIRECT_URI
     
     def get_oauth_url(self, state: str = None, redirect_uri: str = None, scope: str = "identify guilds") -> str:
         """Get OAuth2 authorization URL for user login."""

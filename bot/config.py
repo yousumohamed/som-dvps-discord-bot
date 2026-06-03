@@ -14,9 +14,10 @@ class Config:
     """Bot configuration class."""
     
     # Discord Bot Settings
-    DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
-    DISCORD_CLIENT_ID = os.getenv("DISCORD_CLIENT_ID")
-    DISCORD_CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET")
+    # Strip whitespace — extra spaces/newlines in env vars cause Discord API HTTP 500
+    DISCORD_TOKEN = (os.getenv("DISCORD_TOKEN") or "").strip() or None
+    DISCORD_CLIENT_ID = (os.getenv("DISCORD_CLIENT_ID") or "").strip() or None
+    DISCORD_CLIENT_SECRET = (os.getenv("DISCORD_CLIENT_SECRET") or "").strip() or None
     
     # OpenRouter API — read dynamically so Discloud env vars are always picked up
     @classmethod
@@ -33,8 +34,8 @@ class Config:
     
     # Dashboard Settings
     DASHBOARD_SECRET_KEY = os.getenv("DASHBOARD_SECRET_KEY", "change-this-secret-key")
-    DASHBOARD_URL = os.getenv("DASHBOARD_URL", "https://som-dvps.vercel.app/")
-    REDIRECT_URI = os.getenv("REDIRECT_URI", "https://som-dvps.vercel.app/callback")
+    DASHBOARD_URL = os.getenv("DASHBOARD_URL", "https://bot.somdvps.org/")
+    REDIRECT_URI = os.getenv("REDIRECT_URI", "https://bot.somdvps.org/callback")
     
     # Bot Settings
     BOT_PREFIX = os.getenv("BOT_PREFIX", "!")

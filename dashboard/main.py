@@ -169,6 +169,10 @@ async def fetch_bot_guilds():
     if time.time() - _bot_guilds_cache["ts"] < 60:
         return _bot_guilds_cache["data"]
 
+    if not Config.DISCORD_TOKEN:
+        logger.error("DISCORD_TOKEN is missing or empty in dashboard configuration!")
+        return set()
+
     url = "https://discord.com/api/v10/users/@me/guilds"
     headers = {
         "Authorization": f"Bot {Config.DISCORD_TOKEN}",
@@ -183,6 +187,8 @@ async def fetch_bot_guilds():
                 result = {int(g["id"]) for g in guilds}
                 _bot_guilds_cache = {"data": result, "ts": time.time()}
                 return result
+            else:
+                logger.error(f"Failed to fetch bot guilds: HTTP {response.status_code} - {response.text}")
         except Exception as e:
             logger.error(f"Failed to fetch bot guilds: {e}")
             

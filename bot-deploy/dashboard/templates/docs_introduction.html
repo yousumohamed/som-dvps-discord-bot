@@ -1,0 +1,120 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Introduction - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Introduction</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Welcome to Som DVPS, the all-in-one Discord bot designed to simplify server management.
+    </p>
+</div>
+
+<!-- What is Som DVPS -->
+<section class="mb-12" id="what-is">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">What is Som DVPS?</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Som DVPS is a powerful, multi-purpose Discord bot built to help community managers, server owners, and
+        moderators build better communities.
+        Replacing the need for multiple single-purpose bots, Som DVPS brings together moderation, engagement, and
+        utility features into a single, cohesive dashboard.
+    </p>
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Whether you are running a small gaming server or a large verified community, Som DVPS scales with your needs,
+        offering advanced features like:
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-gray-50 dark:bg-white/5 p-4 rounded-lg border border-gray-100 dark:border-white/5">
+            <h3 class="font-bold text-black dark:text-white mb-2"><i
+                    class="fas fa-shield-alt text-yellow-500 mr-2"></i>Secure Moderation</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Keep your server safe with case logging, strict
+                auto-moderation, and easy punishment management.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-white/5 p-4 rounded-lg border border-gray-100 dark:border-white/5">
+            <h3 class="font-bold text-black dark:text-white mb-2"><i
+                    class="fas fa-magic text-yellow-500 mr-2"></i>Beautiful Embeds</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Create stunning announcements and welcome messages with
+                our visual editor.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-white/5 p-4 rounded-lg border border-gray-100 dark:border-white/5">
+            <h3 class="font-bold text-black dark:text-white mb-2"><i
+                    class="fas fa-mouse-pointer text-yellow-500 mr-2"></i>Reaction Roles</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Let members self-assign roles with buttons or dropdowns
+                (coming soon) via an intuitive UI.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-white/5 p-4 rounded-lg border border-gray-100 dark:border-white/5">
+            <h3 class="font-bold text-black dark:text-white mb-2"><i
+                    class="fas fa-gift text-yellow-500 mr-2"></i>Giveaways</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Host fair and transparent giveaways with automatic
+                winner selection and requirements.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="mb-12" id="why-choose">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Why Som DVPS?</h2>
+
+    <div class="space-y-6">
+        <div class="flex items-start">
+            <div class="bg-yellow-500/10 p-3 rounded-lg mr-4 text-yellow-600 dark:text-yellow-400">
+                <i class="fas fa-columns text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-black dark:text-white mb-1">Web Dashboard</h3>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">Configuring bots via commands is a pain. Our modern
+                    web dashboard makes settings easy to understand and change instantly.</p>
+            </div>
+        </div>
+
+        <div class="flex items-start">
+            <div class="bg-yellow-500/10 p-3 rounded-lg mr-4 text-yellow-600 dark:text-yellow-400">
+                <i class="fas fa-stopwatch text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-black dark:text-white mb-1">99.9% Uptime</h3>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">Hosted on premium infrastructure to ensure your
+                    server is always protected and features are always available.</p>
+            </div>
+        </div>
+
+        <div class="flex items-start">
+            <div class="bg-yellow-500/10 p-3 rounded-lg mr-4 text-yellow-600 dark:text-yellow-400">
+                <i class="fas fa-heart text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-black dark:text-white mb-1">User-Centric Design</h3>
+                <p class="text-gray-600 dark:text-gray-300 text-sm">We listen to our community. Features are built based
+                    on real feedback from server owners like you.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Next Steps -->
+<section id="next-steps">
+    <div class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-xl p-6">
+        <h3 class="text-xl font-bold text-black dark:text-white mb-2">Ready to start?</h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">Follow our setup guide to invite the bot and configure your
+            first feature.</p>
+        <a href="/docs/setup"
+            class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-black bg-yellow-400 hover:bg-yellow-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+            Go to Setup Guide <i class="fas fa-arrow-right ml-2"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-end items-center pt-8 border-t border-gray-200 dark:border-gray-700 mt-8">
+    <a href="/docs/setup" class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Next: Setup <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#what-is" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">What is Som DVPS?</a>
+<a href="#why-choose" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Why Som DVPS?</a>
+<a href="#next-steps" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Next Steps</a>
+{% endblock %}

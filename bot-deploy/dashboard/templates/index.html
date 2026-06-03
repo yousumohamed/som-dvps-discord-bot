@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Som DVPS - Discord Bot Dashboard</title>
+<link rel="shortcut icon" href="/favicon.jpeg" type="image/x-icon">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/jpeg" href="/favicon.jpeg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#1f1f1f',
+                        'yellow-btn': '#FDD20E', // New Vibrant Yellow
+                        'red-icon': '#fca5a5',
+                        'white-bg': '#FAEBEF',   // New Warm Background
+                        'white-card': '#FCF6F5'  // New Card Background
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Mode Gradient (Default) */
+        .hero-gradient {
+            background: linear-gradient(135deg, #FAEBEF 0%, #FCF6F5 100%);
+        }
+
+        /* Dark Mode Gradient */
+        html.dark .hero-gradient {
+            background: linear-gradient(135deg, #1f1f1f 0%, #2d2d2d 100%);
+        }
+
+        .btn-primary {
+            background: #FDD20E;
+            color: #1f1f1f;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #e6be00;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(253, 210, 14, 0.3);
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-bar-light {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body
+    class="dark:bg-dark bg-white-bg dark:text-white text-black transition-colors duration-300 flex flex-col min-h-screen">
+    <!-- Header -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+                    <img src="/static/app_icon.jpeg" alt="Som DVPS Logo" class="w-8 h-8 rounded-lg">
+                    <span class="text-xl font-bold">Som DVPS</span>
+                </a>
+
+                <!-- Spacer -->
+                <div class="hidden md:flex items-center flex-1 mx-8"></div>
+
+                <!-- Right Side -->
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle (Restored) -->
+                    <button id="theme-toggle-header"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <!-- Sun Icon (Hidden in Dark) -->
+                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        <!-- Moon Icon (Hidden in Light) -->
+                        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                    </button>
+
+                    <!-- Discord -->
+                    <a href="https://discord.gg/6ERE4XFwW9" target="_blank"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <i class="fab fa-discord text-lg"></i>
+                    </a>
+
+                    <!-- GitHub -->
+                    <a href="https://github.com/orgs/Som-Dvps" target="_blank"
+                        class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 transition-colors">
+                        <i class="fab fa-github text-lg"></i>
+                    </a>
+
+
+                    <!-- Login/Dashboard Toggle -->
+                    {% if user %}
+
+                    <!-- Updated the docs -->
+                    <a href="/docs"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
+                        <i class="fas fa-book mr-2"></i>Docs
+                    </a>
+                    <a href="/dashboard"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
+                        <i class="fas fa-th-large mr-2"></i>Dashboard
+                    </a>
+                    <a href="/logout" class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                    {% else %}
+                    <a href="/docs"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors font-medium">
+                        <i class="fas fa-book mr-2"></i>Docs
+                    </a>
+                    <a href="#" onclick="openLoginPopup(); return false;"
+                        class="btn-primary px-5 py-2 rounded-lg font-semibold text-sm">
+                        Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-16 flex-grow transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div>
+                    <!-- Fonts Reduced: text-4xl/5xl -> text-3xl/4xl -->
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4 leading-tight text-black dark:text-white">
+                        Som DVPS: The Ultimate
+                        <span class="text-yellow-btn">Discord Bot</span>
+                    </h1>
+                    <!-- Fonts Reduced: text-base/lg -> text-sm/base -->
+                    <p class="text-sm md:text-base text-gray-600 dark:text-gray-300 mb-8 max-w-lg leading-relaxed">
+                        messages, and more—all managed through a sleek, modern dashboard designed for
+                        community growth.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" onclick="openLoginPopup(); return false;"
+                            class="btn-primary px-6 py-2.5 rounded-lg font-semibold text-sm inline-flex items-center">
+                            <i class="fas fa-rocket mr-2"></i>
+                            Get Started
+                        </a>
+                        <a href="#docs/introduction"
+                            class="px-6 py-2.5 rounded-lg font-semibold text-sm border border-gray-300 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/10 transition inline-flex items-center text-black dark:text-white">
+                            <i class="fas fa-play-circle mr-2"></i>
+                            Learn More
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-10">
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">10K+</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Servers</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">1M+</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Users</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-yellow-btn">99.9%</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Image -->
+                <div class="relative">
+                    <img src="/static/screenshot.png" alt="Dashboard Preview"
+                        class="rounded-xl shadow-2xl border border-gray-200 dark:border-white/10">
+                    <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-yellow-btn/20 rounded-full blur-2xl"></div>
+                    <div class="absolute -top-6 -right-6 w-24 h-24 bg-red-icon/20 rounded-full blur-2xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 bg-white dark:bg-[#181818] transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl font-bold mb-3 text-black dark:text-white">Powerful Features</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Discover the ultimate toolkit to engage, moderate,
+                    and grow your community efficiently.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-red-icon/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-lg text-red-icon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Moderation</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Advanced moderation tools including warnings, kicks, bans, and auto-moderation styles.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-door-open text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Welcome Messages</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Customizable welcome messages with embeds, images, and smart placeholders.
+                    </p>
+                </div>
+
+
+
+                <!-- Feature 4 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-smile text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Reaction Roles</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Let members self-assign roles by reacting to messages with emojis.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-red-icon/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-bullhorn text-lg text-red-icon"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Announcements</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Send beautiful embed announcements with custom colors and images.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div
+                    class="feature-card bg-gray-50 dark:bg-white/5 p-6 rounded-xl border border-gray-100 dark:border-white/5">
+                    <div class="w-10 h-10 bg-yellow-btn/10 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-link text-lg text-yellow-600 dark:text-yellow-btn"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-black dark:text-white">Webhooks</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        Send custom messages via webhooks with full embed support.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slim Footer -->
+    <footer class="bg-gray-100 dark:bg-[#181818] border-t border-gray-200 dark:border-white/5 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <!-- Copyright -->
+            <div
+                class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 text-sm text-gray-500 dark:text-[#888888] font-medium">
+                <span>Copyright &copy; 2026 Som DVPS</span>
+                <span class="hidden md:inline mx-2">•</span>
+                <div class="space-x-4">
+                    <a href="/terms" class="hover:text-black dark:hover:text-white transition-colors">Terms</a>
+                    <a href="/privacy" class="hover:text-black dark:hover:text-white transition-colors">Privacy</a>
+                </div>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
+                <a href="https://discord.gg/wCS5eSN6ec" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-discord text-lg"></i>
+                </a>
+                <a href="https://github.com/Som-Dvps" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-github text-lg"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle Logic
+        const themeToggleHeader = document.getElementById('theme-toggle-header');
+        const html = document.documentElement;
+
+        // Initialize theme
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', currentTheme === 'dark');
+
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            const theme = html.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+        }
+
+        // Event Listeners
+        if (themeToggleHeader) themeToggleHeader.addEventListener('click', toggleTheme);
+
+        // Search Shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                const search = document.querySelector('input[type="text"]');
+                if (search) search.focus();
+            }
+        });
+
+        function openLoginPopup() {
+            const width = 500;
+            const height = 800;
+            const left = (screen.width - width) / 2;
+            const top = (screen.height - height) / 2;
+            window.open('/login?popup=true', 'Discord Login', `width=${width},height=${height},top=${top},left=${left}`);
+        }
+    </script>
+</body>
+
+</html>

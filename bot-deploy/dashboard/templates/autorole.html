@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Auto Role - {{ guild.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-black dark:text-white mb-2">Auto Role</h1>
+            <p class="text-gray-500 dark:text-gray-400">Automatically assign roles to new members and bots.</p>
+        </div>
+        <a href="/server/{{ guild.id }}" class="text-gray-500 hover:text-black dark:hover:text-white transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Settings
+        </a>
+    </div>
+
+    <form method="POST" action="/server/{{ guild.id }}/autorole/update" class="space-y-6">
+
+        <!-- Warning Info -->
+        <div class="bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-800 rounded-lg p-4 mb-6">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-amber-600 dark:text-amber-500 mt-1 mr-3 text-lg"></i>
+                <div>
+                    <h3 class="font-bold text-amber-800 dark:text-amber-200">Important Permission Requirement</h3>
+                    <p class="text-amber-700 dark:text-amber-300 text-sm mt-1">
+                        For Auto Role to work, the <strong>Bot's Role</strong> must be higher in the server settings
+                        list than the role you are trying to assign.
+                        <br>
+                        Go to <strong>Server Settings > Roles</strong> and drag the bot's role above the roles selected
+                        below.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Human Roles Card -->
+        <div
+            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-white/5">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Humans</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Assign roles to real people when they join.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Member Role</label>
+                <div class="relative">
+                    <select name="role_id"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-indigo-500 appearance-none outline-none transition-all cursor-pointer">
+                        <option value="">-- Disable Human Auto Role --</option>
+                        {% for role in roles %}
+                        {% if role.name != "@everyone" and not role.managed %}
+                        <option value="{{ role.id }}" {% if settings.auto_role_id==role.id|int %}selected{% endif %}>
+                            {{ role.name }}
+                        </option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Roles Card -->
+        <div
+            class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-white/5">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 rounded-lg bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center text-yellow-600 dark:text-yellow-400">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Bots</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Assign specific roles to bots when they are
+                            invited.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bot Role</label>
+                <div class="relative">
+                    <select name="bot_role_id"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-black dark:text-white focus:ring-2 focus:ring-yellow-500 appearance-none outline-none transition-all cursor-pointer">
+                        <option value="">-- Disable Bot Auto Role --</option>
+                        {% for role in roles %}
+                        {% if role.name != "@everyone" and not role.managed %}
+                        <option value="{{ role.id }}" {% if settings.auto_bot_role_id==role.id|int %}selected{% endif
+                            %}>
+                            {{ role.name }}
+                        </option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button -->
+        <div class="flex justify-end pt-4">
+            <button type="submit"
+                class="btn-primary bg-indigo-500 hover:bg-indigo-600 px-8 py-3 rounded-xl font-bold text-white shadow-lg hover:shadow-indigo-500/30 transform hover:-translate-y-0.5 transition-all text-lg flex items-center">
+                <i class="fas fa-save mr-2"></i>Save Configuration
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

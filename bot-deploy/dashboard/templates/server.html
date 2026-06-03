@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}{{ guild.name }} - Server Settings{% endblock %}
+
+{% block content %}
+<!-- Server Header -->
+<div class="bg-white-card dark:bg-white/5 rounded-xl p-6 mb-8 border border-gray-200 dark:border-white/10 shadow-sm">
+    <div class="flex items-center space-x-4">
+        {% if guild.icon %}
+        <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png" alt="{{ guild.name }}"
+            class="w-20 h-20 rounded-full shadow-md">
+        {% else %}
+        <div
+            class="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-btn to-red-icon flex items-center justify-center text-dark font-bold text-3xl shadow-md">
+            {{ guild.name[0].upper() }}
+        </div>
+        {% endif %}
+
+        <div class="flex-1">
+            <h1 class="text-3xl font-bold text-black dark:text-white">{{ guild.name }}</h1>
+            <p class="text-gray-500 dark:text-gray-400">Server ID: {{ guild.id }}</p>
+        </div>
+
+        <a href="/dashboard"
+            class="text-gray-500 dark:text-gray-400 dark:text-gray-300 hover:text-black dark:hover:text-white font-medium transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Features Grid (The "Boxes") -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <!-- Welcome System Card -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
+                    <i class="fas fa-hand-sparkles text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Welcome System</h3>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-500/10 text-green-500">Standard</span>
+                </div>
+            </div>
+            <!-- Toggle -->
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" onchange="toggleFeature(this, 'welcome_enabled')" {% if
+                    settings.welcome_enabled %}checked{% endif %}>
+                <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                </div>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Send customizable welcome messages with embeds and images when new members join.
+        </p>
+        <a href="/server/{{ guild.id }}/welcome"
+            class="w-full py-2 px-4 rounded-lg bg-yellow-btn text-white hover:opacity-90 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Settings
+        </a>
+    </div>
+
+    <!-- Webhooks Card (New) -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-red-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-red-500/10 rounded-lg text-red-500">
+                    <i class="fas fa-link text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Webhooks</h3>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded bg-red-500/10 text-red-500">New</span>
+                </div>
+            </div>
+            <!-- No toggle for webhooks as it is just a tool -->
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Allow users to send webhooks using channel links. Bridge communities easily.
+        </p>
+        <a href="/server/{{ guild.id }}/webhooks"
+            class="w-full py-2 px-4 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Setup
+        </a>
+    </div>
+
+
+
+    <!-- Reaction Roles Card (New) -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-blue-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-blue-500/10 rounded-lg text-blue-500">
+                    <i class="fas fa-icons text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Reaction Roles</h3>
+                </div>
+            </div>
+            <!-- No toggle -->
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Allow members to self-assign roles by reacting to messages.
+        </p>
+        <a href="/server/{{ guild.id }}/reaction-roles"
+            class="w-full py-2 px-4 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Configure
+        </a>
+    </div>
+
+    {% if user.id|string in config.ADMIN_IDS %}
+    <!-- Custom Commands Card (New) -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-green-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-green-500/10 rounded-lg text-green-500">
+                    <i class="fas fa-terminal text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Custom Commands</h3>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-500/10 text-green-500">New</span>
+                </div>
+            </div>
+            <!-- No Toggle -->
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Create simple text triggers and responses for your server.
+        </p>
+        <a href="/server/{{ guild.id }}/custom-commands"
+            class="w-full py-2 px-4 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-plus mr-2"></i>Manage Commands
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- AI Chatbot Card -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-violet-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-violet-500/10 rounded-lg text-violet-500">
+                    <i class="fas fa-robot text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">AI Chatbot</h3>
+                </div>
+            </div>
+            <!-- Toggle -->
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" {% if settings.ai_enabled %}checked{% endif %} disabled class="sr-only peer">
+                <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-500">
+                </div>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Configure the OpenRouter AI chat assistant.
+        </p>
+        <a href="/server/{{ guild.id }}/ai-settings"
+            class="w-full py-2 px-4 rounded-lg bg-violet-500 text-white hover:bg-violet-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Settings
+        </a>
+    </div>
+
+    <!-- Announcements Card (New) -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-orange-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-orange-500/10 rounded-lg text-orange-500">
+                    <i class="fas fa-bullhorn text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Announcements</h3>
+                </div>
+            </div>
+            <!-- No Toggle -->
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Send beautiful announcements with embeds to your updates channel.
+        </p>
+        <a href="/server/{{ guild.id }}/announcements"
+            class="w-full py-2 px-4 rounded-lg bg-orange-500 text-white hover:bg-orange-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-pen mr-2"></i>Draft New
+        </a>
+    </div>
+
+    <!-- Auto Role Card -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-indigo-500/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-indigo-500/10 rounded-lg text-indigo-500">
+                    <i class="fas fa-user-tag text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Auto Role</h3>
+                </div>
+            </div>
+            <!-- Toggle for Auto Role (if ID is set, we assume enabled, if cleared disabled) - simplifying for now to just settings link -->
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Automatically assign roles to new members when they join.
+        </p>
+        <a href="/server/{{ guild.id }}/autorole"
+            class="w-full py-2 px-4 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Configure
+        </a>
+    </div>
+
+    <!-- Security System Card (Existing) -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-6 flex flex-col justify-between transition-all hover:border-yellow-btn/50">
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-yellow-btn/10 rounded-lg text-yellow-btn">
+                    <i class="fas fa-shield-alt text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-black dark:text-white">Security</h3>
+                </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" onchange="toggleFeature(this, 'anti_spam_enabled')" {% if
+                    settings.anti_spam_enabled %}checked{% endif %}>
+                <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                </div>
+            </label>
+        </div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-6">
+            Anti-spam and anti-link protection to keep your server safe.
+        </p>
+        <button type="button"
+            onclick="document.getElementById('security-settings').scrollIntoView({behavior: 'smooth'})"
+            class="w-full py-2 px-4 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors font-medium flex items-center justify-center">
+            <i class="fas fa-cog mr-2"></i>Settings
+        </button>
+    </div>
+
+
+
+</div>
+
+<!-- Detailed Settings Forms -->
+<div id="settings-area" class="space-y-8">
+    <form method="POST" action="/server/{{ guild.id }}/update" class="space-y-6">
+
+        <!-- Welcome System Detailed Settings moved to welcome.html -->
+        <input type="hidden" name="form_type" value="security">
+
+        <!-- Security Settings Detailed -->
+        <div id="security-settings"
+            class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 scroll-mt-24">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6 flex items-center">
+                <i class="fas fa-shield-alt mr-3 text-yellow-btn"></i>Security Configuration
+            </h2>
+
+            <div class="space-y-6">
+                <!-- Anti-Spam -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-lg font-medium text-black dark:text-white">Anti-Spam Protection</label>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically detect and prevent spam
+                            messages</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="anti_spam_enabled" class="sr-only peer" {% if
+                            settings.anti_spam_enabled %}checked{% endif %}>
+                        <div
+                            class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Anti-Link -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-lg font-medium text-black dark:text-white">Anti-Link Protection</label>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Automatically remove unwanted links from
+                            messages</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="anti_link_enabled" class="sr-only peer" {% if
+                            settings.anti_link_enabled %}checked{% endif %}>
+                        <div
+                            class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-yellow-btn">
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Moderation Settings (Info) -->
+        <div class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
+                <i class="fas fa-gavel mr-3 text-yellow-btn"></i>Moderation Settings
+            </h2>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-start space-x-3">
+                    <i class="fas fa-info-circle text-blue-600 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900 mb-1">Configure Moderation</h4>
+                        <p class="text-blue-800 text-sm mb-2">
+                            Use Discord commands to configure moderation settings:
+                        </p>
+                        <ul class="text-blue-800 text-sm space-y-1">
+                            <li><code class="bg-blue-100 px-2 py-1 rounded">/setlogchannel</code> - Set moderation
+                                log
+                                channel</li>
+                            <li><code class="bg-blue-100 px-2 py-1 rounded">/setautorole</code> - Set auto-role for
+                                new
+                                members</li>
+                        </ul>
+                        {% if settings.log_channel_id %}
+                        <p class="text-blue-800 text-sm mt-2">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Log channel is configured (ID: {{ settings.log_channel_id }})
+                        </p>
+                        {% else %}
+                        <p class="text-orange-600 text-sm mt-2">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Log channel not set
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Button Sticky -->
+        <div class="sticky bottom-4 z-50 flex justify-end">
+            <div
+                class="bg-white dark:bg-gray-800 p-2 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 flex space-x-4">
+                <a href="/dashboard"
+                    class="px-6 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50">Cancel</a>
+                <button type="submit"
+                    class="btn-primary text-white px-8 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
+                    <i class="fas fa-save mr-2"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Command Management -->
+    <div
+        class="bg-white-card dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 shadow-sm p-8 mt-8">
+        <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
+            <i class="fas fa-terminal mr-3 text-yellow-btn"></i>Command Management
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Moderation Commands -->
+            <div>
+                <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Moderation</h3>
+                <div class="space-y-4">
+                    {% for cmd in ['ban', 'kick', 'mute', 'unmute', 'warn', 'warnings', 'clear', 'lock', 'unlock']
+                    %}
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <code
+                                class="bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-yellow-btn font-bold">/{{ cmd }}</code>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
+                                class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Utility Commands -->
+            <div>
+                <h3 class="font-bold text-black dark:text-white mb-4 border-b pb-2">Utility</h3>
+                <div class="space-y-4">
+                    {% for cmd in ['ping', 'stats', 'userinfo', 'serverinfo', 'uptime'] %}
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <code
+                                class="bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded text-black dark:text-yellow-btn font-bold">/{{ cmd }}</code>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" onchange="toggleCommand('{{ cmd }}', this.checked)"
+                                class="sr-only peer" {% if command_settings.get(cmd, True) %}checked{% endif %}>
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-yellow-btn/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-btn">
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function toggleCommand(commandName, enabled) {
+        const formData = new FormData();
+        formData.append('command_name', commandName);
+        formData.append('enabled', enabled);
+
+        try {
+            const response = await fetch('/server/{{ guild.id }}/toggle-command', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            console.log(`Command ${commandName} toggled to ${enabled}`);
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to toggle command. Please try again.');
+            event.target.checked = !enabled;
+        }
+    }
+
+    async function toggleFeature(checkbox, featureName) {
+        const enabled = checkbox.checked;
+        const formData = new FormData();
+        formData.append('feature', featureName);
+        formData.append('enabled', enabled);
+
+        try {
+            // We'll reuse the update endpoint or a specific toggle one. 
+            // Since /update uses form fields, let's make a dedicated toggle endpoint for features too 
+            // OR reuse the existing logic if possible. A dedicated endpoint is cleaner.
+            const response = await fetch('/server/{{ guild.id }}/toggle-feature', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            console.log(`Feature ${featureName} toggled to ${enabled}`);
+
+            // If we toggled welcome, we might want to visually update the other checkbox down below if it exists
+            if (featureName === 'welcome_enabled') {
+                const detailCheckbox = document.querySelector('input[name="welcome_enabled"]');
+                if (detailCheckbox && detailCheckbox !== checkbox) {
+                    detailCheckbox.checked = enabled;
+                }
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to update setting. Please try again.');
+            checkbox.checked = !enabled;
+        }
+    }
+</script>
+{% endblock %}

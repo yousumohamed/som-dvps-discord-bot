@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - Som DVPS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12">
+    <div class="bg-white dark:bg-white/5 rounded-xl border border-gray-200 dark:border-white/10 p-8 shadow-sm">
+        <h1 class="text-3xl font-bold text-black dark:text-white mb-6">Privacy Policy</h1>
+        <p class="text-gray-500 dark:text-gray-400 text-sm mb-8">Last Updated: December 30, 2025</p>
+
+        <div class="space-y-6 text-gray-700 dark:text-gray-300">
+            <section>
+                <h2 class="text-xl font-bold text-black dark:text-white mb-3">1. Information We Collect</h2>
+                <p>
+                    To provide our services, Som DVPS collects and stores the following limited data:
+                </p>
+                <ul class="list-disc pl-6 mt-2 space-y-1">
+                    <li><strong>Discord User IDs:</strong> To identify administrators and apply permissions.</li>
+                    <li><strong>Server IDs & Settings:</strong> To store your configuration preferences (e.g., welcome
+                        channels, moderation logs).</li>
+                    <li><strong>Message Content (Ephemeral):</strong> Message content is processed for moderation
+                        (anti-spam/anti-link) but is NOT permanently stored unless logged in a designated channel as per
+                        your settings.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-bold text-black dark:text-white mb-3">2. How We Use Your Data</h2>
+                <p>
+                    Your data is used solely to:
+                </p>
+                <ul class="list-disc pl-6 mt-2 space-y-1">
+                    <li>Provide the core functionality of the bot (moderation, welcome messages, etc.).</li>
+                    <li>Authenticate you on this dashboard.</li>
+                    <li>Ensure the security and stability of our service.</li>
+                </ul>
+                <p class="mt-2">We do NOT sell, trade, or share your data with third parties.</p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-bold text-black dark:text-white mb-3">3. Data Retention</h2>
+                <p>
+                    Server settings are retained as long as the bot is in your server. If the bot is removed, you may
+                    request data deletion by contacting us. Warning logs and moderation history are stored to assist
+                    your server's staff.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-bold text-black dark:text-white mb-3">4. Third-Party Services</h2>
+                <p>
+                    We use Discord's API to function. By using Som DVPS, you are also subject to <a
+                        href="https://discord.com/privacy"
+                        class="text-yellow-600 dark:text-yellow-btn hover:underline">Discord's Privacy Policy</a>.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-bold text-black dark:text-white mb-3">5. Contact Us</h2>
+                <p>
+                    For privacy-related inquiries or data deletion requests, please contact:
+                </p>
+                <ul class="list-none mt-2 space-y-2">
+                    <li><i class="fas fa-envelope w-6"></i> <strong>Email:</strong> yousufmoha255@gmail.com</li>
+                    <li><i class="fab fa-discord w-6"></i> <strong>Discord:</strong> imyusuf</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

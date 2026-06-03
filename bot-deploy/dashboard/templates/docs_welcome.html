@@ -1,0 +1,115 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Welcome Messages - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Welcome Messages</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Greet new members with customizable messages, images, and automated actions.
+    </p>
+</div>
+
+<!-- Overview -->
+<section class="mb-12" id="overview">
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        The Welcome system allows you to automatically greet new users when they join your server. You can configure a
+        text message, a welcome card image, and specify the channel where these messages should appear.
+    </p>
+
+    <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-6">
+        <p class="text-sm text-yellow-700 dark:text-yellow-400">
+            <i class="fas fa-star mr-2"></i>
+            <strong>Pro Tip:</strong> Use placeholders like <code>{user}</code> and <code>{server}</code> to make your
+            messages personal and engaging!
+        </p>
+    </div>
+</section>
+
+<!-- Configuration -->
+<section class="mb-12" id="configuration">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Configuration</h2>
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+        You can configure welcome settings directly from the <a href="/dashboard"
+            class="text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">Dashboard</a>.
+    </p>
+
+    <div class="space-y-6">
+        <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg p-6">
+            <h3 class="text-lg font-bold mb-4 text-black dark:text-white">1. Welcome Channel</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-2">
+                Select the channel where welcome messages will be sent. Ensure the bot has <strong>Send
+                    Messages</strong> and <strong>Embed Links</strong> permissions in this channel.
+            </p>
+        </div>
+
+        <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg p-6">
+            <h3 class="text-lg font-bold mb-4 text-black dark:text-white">2. Welcome Message</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                Customize the text message sent to new members.
+            </p>
+
+            <h4 class="font-bold text-sm uppercase text-gray-500 dark:text-gray-400 mb-2">Available Placeholders:</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded text-sm">
+                    <code class="text-yellow-600 dark:text-yellow-400 font-bold">{user}</code>
+                    <span class="text-gray-600 dark:text-gray-400 ml-2">Mentions the user (@User)</span>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded text-sm">
+                    <code class="text-yellow-600 dark:text-yellow-400 font-bold">{server}</code>
+                    <span class="text-gray-600 dark:text-gray-400 ml-2">Server Name</span>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded text-sm">
+                    <code class="text-yellow-600 dark:text-yellow-400 font-bold">{member_count}</code>
+                    <span class="text-gray-600 dark:text-gray-400 ml-2">Total server members</span>
+                </div>
+            </div>
+
+            <h4 class="font-bold text-sm uppercase text-gray-500 dark:text-gray-400 mb-2">Example:</h4>
+            <div class="bg-gray-900 p-3 rounded text-gray-300 font-mono text-sm border border-gray-700">
+                Welcome {user} to {server}! You are member #{member_count}. Please read the rules!
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg p-6">
+            <h3 class="text-lg font-bold mb-4 text-black dark:text-white">3. Welcome Image</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-4">
+                (Optional) Add a custom image URL to be displayed alongside the welcome message. This can be a banner, a
+                GIF, or your server logo.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Troubleshooting -->
+<section class="mb-12" id="troubleshooting">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Troubleshooting</h2>
+
+    <div class="bg-gray-100 dark:bg-gray-800 border-l-4 border-red-icon p-4 rounded-r-lg">
+        <h3 class="font-bold text-black dark:text-white mb-2">Messages not appearing?</h3>
+        <ul class="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-300 text-sm">
+            <li>Check if the <strong>Welcome Channel</strong> is correctly set in the dashboard.</li>
+            <li>Verify the bot has <strong>View Channel</strong> and <strong>Send Messages</strong> permissions.</li>
+            <li>Ensure the "Enable Welcome Messages" toggle is switched <strong>ON</strong>.</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <a href="/docs/moderation"
+        class="flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white">
+        <i class="fas fa-arrow-left mr-2"></i> Moderation
+    </a>
+    <a href="/docs/giveaways"
+        class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Next: Giveaways <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#overview" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Overview</a>
+<a href="#configuration" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Configuration</a>
+<a href="#troubleshooting" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Troubleshooting</a>
+{% endblock %}

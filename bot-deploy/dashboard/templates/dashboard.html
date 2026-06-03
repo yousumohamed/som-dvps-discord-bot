@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Som DVPS</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="icon" type="image/jpeg" href="/favicon.jpeg?v=2">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#1f1f1f',
+                        'yellow-btn': '#FDD20E', // New Vibrant Yellow
+                        'red-icon': '#fca5a5',
+                        'white-bg': '#FAEBEF',   // New Warm Background
+                        'white-card': '#FCF6F5'  // New Card Background
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .server-card {
+            transition: all 0.3s ease;
+        }
+
+        .server-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: #FDD20E;
+            color: #1f1f1f;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #e6be00;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body
+    class="dark:bg-dark bg-white-bg dark:text-white text-black min-h-screen flex flex-col transition-colors duration-300">
+    <!-- Header -->
+    <header
+        class="sticky top-0 z-50 backdrop-blur-lg bg-white/80 dark:bg-dark/90 border-b border-gray-200 dark:border-white/10 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <img src="/static/app_icon.jpeg" alt="Som DVPS" class="w-8 h-8 rounded-lg">
+                    <span class="text-xl font-bold text-black dark:text-white">Som DVPS</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/logout"
+                        class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow">
+        <!-- User Info -->
+        <div class="mb-12">
+            <div class="flex items-center space-x-4">
+                {% if user.avatar %}
+                <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png"
+                    alt="{{ user.username }}" class="w-20 h-20 rounded-full border-4 border-yellow-btn shadow-lg">
+                {% else %}
+                <div
+                    class="w-20 h-20 rounded-full bg-yellow-btn flex items-center justify-center text-3xl font-bold text-dark shadow-lg">
+                    {{ user.username[0] }}
+                </div>
+                {% endif %}
+                <div>
+                    <h1 class="text-4xl font-bold mb-1 text-black dark:text-white">Welcome back, {{ user.username }}!
+                    </h1>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg">Manage your Discord servers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Stats (Owner Only) -->
+        {% if admin_stats %}
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white flex items-center justify-between">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-yellow-btn mr-3"></i>Global Statistics (Admin)
+                </div>
+                <a href="/admin"
+                    class="text-sm bg-yellow-btn text-black px-4 py-2 rounded-lg font-bold hover:opacity-90 transition-opacity">
+                    <i class="fas fa-tools mr-2"></i>Admin Panel
+                </a>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Total Servers -->
+                <div
+                    class="bg-white-card dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-3 bg-blue-500/10 rounded-lg text-blue-500">
+                            <i class="fas fa-server text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Total Servers</p>
+                            <h3 class="text-3xl font-bold text-black dark:text-white">{{ admin_stats.total_guilds }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Users -->
+                <div
+                    class="bg-white-card dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-3 bg-green-500/10 rounded-lg text-green-500">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Total Users</p>
+                            <h3 class="text-3xl font-bold text-black dark:text-white">{{ admin_stats.total_users }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Servers Grid -->
+        <div>
+            <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Your Servers</h2>
+
+            {% if guilds %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for guild in guilds %}
+                <div
+                    class="server-card bg-white-card dark:bg-white/5 rounded-xl p-6 border border-gray-200 dark:border-white/10 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex items-start justify-between mb-4">
+                        {% if guild.icon %}
+                        <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png"
+                            alt="{{ guild.name }}" class="w-16 h-16 rounded-xl shadow-sm">
+                        {% else %}
+                        <!-- Custom Default Icon based on Guild ID (Deterministic Random) -->
+                        {% set bg_num = (guild.id|int % 6) + 1 %}
+                        <img src="/static/default_icons/{{ bg_num }}.jpg" alt="{{ guild.name }}"
+                            class="w-16 h-16 rounded-xl shadow-sm object-cover bg-gray-100 dark:bg-white/5">
+                        {% endif %}
+
+
+                        {% if guild.id|int in bot_guilds %}
+                        <span
+                            class="px-3 py-1 bg-green-500/10 text-green-600 dark:text-green-400 rounded-full text-xs font-bold border border-green-500/20">
+                            <i class="fas fa-check-circle mr-1"></i>Active
+                        </span>
+                        {% else %}
+                        <span
+                            class="px-3 py-1 bg-red-100 dark:bg-red-500/10 text-red-600 dark:text-red-400 rounded-full text-xs font-bold border border-red-200 dark:border-red-500/20">
+                            <i class="fas fa-times-circle mr-1"></i>Inactive
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="text-lg font-bold mb-1 truncate text-black dark:text-white">{{ guild.name }}</h3>
+                    <p class="text-gray-500 dark:text-gray-400 text-xs mb-6 flex items-center">
+                        {% if guild.owner %}
+                        <i class="fas fa-crown text-yellow-500 mr-1.5"></i>Owner
+                        {% else %}
+                        <i class="fas fa-shield-alt text-blue-500 mr-1.5"></i>Admin
+                        {% endif %}
+                    </p>
+
+                    {% if guild.id|int in bot_guilds %}
+                    <a href="/server/{{ guild.id }}"
+                        class="btn-primary w-full py-2.5 rounded-lg font-bold text-sm text-center block shadow transition-transform hover:-translate-y-0.5">
+                        <i class="fas fa-cog mr-2"></i>Manage Settings
+                    </a>
+                    {% else %}
+                    <a href="/invite-bot?guild_id={{ guild.id }}"
+                        class="w-full py-2.5 rounded-lg font-semibold text-center block bg-gray-800 hover:bg-gray-700 text-white text-sm shadow transition-transform hover:-translate-y-0.5">
+                        <i class="fas fa-plus mr-2"></i>Invite Bot
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div
+                class="text-center py-20 bg-gray-50 dark:bg-white/5 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10">
+                <i class="fas fa-server text-5xl text-gray-300 dark:text-gray-600 mb-6"></i>
+                <h3 class="text-xl font-bold mb-2 text-black dark:text-white">No Servers Found</h3>
+                <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-sm mx-auto">You don't have admin permissions in
+                    any servers yet. Invite the bot to get started!</p>
+                <a href="/invite-bot"
+                    class="btn-primary px-8 py-3 rounded-lg font-bold shadow-lg inline-flex items-center transition-transform hover:-translate-y-1">
+                    <i class="fas fa-plus mr-2"></i>Invite Bot to Your Server
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Slim Footer -->
+    <footer class="bg-gray-100 dark:bg-[#181818] border-t border-gray-200 dark:border-white/5 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <!-- Copyright -->
+            <div class="text-sm text-gray-500 dark:text-[#888888] font-medium">
+                Copyright &copy; 2026 Som DVPS
+            </div>
+
+            <!-- Icons -->
+            <!-- Icons -->
+            <div class="flex items-center space-x-6 text-gray-500 dark:text-[#888888]">
+                <a href="https://discord.gg/6ERE4XFwW9" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-discord text-lg"></i>
+                </a>
+                <a href="https://github.com/orgs/Som-Dvps" target="_blank"
+                    class="hover:text-black dark:hover:text-white transition-colors">
+                    <i class="fab fa-github text-lg"></i>
+                </a>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle"
+                    class="hover:text-black dark:hover:text-white transition-colors focus:outline-none">
+                    <!-- Sun Icon (Hidden in Dark) -->
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    <!-- Moon Icon (Hidden in Light) -->
+                    <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', currentTheme === 'dark');
+
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const theme = html.classList.contains('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+        });
+    </script>
+</body>
+
+</html>

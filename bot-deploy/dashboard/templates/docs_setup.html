@@ -1,0 +1,137 @@
+{% extends "docs_base.html" %}
+
+{% block title %}Setup - Som DVPS Documentation{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4 text-black dark:text-white">Setup</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-300">
+        Essential setup commands to configure Som DVPS's core features and security settings.
+    </p>
+</div>
+
+<!-- Initial Configuration -->
+<section class="mb-12" id="initial-configuration">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Initial Configuration</h2>
+
+    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+        Som DVPS is configured through slash commands (<code>/</code>) with limited prefix support for certain commands.
+        Follow these steps to get your server up and running.
+    </p>
+
+    <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-8">
+        <p class="text-sm text-yellow-700 dark:text-yellow-400">
+            <i class="fas fa-lightbulb mr-2"></i>
+            <strong>Important:</strong> Complete the essential configuration steps immediately after inviting Som DVPS
+            to ensure full functionality and optimal moderation performance.
+        </p>
+    </div>
+</section>
+
+<!-- Essential Setup -->
+<section class="mb-12" id="essential-setup">
+    <h2 class="text-2xl font-bold mb-6 text-black dark:text-white">Essential Setup</h2>
+
+    <!-- 1. Moderation Visibility -->
+    <div class="mb-8">
+        <h3 class="text-xl font-bold mb-4 text-black dark:text-white">1. Moderation Visibility</h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Control whether moderator names are shown when users receive moderation actions via DM. By default,
+            moderator names are shown.
+        </p>
+
+        <div class="bg-gray-900 rounded-lg p-4 mb-4 font-mono text-sm text-gray-300 border border-gray-800">
+            <span class="text-blue-400">/modvisibility</span> <span class="text-purple-400">visible:</span> <span
+                class="text-yellow-300">true</span>
+        </div>
+
+        <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300 ml-2">
+            <li><code
+                    class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-sm text-black dark:text-white">true</code>
+                - Shows moderator names in DM notifications</li>
+            <li><code
+                    class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-sm text-black dark:text-white">false</code>
+                - Hides moderator names (anonymous moderation)</li>
+        </ul>
+    </div>
+
+    <!-- 2. Auto-Role -->
+    <div class="mb-8">
+        <h3 class="text-xl font-bold mb-4 text-black dark:text-white">2. Auto-Role for New Members</h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Automatically assign roles to new members and bots when they join. Configure up to 5 roles for each
+            category.
+        </p>
+
+        <div class="bg-gray-900 rounded-lg p-4 mb-4 font-mono text-sm text-gray-300 border border-gray-800">
+            <span class="text-blue-400">/autorole</span> <span class="text-purple-400">set member:</span> <span
+                class="text-yellow-300">@Member @Member2</span> <span class="text-purple-400">bot:</span> <span
+                class="text-yellow-300">@Bot-Role</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-2 font-semibold">View current configuration:</p>
+        <div class="bg-gray-900 rounded-lg p-4 mb-4 font-mono text-sm text-gray-300 border border-gray-800">
+            <span class="text-blue-400">/autorole</span> <span class="text-purple-400">view</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-2 font-semibold">Remove specific roles:</p>
+        <div class="bg-gray-900 rounded-lg p-4 mb-4 font-mono text-sm text-gray-300 border border-gray-800">
+            <span class="text-blue-400">/autorole</span> <span class="text-purple-400">remove member:</span> <span
+                class="text-yellow-300">@Member @Member2</span>
+        </div>
+
+        <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 mb-4">
+            <h4 class="font-bold text-yellow-700 dark:text-yellow-400 mb-2">
+                <i class="fas fa-sync mr-2"></i>Auto-Sync Feature
+            </h4>
+            <p class="text-sm text-yellow-700 dark:text-yellow-400">
+                Som DVPS automatically syncs auto-roles every 5 minutes to ensure all existing members have the
+                configured roles, not just new joiners.
+            </p>
+        </div>
+
+        <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
+            <h4 class="font-bold text-yellow-700 dark:text-yellow-400 mb-2">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Role Hierarchy Requirements
+            </h4>
+            <ul class="list-disc list-inside space-y-1 text-sm text-yellow-700 dark:text-yellow-400">
+                <li>Som DVPS's role must be <strong>above</strong> all auto-roles in the server settings</li>
+                <li>Managed roles (integration roles) cannot be assigned as auto-roles</li>
+                <li>You can assign up to <strong>5 roles</strong> per category (members/bots)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 3. Custom Prefix -->
+    <div class="mb-8">
+        <h3 class="text-xl font-bold mb-4 text-black dark:text-white">3. Custom Prefix (Optional)</h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">
+            Set a custom text prefix for hybrid commands. The prefix must be 5 characters or less and cannot be empty or
+            whitespace.
+        </p>
+
+        <div class="bg-gray-900 rounded-lg p-4 mb-4 font-mono text-sm text-gray-300 border border-gray-800">
+            <span class="text-blue-400">/prefix</span> <span class="text-purple-400">set new_prefix:</span> <span
+                class="text-yellow-300">!</span>
+        </div>
+    </div>
+</section>
+
+<!-- Navigation -->
+<div class="flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-700">
+    <a href="/docs/introduction"
+        class="flex items-center text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white">
+        <i class="fas fa-arrow-left mr-2"></i> Introduction
+    </a>
+    <a href="/docs/moderation"
+        class="flex items-center text-yellow-600 dark:text-yellow-btn hover:underline font-semibold">
+        Next: Moderation <i class="fas fa-arrow-right ml-2"></i>
+    </a>
+</div>
+{% endblock %}
+
+{% block on_this_page %}
+<a href="#initial-configuration" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Initial
+    Configuration</a>
+<a href="#essential-setup" class="block text-gray-600 dark:text-gray-400 hover:text-yellow-btn">Essential Setup</a>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chatbot - {{ guild.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+        <a href="/server/{{ guild.id }}" class="text-gray-500 hover:text-indigo-500 transition-colors">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        {% if guild.icon %}
+        <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png"
+            class="w-12 h-12 rounded-full shadow-md">
+        {% else %}
+        <div
+            class="w-12 h-12 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
+            {{ guild.name[0] }}
+        </div>
+        {% endif %}
+        <div>
+            <h1 class="text-2xl font-bold text-black dark:text-white">AI Chatbot Settings</h1>
+            <p class="text-gray-500 dark:text-gray-400">Powered by OpenRouter limits and AI integration.</p>
+        </div>
+    </div>
+</div>
+
+<div
+    class="bg-white-card dark:bg-white/5 shadow-xl rounded-2xl border border-gray-200 dark:border-white/10 overflow-hidden">
+    <div class="p-6">
+        <form method="POST" action="/server/{{ guild.id }}/ai-settings/update">
+            <!-- AI Toggle -->
+            <div
+                class="flex items-center justify-between p-4 bg-gray-50 dark:bg-black/20 rounded-xl mb-6 border border-gray-200 dark:border-white/5">
+                <div class="flex items-center space-x-4">
+                    <div class="p-3 bg-violet-500/10 text-violet-500 rounded-lg">
+                        <i class="fas fa-power-off text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-black dark:text-white">Enable AI Chatbot</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Allow users to chat with the bot.</p>
+                    </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="ai_enabled" value="true" class="sr-only peer" {% if settings.ai_enabled
+                        %}checked{% endif %}>
+                    <div
+                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-violet-500">
+                    </div>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- AI Channel -->
+                <div class="col-span-1">
+                    <label class="block text-sm font-medium text-black dark:text-white mb-2">
+                        AI Channel <span class="text-red-500">*</span>
+                    </label>
+                    <select name="ai_channel_id" required
+                        class="w-full bg-gray-50 dark:bg-black/50 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-2.5 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        <option value="">Select a channel</option>
+                        {% for channel in channels %}
+                        <option value="{{ channel.id }}" {% if settings.ai_channel_id|string==channel.id|string
+                            %}selected{% endif %}>
+                            #{{ channel.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">The only channel where the bot will reply to messages.</p>
+                </div>
+
+                <!-- AI Model -->
+                <div class="col-span-1">
+                    <label class="block text-sm font-medium text-black dark:text-white mb-2">
+                        OpenRouter Model
+                    </label>
+                    <input type="text" name="ai_model" value="{{ settings.ai_model }}"
+                        class="w-full bg-gray-50 dark:bg-black/50 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-2.5 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <p class="text-xs text-gray-500 mt-1">Example: google/gemma-3-27b-it:free</p>
+                </div>
+            </div>
+
+            <!-- System Prompt -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-black dark:text-white mb-2">
+                    System Prompt
+                </label>
+                <textarea name="ai_system_prompt" rows="4"
+                    class="w-full bg-gray-50 dark:bg-black/50 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    placeholder="You are a helpful and friendly AI assistant...">{{ settings.ai_system_prompt }}</textarea>
+                <p class="text-xs text-gray-500 mt-2">Defines the personality and rules for the AI.</p>
+            </div>
+
+            <!-- Memory Settings -->
+            <div class="bg-gray-50 dark:bg-black/20 rounded-xl p-5 border border-gray-200 dark:border-white/5 mb-6">
+                <h3 class="font-bold text-black dark:text-white mb-4">Memory Settings</h3>
+
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <p class="font-medium text-black dark:text-white">Enable Context Memory</p>
+                        <p class="text-sm text-gray-500">Allows the AI to remember recent messages in the conversation.
+                        </p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="ai_memory_enabled" value="true" class="sr-only peer" {% if
+                            settings.ai_memory_enabled %}checked{% endif %}>
+                        <div
+                            class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-violet-500">
+                        </div>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-black dark:text-white mb-2">
+                        Memory Message Limit
+                    </label>
+                    <input type="number" name="ai_memory_limit" min="1" max="50" value="{{ settings.ai_memory_limit }}"
+                        class="w-full md:w-1/3 bg-gray-50 dark:bg-black/50 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-2.5 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <p class="text-xs text-gray-500 mt-1">Number of recent messages to send as context (Max: 50).</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-white/10">
+                <button type="submit"
+                    class="px-6 py-2.5 bg-violet-500 text-white rounded-lg hover:bg-violet-600 transition-colors font-medium shadow-lg shadow-violet-500/30">
+                    Save AI Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -36,6 +36,16 @@ app = FastAPI(
     redoc_url=None
 )
 
+
+@app.get("/health", include_in_schema=False)
+async def health_check():
+    """Health check endpoint for uptime checks and platform probes."""
+    return {
+        "status": "ok",
+        "service": "som-dvps-dashboard",
+        "version": app.version,
+    }
+
 # Setup templates
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 

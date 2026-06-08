@@ -3,11 +3,14 @@ Configuration management for the Discord bot.
 Loads environment variables and provides configuration settings.
 """
 
+import logging
 import os
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 
 class Config:
@@ -16,8 +19,12 @@ class Config:
     # Discord Bot Settings
     # Strip whitespace — extra spaces/newlines in env vars cause Discord API HTTP 500
     DISCORD_TOKEN = (os.getenv("DISCORD_TOKEN") or "").strip() or None
-    DISCORD_CLIENT_ID = (os.getenv("DISCORD_CLIENT_ID") or "").strip() or None
-    DISCORD_CLIENT_SECRET = (os.getenv("DISCORD_CLIENT_SECRET") or "").strip() or None
+    DISCORD_CLIENT_ID = (
+        os.getenv("DISCORD_CLIENT_ID") or os.getenv("CLIENT_ID") or ""
+    ).strip() or None
+    DISCORD_CLIENT_SECRET = (
+        os.getenv("DISCORD_CLIENT_SECRET") or os.getenv("CLIENT_SECRET") or ""
+    ).strip() or None
     
     # OpenRouter API — read dynamically so Discloud env vars are always picked up
     @classmethod
@@ -30,7 +37,6 @@ class Config:
     # Database Settings
     _default_db_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "bot.db")).replace("\\", "/")
     DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_default_db_path}")
-    print(f"Loaded DATABASE_URL: {DATABASE_URL}")
     
     # Dashboard Settings
     DASHBOARD_SECRET_KEY = os.getenv("DASHBOARD_SECRET_KEY", "change-this-secret-key")
@@ -40,7 +46,7 @@ class Config:
     # Bot Settings
     BOT_PREFIX = os.getenv("BOT_PREFIX", "!")
     EMBED_COLOR = int(os.getenv("EMBED_COLOR", "0x5865F2"), 16)
-    LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+    LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
     ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
     GUILD_ID = os.getenv("GUILD_ID")  # For instant command sync in dev
     OWNER_ID = os.getenv("OWNER_ID")  # Restrict dashboard to this user ID
@@ -84,6 +90,12 @@ class Config:
 # Soft validation on import — do NOT raise here so Vercel/dashboard can start
 # even when bot-only env vars (DISCORD_TOKEN) are not set in Vercel.
 import os as _os
-_missing = [k for k in ("DISCORD_TOKEN", "DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET") if not _os.getenv(k)]
+_missing = []
+if not _os.getenv("DISCORD_TOKEN"):
+    _missing.append("DISCORD_TOKEN")
+if not (_os.getenv("DISCORD_CLIENT_ID") or _os.getenv("CLIENT_ID")):
+    _missing.append("CLIENT_ID")
+if not (_os.getenv("DISCORD_CLIENT_SECRET") or _os.getenv("CLIENT_SECRET")):
+    _missing.append("CLIENT_SECRET")
 if _missing:
-    print(f"[WARNING] Missing environment variables: {', '.join(_missing)}")
+    logger.warning("Missing environment variables: %s", ", ".join(_missing))

@@ -15,11 +15,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from bot.config import Config
 from bot.database import db
 
-# Configure logging
-# Configure logging
+log_level = getattr(logging, Config.LOG_LEVEL, logging.INFO)
 logging.basicConfig(
-    level=getattr(logging, Config.LOG_LEVEL),
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    level=log_level,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler()
     ]
@@ -47,10 +46,26 @@ class ModBot(commands.Bot):
         
         self.config = Config
         self.db = db
+
+    async def close(self):
+        """Log graceful shutdowns before closing the Discord connection."""
+        logger.info("Shutting down Discord bot...")
+        await super().close()
+        logger.info("Discord bot shutdown complete")
     
     async def setup_hook(self):
         """Setup hook called when bot is starting."""
         logger.info("Setting up bot...")
+
+        def handle_loop_exception(_loop, context):
+            message = context.get("message", "Unhandled asyncio exception")
+            exception = context.get("exception")
+            if exception:
+                logger.error(message, exc_info=exception)
+            else:
+                logger.error(message)
+
+        self.loop.set_exception_handler(handle_loop_exception)
         
         # Create database tables
         self.db.create_tables()
@@ -110,6 +125,18 @@ class ModBot(commands.Bot):
         )
         
         logger.info("Bot is ready!")
+
+    async def on_disconnect(self):
+        """Called when the Discord gateway disconnects."""
+        logger.warning("Discord gateway disconnected; discord.py will attempt to reconnect")
+
+    async def on_resumed(self):
+        """Called when a Discord gateway session is resumed."""
+        logger.info("Discord gateway session resumed")
+
+    async def on_error(self, event_method, *args, **kwargs):
+        """Catch unexpected event errors so they are logged instead of going silent."""
+        logger.exception("Unhandled exception in Discord event: %s", event_method)
     
     async def on_guild_join(self, guild: discord.Guild):
         """Called when bot joins a new guild."""
@@ -168,18 +195,23 @@ class ModBot(commands.Bot):
 
 def main():
     """Main entry point."""
+    if not Config.DISCORD_TOKEN:
+        logger.critical("DISCORD_TOKEN is not set. Configure it in Render environment variables.")
+        sys.exit(1)
+
     try:
         # Create bot instance
         bot = ModBot()
         
         # Run bot
-        logger.info("Starting bot...")
-        bot.run(Config.DISCORD_TOKEN)
+        logger.info("Starting Discord bot worker...")
+        bot.run(Config.DISCORD_TOKEN, reconnect=True)
+        logger.info("Discord bot worker stopped")
         
     except KeyboardInterrupt:
         logger.info("Bot stopped by user")
     except Exception as e:
-        logger.error(f"Fatal error: {e}", exc_info=e)
+        logger.critical(f"Fatal bot error: {e}", exc_info=e)
         sys.exit(1)
 
 

@@ -1,0 +1,38 @@
+services:
+  - type: worker
+    name: som-dvps-discord-bot
+    runtime: python
+    rootDir: bot-deploy
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python run_bot.py
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DISCORD_TOKEN
+        sync: false
+      # Set this to your existing Supabase PostgreSQL connection string.
+      # Render will not create or manage a database for this worker.
+      - key: DATABASE_URL
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: CLIENT_SECRET
+        sync: false
+      - key: DASHBOARD_URL
+        value: https://bot.somdvps.org/
+      - key: REDIRECT_URI
+        value: https://bot.somdvps.org/callback
+      - key: DASHBOARD_SECRET_KEY
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

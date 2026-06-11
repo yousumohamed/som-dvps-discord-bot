@@ -23,12 +23,14 @@ class InviteService:
     def __init__(self):
         self.db = invite_db
         self.invite_cache: dict[int, dict[str, int]] = {}
+        self.pending_invites: dict[int, list[discord.Invite]] = {}
 
     async def create_tables(self):
         await asyncio.to_thread(self.db.create_tables)
 
     async def cache_guild_invites(self, guild: discord.Guild):
         self.invite_cache[guild.id] = await self.fetch_invite_uses(guild)
+        self.pending_invites.setdefault(guild.id, [])
 
     async def fetch_invite_uses(self, guild: discord.Guild) -> dict[str, int]:
         try:
@@ -41,6 +43,10 @@ class InviteService:
         return {}
 
     async def detect_used_invite(self, guild: discord.Guild) -> discord.Invite | None:
+        pending = self.pending_invites.setdefault(guild.id, [])
+        if pending:
+            return pending.pop(0)
+
         before = self.invite_cache.get(guild.id, {})
         try:
             invites = await guild.invites()
@@ -56,7 +62,10 @@ class InviteService:
             previous_uses = before.get(invite.code, 0)
             current_uses = invite.uses or 0
             if current_uses > previous_uses:
-                return invite
+                pending.extend(invite for _ in range(current_uses - previous_uses))
+
+        if pending:
+            return pending.pop(0)
         return None
 
     async def set_invite_channel(self, guild_id: int, channel_id: int):

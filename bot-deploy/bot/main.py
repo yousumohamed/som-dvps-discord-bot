@@ -82,6 +82,8 @@ class ModBot(commands.Bot):
             'bot.cogs.webhooks',
             'bot.cogs.reaction_roles',
             'bot.cogs.announcements',
+            'bot.cogs.invite_tracker',
+            'bot.cogs.invite_commands',
             'bot.cogs.custom',
             'bot.cogs.ai_chatbot'
         ]

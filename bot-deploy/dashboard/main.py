@@ -38,6 +38,7 @@ app = FastAPI(
 
 
 @app.get("/health", include_in_schema=False)
+@app.head("/health", include_in_schema=False)
 async def health_check():
     """Health check endpoint for uptime checks and platform probes."""
     return {
@@ -220,6 +221,7 @@ async def fetch_guild_roles(guild_id: str):
 
 
 @app.get("/", response_class=HTMLResponse)
+@app.head("/", response_class=HTMLResponse)
 async def index(request: Request, session_token: str = Cookie(None)):
     """Home page."""
     user = get_current_user(session_token)

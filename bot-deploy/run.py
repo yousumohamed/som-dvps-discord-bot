@@ -4,6 +4,7 @@ import uvicorn
 import os
 import sys
 import signal
+import httpx
 
 # Add current directory to path
 sys.path.insert(0, os.getcwd())
@@ -31,6 +32,23 @@ class BotWithDashboard(ModBot):
         # Start the dashboard as a background task
         self.dashboard_task = self.loop.create_task(self.start_dashboard())
         logger.info("Dashboard task created")
+
+        # Start keep-alive task
+        if Config.DASHBOARD_URL:
+            self.loop.create_task(self.keep_alive())
+            logger.info(f"Keep-alive task started for {Config.DASHBOARD_URL}")
+
+    async def keep_alive(self):
+        """Ping the dashboard every 10 minutes to prevent Render sleep."""
+        await self.wait_until_ready()
+        while not self.is_closed():
+            try:
+                async with httpx.AsyncClient() as client:
+                    response = await client.get(Config.DASHBOARD_URL)
+                    logger.info(f"Keep-alive ping to {Config.DASHBOARD_URL}: {response.status_code}")
+            except Exception as e:
+                logger.error(f"Keep-alive ping failed: {e}")
+            await asyncio.sleep(600)  # 10 minutes
 
     async def start_dashboard(self):
         """Run the Uvicorn server."""
@@ -82,14 +100,6 @@ if __name__ == "__main__":
             
         logger.info("Starting Bot + Dashboard...")
         bot = BotWithDashboard()
-        
-        # Handle signals gracefully
-        def signal_handler(sig, frame):
-            logger.info(f"Received signal {sig}, shutting down...")
-            asyncio.create_task(bot.close())
-        
-        signal.signal(signal.SIGINT, signal_handler)
-        signal.signal(signal.SIGTERM, signal_handler)
         
         # Run the bot (this blocks until shutdown)
         bot.run(Config.DISCORD_TOKEN, reconnect=True)

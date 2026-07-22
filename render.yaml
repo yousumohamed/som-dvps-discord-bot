@@ -21,9 +21,9 @@ services:
       # Render will not create or manage a database for this worker.
       - key: DATABASE_URL
         sync: false
-      - key: CLIENT_ID
+      - key: DISCORD_CLIENT_ID
         sync: false
-      - key: CLIENT_SECRET
+      - key: DISCORD_CLIENT_SECRET
         sync: false
       - key: DASHBOARD_URL
         value: https://bot.somdvps.org/

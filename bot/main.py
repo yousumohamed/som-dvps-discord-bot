@@ -80,19 +80,23 @@ class ModBot(commands.Bot):
                 logger.error(f"Failed to load cog {cog}: {e}")
         
         # Sync slash commands
+        # In development: sync to a specific guild for instant propagation
+        # In production: always sync globally so all guilds receive the commands
         try:
-            if self.config.GUILD_ID:
+            environment = self.config.ENVIRONMENT or "development"
+            if environment == "development" and self.config.GUILD_ID:
                 try:
                     guild_id = int(self.config.GUILD_ID)
                     guild = discord.Object(id=guild_id)
                     self.tree.copy_global_to(guild=guild)
                     synced = await self.tree.sync(guild=guild)
-                    logger.info(f"Synced {len(synced)} command(s) to guild {guild_id}")
+                    logger.info(f"[DEV] Synced {len(synced)} command(s) to guild {guild_id}")
                 except ValueError:
                     logger.error(f"Invalid GUILD_ID specified: {self.config.GUILD_ID}")
             else:
+                # Global sync — visible in ALL guilds (takes up to 1 hour to propagate)
                 synced = await self.tree.sync()
-                logger.info(f"Synced {len(synced)} global command(s)")
+                logger.info(f"[PROD] Synced {len(synced)} global command(s)")
         except Exception as e:
             logger.error(f"Failed to sync commands: {e}")
     

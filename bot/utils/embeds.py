@@ -164,8 +164,11 @@ def create_welcome_embed(
         embed.set_thumbnail(url=member.display_avatar.url)
 
     # Use custom image for the large banner (bottom of embed)
-    if image_url:
-        embed.set_image(url=image_url)
+    # Validate URL — empty string from DB causes Discord 400 "Not a well formed URL"
+    if image_url and isinstance(image_url, str):
+        image_url = image_url.strip()
+        if image_url.startswith(("http://", "https://")):
+            embed.set_image(url=image_url)
     
     embed.set_footer(text=f"ID: {member.id}")
     

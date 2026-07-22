@@ -68,7 +68,8 @@ class ModBot(commands.Bot):
             'bot.cogs.reaction_roles',
             'bot.cogs.announcements',
             'bot.cogs.custom',
-            'bot.cogs.ai_chatbot'
+            'bot.cogs.ai_chatbot',
+            'bot.cogs.audit_logs'
         ]
 
         

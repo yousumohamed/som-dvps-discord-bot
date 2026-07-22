@@ -85,7 +85,8 @@ class ModBot(commands.Bot):
             'bot.cogs.invite_tracker',
             'bot.cogs.invite_commands',
             'bot.cogs.custom',
-            'bot.cogs.ai_chatbot'
+            'bot.cogs.ai_chatbot',
+            'bot.cogs.audit_logs'
         ]
 
         

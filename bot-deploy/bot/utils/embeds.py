@@ -3,9 +3,11 @@ Embed templates for consistent formatting.
 """
 
 import discord
+import logging
 from datetime import datetime
 from bot.config import Config
 
+logger = logging.getLogger(__name__)
 
 
 def create_base_embed(title: str = None, description: str = None, color: int = None) -> discord.Embed:
@@ -164,11 +166,17 @@ def create_welcome_embed(
         embed.set_thumbnail(url=member.display_avatar.url)
 
     # Use custom image for the large banner (bottom of embed)
-    # Validate URL — empty string from DB causes Discord 400 "Not a well formed URL"
+    # Validate URL — empty string, spaces, or non-http values cause Discord 400
     if image_url and isinstance(image_url, str):
         image_url = image_url.strip()
-        if image_url.startswith(("http://", "https://")):
+        # Only set if it's a valid-looking URL (no spaces or control chars)
+        if (image_url.startswith(("http://", "https://"))
+                and ' ' not in image_url
+                and '\n' not in image_url
+                and '\r' not in image_url):
             embed.set_image(url=image_url)
+        else:
+            logger.warning(f"Skipping invalid welcome_image_url: {repr(image_url)}")
     
     embed.set_footer(text=f"ID: {member.id}")
     

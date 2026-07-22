@@ -55,11 +55,22 @@ class Welcome(commands.Cog):
         
         try:
             # Create welcome embed
-            welcome_color = int(settings.welcome_embed_color.lstrip('#'), 16) if settings.welcome_embed_color else None
+            # Log the raw DB value so we can debug what's being stored
+            raw_image_url = settings.welcome_image_url
+            logger.info(f"[DEBUG] welcome_image_url from DB: {repr(raw_image_url)}")
+            logger.info(f"[DEBUG] welcome_embed_color from DB: {repr(settings.welcome_embed_color)}")
+            
+            # Safely parse the embed color
+            try:
+                welcome_color = int(settings.welcome_embed_color.lstrip('#'), 16) if settings.welcome_embed_color else None
+            except (ValueError, AttributeError):
+                logger.warning(f"Invalid embed color '{settings.welcome_embed_color}', using default")
+                welcome_color = None
+            
             embed = create_welcome_embed(
                 member,
                 settings.welcome_message,
-                image_url=settings.welcome_image_url,
+                image_url=raw_image_url,
                 color=welcome_color
             )
             
@@ -74,7 +85,7 @@ class Welcome(commands.Cog):
             logger.info(f"Sent welcome message for {member.id} in guild {guild.id}")
             
         except Exception as e:
-            logger.error(f"Error sending welcome message: {e}")
+            logger.error(f"Error sending welcome message: {e}", exc_info=True)
         
         # Auto-role assignment
         if member.bot:

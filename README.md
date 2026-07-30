@@ -412,7 +412,7 @@ Keep this terminal open. The bot will stay online as long as your computer is on
 
 ### Dashboard
 
-1. Navigate to your Vercel URL (e.g., `https://som-dvps.vercel.app`)
+1. Navigate to your Vercel URL (e.g., `https://botka.somdvps.org`)
 2. Click **"Login"**
 3. Authorize the application
 4. Select a server to manage

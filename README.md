@@ -568,6 +568,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ---
 
-Made with ❤️ by Som DVPS Team
+Made with ❤️ by Sahan Labs Team 
 
-**Live Demo:** [https://som-dvps.vercel.app](https://som-dvps.vercel.app)
+**Live Demo:** [https://botka.somdvps.org](https://botka.somdvps.org)

@@ -9,11 +9,15 @@ from bot.database import db
 logger = logging.getLogger(__name__)
 
 # Ordered list of fallback models to try if the configured one fails
+# Last updated: 2026-08-29 — verified against OpenRouter /api/v1/models
 FALLBACK_MODELS = [
-    "nvidia/nemotron-3-nano-30b-a3b:free",
-    "nvidia/nemotron-nano-9b-v2:free",
-    "stepfun/step-3.5-flash:free",
-    "liquid/lfm-2.5-1.2b-instruct:free",
+    "google/gemma-4-26b-a4b-it:free",   # Google Gemma 4 26B — strong general model
+    "nvidia/nemotron-3.5-lightning:free",  # NVIDIA lightweight chat model
+    "minimax/minimax-m3:free",            # MiniMax M3 — capable multilingual model
+    "nvidia/nemotron-3-super-120b-a12b:free",  # NVIDIA large model
+    "google/gemma-4-31b-it:free",         # Google Gemma 4 31B
+    "liquid/lfm-2.5-2.6b:free",           # Liquid LFM small fast model
+    "nvidia/nemotron-3-ultra-550b-a55b:free",  # NVIDIA ultra large (may be slow)
 ]
 
 

@@ -1,0 +1,24 @@
+{
+  "name": "somali-turub-bot",
+  "version": "1.0.0",
+  "description": "Discord Bot card game for Somali Turub using discord.js v14",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/turubTest.js"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "card-game",
+    "somali-turub",
+    "discord-js"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.4.5"
+  }
+}

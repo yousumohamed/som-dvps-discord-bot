@@ -196,6 +196,10 @@ class Database:
     def __init__(self, database_url: str = None):
         """Initialize database connection."""
         self.database_url = database_url or Config.DATABASE_URL
+        if self.database_url.startswith("postgres://"):
+            self.database_url = self.database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif self.database_url.startswith("postgresql://"):
+            self.database_url = self.database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
         
         # Create engine
         if self.database_url.startswith("sqlite"):
